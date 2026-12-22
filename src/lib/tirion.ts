@@ -7,6 +7,8 @@ import type { Logger } from "./log.ts";
 import type { RunPaths } from "./paths.ts";
 
 export type TirionStatus = "completed" | "failed" | "timeout" | "connection" | "quota";
+export const TIRION_ROLES = ["prosecutor", "intruder", "tamper", "judge", "fixer", "clerk"] as const;
+export type TirionRole = (typeof TIRION_ROLES)[number];
 export interface TirionJob {
   id: string;
   cwd: string;
@@ -16,6 +18,8 @@ export interface TirionJob {
   denyTools: string[];
   timeoutSeconds: number;
   schema?: Record<string, unknown>;
+  // Picks the model from ALIBI_MODELS or ALIBI_MODEL.
+  role?: TirionRole;
 }
 export interface TirionResult {
   status: TirionStatus;
@@ -34,6 +38,8 @@ export interface TirionContext {
   sleep?: (ms: number) => Promise<void>;
   // True once the night is over, so a quota wait gives up.
   nightOver?: () => boolean;
+  // Told of every quota wait, so the case clock can leave that time out.
+  onQuotaWait?: (ms: number) => void;
 }
 
 export const EXIT_CONNECTION = 75;
@@ -46,6 +52,10 @@ const WRAPPER = fileURLToPath(new URL("./tirion-wrapper.ts", import.meta.url));
 const ENV_ALLOWED = ["PATH", "HOME", "USER", "LANG", "TMPDIR", "TERM"];
 const QUOTA_FIELD = /quota|rate.?limit/i;
 const QUOTA_WORDS = /limit reached|out of quota|quota (?:exceeded|exhausted|reached)|usage limit|limit exceeded/i;
+// Seen for real: exit 1, classified as a failure, with only this text to tell a dropped connection apart.
+const CONNECTION_WORDS = /provider stream failed|stopped before it answered/i;
+const RESUME_PROMPT = "Continue where you stopped and finish the task. Any background command has ended: do not wait for it. Carry on, and keep every command under 90 seconds.";
+const DEFAULT_PROFILE = "claude-plan";
 
 interface ResultFile {
   session_id?: string;
@@ -84,14 +94,33 @@ export function classify(exitCode: number, result: ResultFile | undefined): Tiri
   if (exitCode === 0 && result !== undefined && outcomeStatus(result) === "completed") return "completed";
   if (result !== undefined && isQuota(result)) return "quota";
   if (exitCode === EXIT_TIMEOUT) return "timeout";
-  if (exitCode === EXIT_CONNECTION) return "connection";
+  if (exitCode === EXIT_CONNECTION || CONNECTION_WORDS.test(result?.error ?? "")) return "connection";
   return "failed";
 }
 
-function tirionArgs(job: TirionJob, resultFile: string, schemaFile: string | undefined, resumeId: string | undefined): string[] {
-  const prompt = resumeId === undefined ? `@${job.promptFile}` : "Continue where you stopped and finish the task.";
+// The model for a role: its entry in ALIBI_MODELS, else ALIBI_MODEL, else undefined (Tirion's own default).
+export function modelFor(env: NodeJS.ProcessEnv, role: TirionRole | undefined): string | undefined {
+  const named = new Map<string, string>();
+  for (const part of (env["ALIBI_MODELS"] ?? "").split(",")) {
+    const [name, model] = part.split("=").map((piece) => piece.trim());
+    if (name !== undefined && name !== "" && model !== undefined && model !== "") named.set(name, model);
+  }
+  const fallback = env["ALIBI_MODEL"]?.trim();
+  return (role === undefined ? undefined : named.get(role)) ?? (fallback === "" ? undefined : fallback);
+}
+
+function modelArgs(env: NodeJS.ProcessEnv, role: TirionRole | undefined): string[] {
+  const model = modelFor(env, role);
+  if (model === undefined) return [];
+  const profile = env["ALIBI_PROVIDER_PROFILE"]?.trim() || DEFAULT_PROFILE;
+  return ["--build-provider-profile", profile, "--build-base-model", model];
+}
+
+function tirionArgs(job: TirionJob, env: NodeJS.ProcessEnv, resultFile: string, schemaFile: string | undefined, resumeId: string | undefined): string[] {
+  const prompt = resumeId === undefined ? `@${job.promptFile}` : RESUME_PROMPT;
   const args = ["--prompt", prompt, "--format", "jsonl", "--result-file", resultFile, "--mode", job.mode, "--timeout", String(job.timeoutSeconds), "--quiet", "--no-subagents", "--no-memory-auto-save"];
   if (resumeId !== undefined) args.push("--resume", resumeId);
+  args.push(...modelArgs(env, job.role));
   for (const tool of job.allowTools) args.push("--allow-tool", tool);
   for (const tool of job.denyTools) args.push("--deny-tool", tool);
   if (schemaFile !== undefined) args.push("--output-schema", `@${schemaFile}`);
@@ -122,7 +151,7 @@ async function launch(job: TirionJob, ctx: TirionContext, resumeId: string | und
     writeFileSync(schemaFile, JSON.stringify(job.schema));
   }
   const bin = env["ALIBI_TIRION_BIN"] ?? "tirion";
-  const wrapperArgs = [WRAPPER, "--worker-file", workerJson, "--transcript", transcript, "--cwd", job.cwd, "--", bin, ...tirionArgs(job, resultFile, schemaFile, resumeId)];
+  const wrapperArgs = [WRAPPER, "--worker-file", workerJson, "--transcript", transcript, "--cwd", job.cwd, "--", bin, ...tirionArgs(job, env, resultFile, schemaFile, resumeId)];
   const profile = createShellSubagentProfile({
     id: `tirion-${job.id}`,
     name: `tirion ${job.id}`,
@@ -187,6 +216,7 @@ async function runJob(job: TirionJob, ctx: TirionContext): Promise<TirionResult>
     } else if (attempt.status === "quota" && ctx.nightOver?.() !== true) {
       wait = QUOTA_WAITS_MS[Math.min(quotaWaits, QUOTA_WAITS_MS.length - 1)] ?? 30 * MINUTE;
       quotaWaits += 1;
+      ctx.onQuotaWait?.(wait);
       ctx.log.append("QUOTA_WAIT", `provider limit reached; waiting ${wait / MINUTE} minutes`, { data: { job: job.id, minutes: wait / MINUTE, wait: quotaWaits } });
     }
     if (wait === 0) {

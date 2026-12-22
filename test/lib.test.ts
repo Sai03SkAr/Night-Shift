@@ -30,6 +30,20 @@ describe("files", () => {
   });
 });
 
+describe("run", () => {
+  it("closes the child's stdin when there is no input, so a child that reads it ends", async () => {
+    const script = "let n = 0; process.stdin.on('data', (d) => { n += d.length; }); process.stdin.on('end', () => console.log('ended ' + n));";
+    const result = await run(process.execPath, ["-e", script], { timeoutMs: 15_000 });
+    expect(result).toMatchObject({ code: 0, stdout: "ended 0\n" });
+  });
+
+  it("still passes input when there is some", async () => {
+    const script = "let t = ''; process.stdin.on('data', (d) => { t += d; }); process.stdin.on('end', () => console.log(t.toUpperCase()));";
+    const result = await run(process.execPath, ["-e", script], { input: "abc", timeoutMs: 15_000 });
+    expect(result.stdout).toBe("ABC\n");
+  });
+});
+
 describe("paths", () => {
   it("builds every location from the run id and environment", () => {
     const paths = buildPaths("r1", { ALIBI_HOME: "/priv" }, "/repo");

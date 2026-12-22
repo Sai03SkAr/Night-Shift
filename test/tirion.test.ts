@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { classify, isQuota, runTirion, workerEnv } from "../src/lib/tirion.ts";
+import { classify, isQuota, modelFor, runTirion, workerEnv } from "../src/lib/tirion.ts";
 import { harness } from "./helpers.ts";
 
 const MINUTE = 60_000;
@@ -81,6 +81,47 @@ describe("runTirion", () => {
     expect(never.sleeps).toHaveLength(3);
   });
 
+  it.each(["provider stream failed: connection reset", "the run stopped before it answered"])("treats %j as a lost connection and resumes the same session", async (error) => {
+    const h = harness([{ do: "error", text: error }, { do: "ok", text: "back" }]);
+    const result = await runTirion(h.job("stream"), h.ctx);
+    expect(result).toMatchObject({ status: "completed", text: "back" });
+    expect(h.sleeps).toHaveLength(1);
+    const [first, second] = h.calls();
+    expect(first?.argv).toContain("@" + h.job("stream").promptFile);
+    const argv = second?.argv ?? [];
+    expect(argv[argv.indexOf("--resume") + 1]).toBe("sess_fake0");
+    const prompt = argv[argv.indexOf("--prompt") + 1] ?? "";
+    expect(prompt).toContain("background command has ended");
+    expect(prompt).toContain("do not wait for it");
+    expect(prompt).toContain("under 90 seconds");
+  });
+
+  it("still reports an ordinary failure text as failed", async () => {
+    const h = harness([{ do: "error", text: "the model refused" }]);
+    expect((await runTirion(h.job("plain"), h.ctx)).status).toBe("failed");
+    expect(h.calls()).toHaveLength(1);
+  });
+
+  it("passes a model only when one is chosen: by role, then ALIBI_MODEL, and never otherwise", async () => {
+    const none = harness([{ do: "ok" }]);
+    await runTirion(none.job("m0", { role: "judge" }), none.ctx);
+    expect(none.calls()[0]?.argv).not.toContain("--build-base-model");
+    expect(none.calls()[0]?.argv).not.toContain("--build-provider-profile");
+
+    const env = { ALIBI_MODELS: "prosecutor=claude-sonnet-5-5, intruder=claude-haiku-5-5", ALIBI_MODEL: "claude-opus-5" };
+    const named = harness([{ do: "ok" }], { env });
+    await runTirion(named.job("m1", { role: "intruder" }), named.ctx);
+    const argv = named.calls()[0]?.argv ?? [];
+    expect(argv[argv.indexOf("--build-provider-profile") + 1]).toBe("claude-plan");
+    expect(argv[argv.indexOf("--build-base-model") + 1]).toBe("claude-haiku-5-5");
+
+    const fallback = harness([{ do: "ok" }], { env: { ...env, ALIBI_PROVIDER_PROFILE: "claude-api" } });
+    await runTirion(fallback.job("m2", { role: "fixer" }), fallback.ctx);
+    const second = fallback.calls()[0]?.argv ?? [];
+    expect(second[second.indexOf("--build-provider-profile") + 1]).toBe("claude-api");
+    expect(second[second.indexOf("--build-base-model") + 1]).toBe("claude-opus-5");
+  });
+
   it("reports a timeout (143) and a plain failure without retrying", async () => {
     const timeout = harness([{ do: "exit143" }]);
     expect(await runTirion(timeout.job("t"), timeout.ctx)).toMatchObject({ status: "timeout", exitCode: 143 });
@@ -95,6 +136,16 @@ describe("runTirion", () => {
     const h = harness([{ do: "ok" }]);
     const [a, b] = await Promise.all([runTirion(h.job("one"), h.ctx), runTirion(h.job("two"), h.ctx)]);
     expect([a.status, b.status]).toEqual(["completed", "completed"]);
+  });
+});
+
+describe("modelFor", () => {
+  it("reads ALIBI_MODELS, ignores malformed entries and falls back to ALIBI_MODEL", () => {
+    expect(modelFor({ ALIBI_MODELS: "judge=a,broken,=x,clerk=", ALIBI_MODEL: "z" }, "judge")).toBe("a");
+    expect(modelFor({ ALIBI_MODELS: "judge=a,broken,=x,clerk=", ALIBI_MODEL: "z" }, "clerk")).toBe("z");
+    expect(modelFor({ ALIBI_MODEL: "z" }, undefined)).toBe("z");
+    expect(modelFor({ ALIBI_MODEL: " " }, "judge")).toBeUndefined();
+    expect(modelFor({}, "judge")).toBeUndefined();
   });
 });
 
@@ -118,5 +169,7 @@ describe("classification", () => {
     expect(classify(75, { outcome: { status: "failed" } })).toBe("connection");
     expect(classify(1, { exit_classification: "quota" })).toBe("quota");
     expect(classify(1, { outcome: "failed" })).toBe("failed");
+    expect(classify(1, { exit_classification: "failure", outcome: { status: "failed" }, error: "provider stream failed" })).toBe("connection");
+    expect(classify(1, { error: "stopped before it answered" })).toBe("connection");
   });
 });

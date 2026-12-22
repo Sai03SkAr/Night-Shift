@@ -1,4 +1,4 @@
-import { realpathSync } from "node:fs";
+import { readdirSync, readlinkSync, realpathSync } from "node:fs";
 import { sep } from "node:path";
 import { EXIT_NOT_FOUND, run } from "./exec.ts";
 import { readJson } from "./files.ts";
@@ -91,17 +91,43 @@ function isInside(path: string, roots: string[]): boolean {
   return roots.some((root) => path === root || path.startsWith(root.endsWith(sep) ? root : root + sep));
 }
 
+function readCwd(pid: number): string | undefined {
+  try {
+    return readlinkSync(`/proc/${pid}/cwd`);
+  } catch {
+    return undefined;
+  }
+}
+
+// Linux machines often have no lsof; the kernel lists the same links under /proc. Processes we may not read are skipped.
+function procCwds(): KillReport[] {
+  const found: KillReport[] = [];
+  for (const name of readdirSync("/proc")) {
+    const pid = Number(name);
+    const cwd = Number.isInteger(pid) ? readCwd(pid) : undefined;
+    if (cwd !== undefined) found.push({ pid, cwd });
+  }
+  return found;
+}
+
+// Undefined when there is no way to list working folders on this machine.
+async function listCwds(): Promise<KillReport[] | undefined> {
+  if (process.platform === "linux") return procCwds();
+  const lsof = await run("lsof", ["-a", "-d", "cwd", "-Fpn"], { timeoutMs: 60_000 });
+  return lsof.code === EXIT_NOT_FOUND ? undefined : parseCwds(lsof.stdout);
+}
+
 // Finds processes whose working folder is inside a root, such as a shell command Tirion started in its own group.
 export async function sweepByFolder(roots: string[], log?: Logger): Promise<SweepReport> {
-  const lsof = await run("lsof", ["-a", "-d", "cwd", "-Fpn"], { timeoutMs: 60_000 });
-  if (lsof.code === EXIT_NOT_FOUND) {
+  const candidates = await listCwds();
+  if (candidates === undefined) {
     log?.append("LEFTOVER_KILLED", "lsof is not installed, so no sweep by working folder was done", { data: { swept: false } });
     return { killed: [], lsofMissing: true };
   }
   const guard = await protectedSet();
   const scope = withRealPaths(roots);
   const killed: KillReport[] = [];
-  for (const candidate of parseCwds(lsof.stdout)) {
+  for (const candidate of candidates) {
     if (guard.pids.has(candidate.pid) || guard.groups.has(candidate.pid) || !isInside(candidate.cwd, scope)) continue;
     if (!kill(candidate.pid)) continue;
     killed.push(candidate);

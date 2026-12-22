@@ -65,7 +65,7 @@ weigh: only "test_wrong" -> drop those tests -> meaning -> verdict
 - **Fixer** works on `alibi/fix-pr-<n>` from today's main. The confirmed failing tests are committed as `tests/blind/pr-<n>.<role>.test.ts`. A fix is refused if it touches anything outside `src/`, changes a blind test's SHA-256, fails typecheck, or fails any existing or blind test.
 - **Gatekeeper** pushes only if the remote commit differs, finds or creates one draft PR, waits until SonarQube has analysed exactly our commit (poll 15 s, limit 10 min), then reads the gate. Green: check hashes again, mark ready. Red: return the open issues. No answer: `no_answer`, never green. It never merges.
 - **Unproven** covers a blind-room leak, an unusable worker answer, 30 minutes of working time, or any error. The reason is always recorded.
-- **Quotes** are compared after collapsing whitespace. A ruling with no matching quote counts as `unclear`; a tamper flag with none is dropped and logged.
+- **Quotes** are compared after collapsing whitespace. A `code_wrong` or `unclear` ruling with no matching quote counts as `unclear`. `test_wrong` needs no quote, because the usual reason is that the promise says nothing about it; the reason must name what the test assumed. A tamper flag with no matching quote is dropped and logged.
 
 ## The blind room
 
@@ -97,7 +97,7 @@ Shift start, in this order: take the lock (a lock whose process is dead is taken
 
 First pass: every docket case, oldest merge first. Then, while time and budget remain: PRs merged since the docket froze (added as new cases and logged), then cross-examination passes over `proven` cases, where a new blind suite looks at boundaries and combinations the earlier suite did not name. A later `broken` replaces an earlier `proven`. If there is nothing to do, wait 5 minutes and look again. No new case starts in the last 15 minutes.
 
-`ALIBI_MAX_USD` (default 40) caps the summed cost Tirion reports. At the cap the shift finishes cleanly and says so.
+`ALIBI_MODELS` picks the model per role, for example `prosecutor=claude-sonnet-5-5,intruder=claude-haiku-5-5`; roles not named use `ALIBI_MODEL`, then Tirion's own default. `ALIBI_MAX_USD` (default 40) caps the summed cost Tirion reports. At the cap the shift finishes cleanly and says so.
 
 ## The log
 
@@ -124,3 +124,70 @@ export interface GateResult { status: "green" | "red" | "no_answer"; prNumber: n
 export type FixState = "none" | "ready" | "already_fixed" | "failed";
 export interface CaseResult { caseId: string; pr: number; pass: number; title: string; issue: number | null; verdict: Verdict; security: boolean; reason: string; tamper: TamperFlag[]; rulings: Ruling[]; outcomes: TestOutcome[]; meaning: MeaningReport | null; fix: { state: FixState; rounds: number; prUrl: string | null; gate: GateResult["status"] | null; note: string }; rooms: { clean: number; total: number; deniedAttempts: number }; costUsd: number; startedAt: string; finishedAt: string }
 ```
+
+## Module signatures
+
+Fixed so that parts can be built separately. Tests may inject fakes for every field of `NightContext`.
+
+```ts
+// src/context.ts
+export interface NightContext {
+  paths: RunPaths; log: Logger; env: NodeJS.ProcessEnv;
+  target: Target; github: GitHub; sonar: Sonar;
+  tirion: (job: TirionJob) => Promise<TirionResult>;
+  model: ModelProvider;               // used by the Omega agents
+  sleep: (ms: number) => Promise<void>; now: () => Date;
+}
+
+// src/lib/target.ts: the clone and its worktrees
+export interface Target { repo: string; dir: string; sonarKey: string }
+export function prepareTarget(repo: string, paths: RunPaths, log: Logger): Promise<Target>; // clone or fetch, `npm ci` once
+export function git(dir: string, args: string[]): Promise<string>;                          // throws on failure
+export function freshTree(target: Target, paths: RunPaths, name: string, ref: string, branch?: string): Promise<string>;
+   // removes any old tree and branch of that name, adds a worktree, copies node_modules with copy-on-write
+export function removeTree(target: Target, paths: RunPaths, name: string): Promise<void>;
+export const MARKER_FILE: string;   // untracked file in the clone and every tree, listed in .git/info/exclude
+
+// src/lib/github.ts: every call goes through ALIBI_GH_BIN with argument arrays
+export interface MergedPr { number: number; title: string; body: string; mergedAt: string; headSha: string; mergeSha: string; issue: number | null }
+export interface OpenPr { number: number; url: string; isDraft: boolean; headSha: string }
+export interface GitHub {
+  mergedPrs(repo: string): Promise<MergedPr[]>;                 // into main, oldest first, not opened by Alibi (alibi/* branches)
+  issue(repo: string, number: number): Promise<{ title: string; body: string }>;
+  findOpenPr(repo: string, branch: string): Promise<OpenPr | null>;
+  createDraftPr(repo: string, input: { branch: string; title: string; body: string }): Promise<OpenPr>;
+  markReady(repo: string, number: number): Promise<void>;
+  updateBody(repo: string, number: number, body: string): Promise<void>;
+  push(dir: string, repo: string, branch: string): Promise<void>; // only if the remote commit differs; --force-with-lease, and only ever for alibi/* branches
+}
+export function createGitHub(env: NodeJS.ProcessEnv): GitHub;
+
+// src/lib/sonar.ts: public API, no token
+export interface Sonar {
+  analysedCommit(key: string, pr: number): Promise<string | null>;
+  gate(key: string, pr: number): Promise<{ status: "OK" | "ERROR" | "NONE"; conditions: string[] }>;
+  issues(key: string, pr: number): Promise<GateIssue[]>;       // open issues and unreviewed hotspots
+}
+export function createSonar(baseUrl: string): Sonar;
+
+// roles
+export function buildCase(ctx: NightContext, entry: DocketEntry, pass: number): Promise<CaseFile>;      // roles/docket.ts
+export function freezeDocket(ctx: NightContext): Promise<DocketEntry[]>;                                // roles/docket.ts
+export function buildRoom(ctx: NightContext, file: CaseFile, role: BlindRole): Promise<string>;         // lib/blindroom.ts
+export function checkLeaks(transcript: string, room: string, marker: string): { leak: string | null; deniedAttempts: number };
+export function writeBlindSuite(ctx: NightContext, file: CaseFile, role: BlindRole, earlier: BlindSuite[]): Promise<BlindSuite & { costUsd: number }>; // roles/blind-writer.ts
+export function runWitness(ctx: NightContext, file: CaseFile, suites: BlindSuite[]): Promise<WitnessReport>;       // roles/witness.ts
+export function runSuites(tree: string, suites: BlindSuite[], repeats: number): Promise<Map<string, { status: TestStatus; message: string }>>; // roles/witness.ts, key `${role}::${name}`
+export function checkMeaning(ctx: NightContext, file: CaseFile, suites: BlindSuite[], report: WitnessReport): Promise<MeaningReport>; // roles/meaning.ts
+export function tamperRules(file: CaseFile): TamperFlag[];                                              // roles/tamper.ts
+export function tamperAgent(model: string): AgentSpec;  export function tamperInput(file: CaseFile): string;  export function parseTamper(text: string, file: CaseFile): TamperFlag[];
+export function judgeAgent(model: string): AgentSpec;   export function judgeInput(file: CaseFile, suites: BlindSuite[], failed: TestOutcome[]): string;  export function parseRulings(text: string, file: CaseFile, failed: TestOutcome[]): Ruling[]; // roles/judge.ts
+export function runFixer(ctx: NightContext, file: CaseFile, suites: BlindSuite[], failed: TestOutcome[], round: number, issues: GateIssue[]): Promise<{ ok: boolean; sha: string; branch: string; note: string; costUsd: number }>; // roles/fixer.ts
+export function runGatekeeper(ctx: NightContext, input: { branch: string; dir: string; sha: string; title: string; body: string; lockedTests: Record<string, string> }): Promise<GateResult>; // roles/gatekeeper.ts
+export function clerkAgent(model: string): AgentSpec;   export function clerkInput(ledger: Ledger): string;                      // roles/clerk.ts
+export function renderReport(ledger: Ledger, words: ClerkWords): string;                                // report/page.ts, one self-contained HTML file
+```
+
+`Ledger` (src/types.ts): `{ run: { id, target, startedAt, finishedAt, standIn, commit, canaryHash }, cases: CaseResult[], docket: DocketEntry[], restarts: { at: string; planned: boolean }[], quotaWaitMinutes: number, costUsd: number, longestUntouchedHours: number }`. `ClerkWords`: `{ headline: string; summary: string }`, used only for prose: every number on the page comes from the ledger.
+
+Model answers are JSON inside the reply. Parsers accept a fenced or bare JSON value, ignore unknown fields, and throw a clear error otherwise, which makes the case `unproven`.

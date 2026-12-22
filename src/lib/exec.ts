@@ -27,7 +27,8 @@ export function run(file: string, args: string[], options: RunOptions = {}): Pro
         resolve({ code: exitCode(error), stdout, stderr: error && typeof error.code !== "number" ? `${stderr}${error.message}` : stderr });
       },
     );
-    if (options.input !== undefined) child.stdin?.end(options.input);
+    // Always closed, so a child that reads stdin sees the end of input instead of waiting forever.
+    child.stdin?.end(options.input);
   });
 }
 

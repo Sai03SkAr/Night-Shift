@@ -1,10 +1,10 @@
 # Partner guide
 
-Start here. It covers what to set up on your laptop, who does what, and the rules that can get us disqualified.
+Start here. It covers what to set up on your laptop, who does what, and the rules that can get us disqualified. **For the current state and what to do next, read [HANDOFF.md](HANDOFF.md).**
 
 **Submissions close Wed 23 December 2026, 11:59 PM IST. We aim to submit by 5:00 PM.**
 
-This repo is public, so the full plan is not in it. Sai will send you `IMPLEMENTATION_PLAN.md` privately. Read it before you start, and don't commit it.
+The full plan is in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). How the program works, file by file, is in [docs/DESIGN.md](docs/DESIGN.md). Where they differ, the design is newer.
 
 ## 1. The hackathon in short
 
@@ -23,8 +23,8 @@ Do these in order. It should all be finished before you write any code.
 ### Accounts
 - [ ] **Register** on the [hackathon page](https://www.wemakedevs.org/hackathons/nightshift) with your own WeMakeDevs account. Every member must do this.
 - [ ] Join the [WeMakeDevs Discord](https://discord.gg/wemakedevs). It has Tirion and Omega help channels.
-- [ ] Send Sai your **GitHub username**, then accept the invite to this repo.
-- [ ] Have your own AI model key or subscription for Tirion. If it's a key, set a spending limit on it.
+- [x] GitHub invite to this repo accepted.
+- [ ] Only if you will run Tirion yourself: sign it in to an AI subscription you already have. **We don't buy anything for this project.** Reading, testing and filming need no AI account.
 
 ### Tools
 You need **Git**, **Node.js 22.18 or newer**, the **GitHub CLI** and **Tirion**.
@@ -50,16 +50,18 @@ tirion --version
 
 ```bash
 gh auth login --web --git-protocol https --scopes workflow
-tirion auth login --setup
+tirion auth login --setup      # only if you will run Tirion yourself
 ```
 
-Type keys only into the terminal prompt.
+Type passwords and keys only into the terminal prompt.
 
 ### Get the code
 
 ```bash
 gh repo clone Sai03SkAr/Night-Shift
 cd Night-Shift
+npm install
+npm test
 ```
 
 Commits in a public repo show your email address. To hide it, turn on "Keep my email addresses private" in [GitHub email settings](https://github.com/settings/emails), copy the `noreply` address shown there, and run this inside the repo:
@@ -73,23 +75,25 @@ Run `tirion doctor`. If your model provider shows a warning, fix that first. The
 
 ## 3. Who does what
 
+Tirion has written most of the program on Sai's Mac already, so your most useful jobs now are the ones that need a second person:
+
 | Sai | You |
 |---|---|
-| The engine: Omega workflow, saved progress, restart after a crash | The sample app our agents work on |
-| The roles that launch Tirion | The SonarQube gate and GitHub pull requests |
-| Starting the overnight run | The Morning Report page and Discord message |
-| | README draft, and filming Tirion at work |
+| Keeping the Mac plugged in, lid open, for the overnight run | Reading the README and following it on your laptop, as a stranger would |
+| Starting the overnight run | Reading the Morning Report and saying what is unclear |
+| Reviewing the results in the morning | The demo video (3 minutes or less) |
 
-Section 12 of the private plan has the hour-by-hour version. Agree on any swap before starting it, so we don't both build the same thing.
+Agree on any swap before starting it, so we don't both do the same thing.
+
+**The planted bugs are secret until the run ends.** A script hid a few small bugs in the sample shop, [corner-shop](https://github.com/Sai03SkAr/corner-shop), to test whether Alibi finds them. If you spot one, tell nobody, don't fix it and don't open an issue.
 
 **Today's checkpoints (Tue 22 December, IST)**
 
 | Time | Must be true |
 |---|---|
-| 14:00 | One pull request goes through the whole flow |
-| 17:00 | The kill-and-restart test passes |
-| 18:00 | Practice run on 3 pull requests |
-| 20:00 | No new features, only fixes |
+| 18:00 | The kill-and-restart test passes on the finished engine |
+| 19:30 | Practice run on 3 real pull requests, usage measured |
+| 20:30 | No new features, only fixes |
 | **21:30** | **The overnight run starts** |
 
 ## 4. Rules we must follow
@@ -119,7 +123,7 @@ Breaking one of these can disqualify us. The official list is [here](https://www
 **Don't touch anything.** Answering a question from the agents counts as touching them, and the 6 hours would start again.
 
 - Don't push, merge, comment or change settings in either project repo.
-- Don't use the API key the run is using.
+- Don't use the Claude account the run is using, not even for chat. It shares one usage limit.
 - Don't log in to the laptop that is running it.
 
 In the morning, read the log before changing anything.

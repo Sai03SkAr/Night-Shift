@@ -3,8 +3,14 @@ import { join } from "node:path";
 import type { ContentPart, Message, ModelProvider, ModelRequest, ModelResponse } from "@future-agi/omega-core";
 import { sha256 } from "./files.ts";
 import { withReceipt } from "./receipts.ts";
-import { runTirion } from "./tirion.ts";
-import type { TirionContext } from "./tirion.ts";
+import { TIRION_ROLES, runTirion } from "./tirion.ts";
+import type { TirionContext, TirionRole } from "./tirion.ts";
+
+// Agent ids in the engine are "tamper-scout", "judge" and "clerk"; the first one is the tamper role.
+function roleOfAgent(id: string | undefined): TirionRole | undefined {
+  const name = id === "tamper-scout" ? "tamper" : id;
+  return TIRION_ROLES.find((role) => role === name);
+}
 
 export interface TirionModelOptions {
   ctx: TirionContext;
@@ -16,7 +22,7 @@ export interface TirionModelOptions {
   timeoutSeconds?: number;
 }
 
-interface Answer { text: string; inputTokens: number; outputTokens: number }
+interface Answer { text: string; inputTokens: number; outputTokens: number; costUsd?: number }
 
 function textOf(content: string | ContentPart[]): string {
   if (typeof content === "string") return content;
@@ -44,16 +50,17 @@ export class TirionModel implements ModelProvider {
       this.options.receiptsDir,
       "model",
       key,
-      () => this.ask(prompt, sha256(prompt).slice(0, 16)),
+      () => this.ask(prompt, sha256(prompt).slice(0, 16), roleOfAgent(request.agent?.id)),
       (file) => this.options.ctx.log.append("RECEIPT_USED", "model answer reused", { step: "model", data: { receipt: file } }),
     );
     return {
       content: answer.text,
       usage: { inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, totalTokens: answer.inputTokens + answer.outputTokens },
+      metadata: { costUsd: answer.costUsd ?? 0 },
     };
   }
 
-  private async ask(prompt: string, name: string): Promise<Answer> {
+  private async ask(prompt: string, name: string, role: TirionRole | undefined): Promise<Answer> {
     const { ctx, workDir, timeoutSeconds } = this.options;
     const empty = join(workDir, "empty");
     mkdirSync(empty, { recursive: true });
@@ -61,10 +68,10 @@ export class TirionModel implements ModelProvider {
     const promptFile = join(workDir, "prompts", `${name}.md`);
     writeFileSync(promptFile, prompt);
     const result = await runTirion(
-      { id: `model-${name}`, cwd: empty, promptFile, mode: "ask", allowTools: [], denyTools: ["*"], timeoutSeconds: timeoutSeconds ?? 300 },
+      { id: `model-${name}`, cwd: empty, promptFile, mode: "ask", allowTools: [], denyTools: ["*"], timeoutSeconds: timeoutSeconds ?? 300, ...(role === undefined ? {} : { role }) },
       ctx,
     );
     if (result.status !== "completed") throw new Error(`tirion answered ${result.status}: ${result.text.slice(0, 200)}`);
-    return { text: result.text, inputTokens: result.inputTokens, outputTokens: result.outputTokens };
+    return { text: result.text, inputTokens: result.inputTokens, outputTokens: result.outputTokens, costUsd: result.costUsd };
   }
 }

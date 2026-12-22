@@ -42,6 +42,9 @@ switch (step.do) {
   case "fail":
     finish(1, { error: "the worker failed" });
     break;
+  case "error":
+    finish(1, { error: step.text ?? "the worker failed" });
+    break;
   case "exit75":
     finish(75, { error: "connection reset" });
     break;

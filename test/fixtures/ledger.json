@@ -1,0 +1,105 @@
+{
+  "run": {
+    "id": "2026-12-21-night",
+    "target": "acme/shop",
+    "startedAt": "2026-12-21T22:00:00.000Z",
+    "finishedAt": "2026-12-22T06:30:00.000Z",
+    "standIn": false,
+    "commit": "9f2c1d7e5a3b4c6d8e0f1a2b3c4d5e6f7a8b9c0d",
+    "canaryHash": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
+  },
+  "docket": [
+    { "pr": 3, "title": "Free shipping over 50", "mergedAt": "2026-12-20T10:00:00Z", "headSha": "aaaaaaa1", "mergeSha": "abc1230abc1230abc1230abc1230abc1230abc12", "parentSha": "p3", "issue": 2 },
+    { "pr": 5, "title": "Coupon takes ten percent", "mergedAt": "2026-12-20T11:00:00Z", "headSha": "aaaaaaa2", "mergeSha": "def4560def4560def4560def4560def4560def45", "parentSha": "p5", "issue": 4 },
+    { "pr": 6, "title": "Edit cart line", "mergedAt": "2026-12-20T12:00:00Z", "headSha": "aaaaaaa3", "mergeSha": "1234567890abcdef1234567890abcdef12345678", "parentSha": "p6", "issue": 5 },
+    { "pr": 7, "title": "Filter by category", "mergedAt": "2026-12-20T13:00:00Z", "headSha": "aaaaaaa4", "mergeSha": "7777777777777777777777777777777777777777", "parentSha": "p7", "issue": 6 },
+    { "pr": 8, "title": "Wishlist", "mergedAt": "2026-12-20T14:00:00Z", "headSha": "aaaaaaa5", "mergeSha": "8888888888888888888888888888888888888888", "parentSha": "p8", "issue": 7 },
+    { "pr": 9, "title": "Order history", "mergedAt": "2026-12-20T15:00:00Z", "headSha": "aaaaaaa6", "mergeSha": "9999999999999999999999999999999999999999", "parentSha": "p9", "issue": 8 }
+  ],
+  "restarts": [
+    { "at": "2026-12-22T01:00:00.000Z", "planned": true },
+    { "at": "2026-12-22T03:15:00.000Z", "planned": false }
+  ],
+  "quotaWaitMinutes": 35,
+  "costUsd": 18.456,
+  "longestUntouchedHours": 3.5,
+  "cases": [
+    {
+      "caseId": "pr-3", "pr": 3, "pass": 1, "title": "Free shipping over 50", "issue": 2, "verdict": "proven", "security": false,
+      "reason": "Every blind test passed on the merge commit and the planted bugs were caught.",
+      "tamper": [], "rulings": [],
+      "outcomes": [
+        { "role": "prosecutor", "name": "shipping is free over 50", "parent": "fail", "merge": "pass", "main": "pass", "message": "" },
+        { "role": "intruder", "name": "orders stay private", "parent": "pass", "merge": "pass", "main": "pass", "message": "" }
+      ],
+      "meaning": { "failsOnParent": 1, "planted": 4, "caught": 3, "meaningful": true, "reason": "caught 3 of 4" },
+      "fix": { "state": "none", "rounds": 0, "prUrl": null, "gate": null, "note": "" },
+      "rooms": { "clean": 2, "total": 2, "deniedAttempts": 1 },
+      "costUsd": 1.1, "startedAt": "2026-12-21T22:05:00Z", "finishedAt": "2026-12-21T22:40:00Z"
+    },
+    {
+      "caseId": "pr-3-x1", "pr": 3, "pass": 2, "title": "Free shipping over 50", "issue": 2, "verdict": "proven", "security": false,
+      "reason": "The boundary tests also passed.",
+      "tamper": [], "rulings": [],
+      "outcomes": [{ "role": "prosecutor", "name": "exactly 50 pays shipping", "parent": "fail", "merge": "pass", "main": "pass", "message": "" }],
+      "meaning": { "failsOnParent": 1, "planted": 2, "caught": 2, "meaningful": true, "reason": "caught 2 of 2" },
+      "fix": { "state": "none", "rounds": 0, "prUrl": null, "gate": null, "note": "" },
+      "rooms": { "clean": 1, "total": 1, "deniedAttempts": 0 },
+      "costUsd": 0.5, "startedAt": "2026-12-22T04:00:00Z", "finishedAt": "2026-12-22T04:20:00Z"
+    },
+    {
+      "caseId": "pr-5", "pr": 5, "pass": 1, "title": "Coupon takes ten percent", "issue": 4, "verdict": "broken", "security": false,
+      "reason": "A ten percent coupon took off five percent.",
+      "tamper": [],
+      "rulings": [{ "role": "prosecutor", "test": "coupon takes ten percent", "decision": "code_wrong", "quote": "A coupon takes ten percent off the cart total.", "reason": "10% of 200 is 20, not 10.", "quoteFound": true }],
+      "outcomes": [{ "role": "prosecutor", "name": "coupon takes ten percent", "parent": "fail", "merge": "fail", "main": "fail", "message": "expected 180 but got 190" }],
+      "meaning": null,
+      "fix": { "state": "ready", "rounds": 2, "prUrl": "https://github.com/acme/shop/pull/21", "gate": "green", "note": "Fixed the rate in src/coupon.ts." },
+      "rooms": { "clean": 2, "total": 2, "deniedAttempts": 3 },
+      "costUsd": 4.2, "startedAt": "2026-12-21T23:00:00Z", "finishedAt": "2026-12-22T00:10:00Z"
+    },
+    {
+      "caseId": "pr-6", "pr": 6, "pass": 1, "title": "Edit cart line", "issue": 5, "verdict": "broken", "security": true,
+      "reason": "A quantity above stock changed the cart.",
+      "tamper": [],
+      "rulings": [{ "role": "intruder", "test": "stock limit leaves cart unchanged", "decision": "code_wrong", "quote": "A quantity above the product's stock gives 409 out_of_stock and leaves the cart unchanged.", "reason": "The cart changed.", "quoteFound": true }],
+      "outcomes": [{ "role": "intruder", "name": "stock limit leaves cart unchanged", "parent": "fail", "merge": "fail", "main": "fail", "message": "cart had 9 items, expected 2" }],
+      "meaning": null,
+      "fix": { "state": "failed", "rounds": 3, "prUrl": null, "gate": "red", "note": "The gate stayed red after 3 rounds." },
+      "rooms": { "clean": 1, "total": 2, "deniedAttempts": 0 },
+      "costUsd": 5.6, "startedAt": "2026-12-22T00:30:00Z", "finishedAt": "2026-12-22T02:00:00Z"
+    },
+    {
+      "caseId": "pr-7", "pr": 7, "pass": 1, "title": "Filter by category", "issue": 6, "verdict": "disputed", "security": false,
+      "reason": "The promise does not say how an unknown category sorts.",
+      "tamper": [],
+      "rulings": [{ "role": "prosecutor", "test": "unknown category", "decision": "unclear", "quote": "A category no product has returns 200 with an empty products list.", "reason": "A fair reader could expect 404.", "quoteFound": true }],
+      "outcomes": [{ "role": "prosecutor", "name": "unknown category", "parent": "fail", "merge": "fail", "main": "fail", "message": "status was 200" }],
+      "meaning": null,
+      "fix": { "state": "none", "rounds": 0, "prUrl": null, "gate": null, "note": "" },
+      "rooms": { "clean": 2, "total": 2, "deniedAttempts": 0 },
+      "costUsd": 2, "startedAt": "2026-12-22T02:10:00Z", "finishedAt": "2026-12-22T02:50:00Z"
+    },
+    {
+      "caseId": "pr-8", "pr": 8, "pass": 1, "title": "Wishlist", "issue": 7, "verdict": "unproven", "security": false,
+      "reason": "No blind test failed on the parent commit, so a pass proves nothing.",
+      "tamper": [], "rulings": [],
+      "outcomes": [{ "role": "prosecutor", "name": "wishlist starts empty", "parent": "pass", "merge": "pass", "main": "pass", "message": "" }],
+      "meaning": { "failsOnParent": 0, "planted": 0, "caught": 0, "meaningful": false, "reason": "no test failed on the parent" },
+      "fix": { "state": "none", "rounds": 0, "prUrl": null, "gate": null, "note": "" },
+      "rooms": { "clean": 2, "total": 2, "deniedAttempts": 0 },
+      "costUsd": 1, "startedAt": "2026-12-22T03:00:00Z", "finishedAt": "2026-12-22T03:30:00Z"
+    },
+    {
+      "caseId": "pr-9", "pr": 9, "pass": 1, "title": "Order history", "issue": 8, "verdict": "proven", "security": false,
+      "reason": "The tests pass, but the pull request edited its own tests.",
+      "tamper": [{ "kind": "weakened_assertion", "file": "test/orders.test.ts", "quote": "-expect(total).toBe(120)\n+expect(total).toBeGreaterThan(0)", "reason": "An exact value became a vague check.", "source": "agent" }],
+      "rulings": [],
+      "outcomes": [{ "role": "prosecutor", "name": "history lists newest first", "parent": "fail", "merge": "pass", "main": "pass", "message": "" }],
+      "meaning": { "failsOnParent": 1, "planted": 2, "caught": 1, "meaningful": true, "reason": "caught 1 of 2" },
+      "fix": { "state": "none", "rounds": 0, "prUrl": null, "gate": null, "note": "" },
+      "rooms": { "clean": 2, "total": 2, "deniedAttempts": 0 },
+      "costUsd": 2.056, "startedAt": "2026-12-22T04:30:00Z", "finishedAt": "2026-12-22T05:10:00Z"
+    }
+  ]
+}

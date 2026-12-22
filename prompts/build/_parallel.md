@@ -1,0 +1,3 @@
+Read docs/DESIGN.md first, all of it: it is the contract, including "Module signatures". The foundation in src/lib is built and tested; read it and reuse it. Follow the house rules attached.
+
+Three sessions are building different files in this folder at the same moment. Create and edit only the files this prompt names. Do not touch package.json, tsconfig.json, existing files in src/lib, or files that appear while you work. Run only your own test files (`npx vitest run test/<yours>`), and in `npm run typecheck` output fix only errors in your own files. All packages are installed: do not use the network. If a file you import does not exist yet, write your tests against fakes typed from the signatures.

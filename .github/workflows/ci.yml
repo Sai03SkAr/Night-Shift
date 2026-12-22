@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # lets SonarQube issue a short-lived scan token; no stored secret
 
 jobs:
   verify:
@@ -22,6 +23,5 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run coverage
+      - uses: SonarSource/sonarqube-auth-action@v1
       - uses: SonarSource/sonarqube-scan-action@v9.0.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

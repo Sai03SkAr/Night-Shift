@@ -13,3 +13,7 @@ export interface GateIssue { rule: string; severity: string; message: string; fi
 export interface GateResult { status: "green" | "red" | "no_answer"; prNumber: number | null; url: string | null; sha: string; issues: GateIssue[]; conditions: string[] }
 export type FixState = "none" | "ready" | "already_fixed" | "failed";
 export interface CaseResult { caseId: string; pr: number; pass: number; title: string; issue: number | null; verdict: Verdict; security: boolean; reason: string; tamper: TamperFlag[]; rulings: Ruling[]; outcomes: TestOutcome[]; meaning: MeaningReport | null; fix: { state: FixState; rounds: number; prUrl: string | null; gate: GateResult["status"] | null; note: string }; rooms: { clean: number; total: number; deniedAttempts: number }; costUsd: number; startedAt: string; finishedAt: string }
+export interface Ledger { run: { id: string; target: string; startedAt: string; finishedAt: string; standIn: boolean; commit: string; canaryHash: string }; cases: CaseResult[]; docket: DocketEntry[]; restarts: { at: string; planned: boolean }[]; quotaWaitMinutes: number; costUsd: number; longestUntouchedHours: number }
+export interface ClerkWords { headline: string; summary: string }
+// One planted fault from the revealed answer key.
+export interface PlantedCase { pr: number; slug: string; file: string; line: number | null; from: string; to: string }
