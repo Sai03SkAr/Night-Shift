@@ -166,6 +166,10 @@ describe("classification", () => {
     expect(workerEnv({ PATH: "/bin", HOME: "/h", TOKEN: "x", ALIBI_A: "1", LANG: undefined }, "/gh")).toEqual({ PATH: "/bin", HOME: "/h", ALIBI_A: "1", GH_CONFIG_DIR: "/gh" });
   });
 
+  it("passes the Claude config folder, a path and not a token, so a login outside the default folder is found", () => {
+    expect(workerEnv({ CLAUDE_CONFIG_DIR: "/home/me/.claude-work", ANTHROPIC_API_KEY: "sk-ant-secret", CLAUDE_CODE_OAUTH_TOKEN: "t" }, "/gh")).toEqual({ CLAUDE_CONFIG_DIR: "/home/me/.claude-work", GH_CONFIG_DIR: "/gh" });
+  });
+
   it("detects quota from exit_classification, outcome or wording", () => {
     expect(isQuota({ exit_classification: "quota_exhausted" })).toBe(true);
     expect(isQuota({ outcome: { status: "failed", reason: "rate_limit" } })).toBe(true);

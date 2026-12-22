@@ -7,6 +7,7 @@ import { readLog } from "../src/ledger.ts";
 import type { RunFile } from "../src/ledger.ts";
 import { verifyLog } from "../src/lib/log.ts";
 import { buildPaths } from "../src/lib/paths.ts";
+import { DEFAULT_GH_BIN, DEFAULT_SONAR_URL, DEFAULT_TIRION_BIN } from "../src/lib/defaults.ts";
 import { MAX_RESTARTS, defaultRunId, isStandIn, parseNightArgs, runNight } from "../src/night.ts";
 import type { NightDeps } from "../src/night.ts";
 import { tempDir } from "./helpers.ts";
@@ -263,10 +264,17 @@ describe("options", () => {
     expect(() => parseNightArgs(["--crash-after", "-1"])).toThrow("--crash-after");
   });
 
+  it("does not call a variable set to its real default a stand-in", () => {
+    expect(isStandIn({ ALIBI_TIRION_BIN: DEFAULT_TIRION_BIN, ALIBI_GH_BIN: DEFAULT_GH_BIN, ALIBI_SONAR_URL: DEFAULT_SONAR_URL })).toBe(false);
+    expect(isStandIn({ ALIBI_TIRION_BIN: DEFAULT_TIRION_BIN, ALIBI_SONAR_URL: "http://127.0.0.1:1" })).toBe(true);
+    expect(isStandIn({ ALIBI_GH_BIN: `${DEFAULT_GH_BIN}-fake` })).toBe(true);
+  });
+
   it("knows a stand-in run from a real one, and names a run id from the time", () => {
     expect(isStandIn({})).toBe(false);
     expect(isStandIn({ ALIBI_TIRION_BIN: "" })).toBe(false);
     expect(isStandIn({ ALIBI_SONAR_URL: "http://127.0.0.1:1" })).toBe(true);
+    expect(isStandIn({ ALIBI_GH_BIN: "/tmp/standin/gh.ts" })).toBe(true);
     expect(defaultRunId(new Date("2026-12-22T21:30:45Z"))).toBe("2026-12-22-2130-night");
   });
 });

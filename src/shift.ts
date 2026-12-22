@@ -6,6 +6,7 @@ import type { NightContext } from "./context.ts";
 import { readDocket, readResults, readRunFile, writeLedger } from "./ledger.ts";
 import type { RunFile } from "./ledger.ts";
 import { readJson, writeJsonAtomic } from "./lib/files.ts";
+import { DEFAULT_SONAR_URL } from "./lib/defaults.ts";
 import { createGitHub } from "./lib/github.ts";
 import { killRecordedWorker, sweepByFolder } from "./lib/leftovers.ts";
 import { shiftLogger } from "./lib/log-channel.ts";
@@ -24,7 +25,6 @@ import { docketEntries, freezeDocket } from "./roles/docket.ts";
 import type { DocketEntry } from "./types.ts";
 
 export const DEFAULT_MAX_USD = 40;
-const DEFAULT_SONAR_URL = "https://sonarcloud.io";
 
 export function parseShiftArgs(argv: string[]): { runId: string } {
   const at = argv.indexOf("--run-id");

@@ -30,7 +30,7 @@ Real and stand-in runs use the same code. Only the program or address changes:
 | `ALIBI_GH_BIN` | `gh` | `scripts/standin/gh.ts` |
 | `ALIBI_SONAR_URL` | `https://sonarcloud.io` | a local server started by the plug test |
 
-A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report.
+A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report. A variable set to its default is not a stand-in. The defaults live in `src/lib/defaults.ts` only.
 
 ## Crew
 
@@ -81,7 +81,7 @@ After the run, `checkLeaks` reads the JSONL event stream and reports a leak if a
 
 ## Launching Tirion
 
-`lib/tirion.ts` is the only launcher. It uses Omega's `SubagentSupervisor` with a `FileSubagentSessionStore`, a fixed `supervisorId` and a profile whose timeout is above Tirion's own. The command is a wrapper, `lib/tirion-wrapper.ts`, which starts Tirion in its own process group, records `{pid, startedAt, cwd}` in `worker.json`, streams `--format jsonl` to a transcript file and forwards the exit code. The environment is an allowlist (PATH, HOME, USER, LANG, TMPDIR, TERM and `ALIBI_*`): no GitHub or SonarQube token. `GH_CONFIG_DIR` points at an empty folder.
+`lib/tirion.ts` is the only launcher. It uses Omega's `SubagentSupervisor` with a `FileSubagentSessionStore`, a fixed `supervisorId` and a profile whose timeout is above Tirion's own. The command is a wrapper, `lib/tirion-wrapper.ts`, which starts Tirion in its own process group, records `{pid, startedAt, cwd}` in `worker.json`, streams `--format jsonl` to a transcript file and forwards the exit code. The environment is an allowlist (PATH, HOME, USER, LANG, TMPDIR, TERM, `CLAUDE_CONFIG_DIR` and `ALIBI_*`): no GitHub or SonarQube token. `CLAUDE_CONFIG_DIR` is a folder path, not a token; without it a Claude login outside the default folder cannot be found. `GH_CONFIG_DIR` points at an empty folder.
 
 The answer is read from `--result-file`, never from terminal text. Results: `completed`, `failed`, `timeout` (143), `connection` (75; wait and resume the same session, at most 3 times) or `quota` (the provider's limit was reached). On `quota` it waits 5, 15, then 30 minutes and keeps retrying every 30 until the night ends, logging each wait. Waiting does not count against the case's 30 minutes.
 

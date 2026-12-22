@@ -16,8 +16,8 @@ import type { Ledger } from "./types.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const STANDIN = join(ROOT, "scripts", "standin");
-const LIMIT_MS = 85_000;
 const POLL_MS = 50;
+const MINUTE_MS = 60_000;
 const PRS = [
   { number: 1, issue: 11, dir: "pr-1", at: "2026-12-20T10:00:00Z" },
   { number: 2, issue: 12, dir: "pr-2", at: "2026-12-20T11:00:00Z" },
@@ -116,7 +116,12 @@ function size(file: string): number {
   }
 }
 
-interface Plan { stateDir: string; paths: RunPaths; standIn: boolean }
+// The stand-in Tirion answers in milliseconds. The real one needs about 90 seconds for one case and more for a fix, and its fixer must be seen working before the kill.
+export interface Plan { stateDir: string; paths: RunPaths; standIn: boolean; limitMs: number; graceMs: number }
+
+export function planFor(real: boolean, stateDir: string, paths: RunPaths): Plan {
+  return { stateDir, paths, standIn: !real, limitMs: real ? 25 * MINUTE_MS : 85_000, graceMs: real ? 10_000 : 0 };
+}
 
 // The fixer's worker is running when its helper is already writing (stand-in) or its job has started (real Tirion).
 function fixerRunning(plan: Plan): boolean {
@@ -129,13 +134,17 @@ function shiftPid(plan: Plan): number | null {
   return lock?.pid ?? null;
 }
 
-// SIGKILL to the shift only, the way a real crash would leave things.
-async function killShift(plan: Plan, night: ChildProcess, started: number): Promise<number | null> {
-  while (night.exitCode === null && Date.now() - started < LIMIT_MS) {
+// SIGKILL to the shift only, the way a real crash would leave things, once the fixer's worker has been running for the plan's grace time.
+export async function killShift(plan: Plan, night: Pick<ChildProcess, "exitCode">, started: number): Promise<number | null> {
+  let seen: number | null = null;
+  while (night.exitCode === null && Date.now() - started < plan.limitMs) {
     const pid = shiftPid(plan);
-    if (fixerRunning(plan) && pid !== null) {
-      process.kill(pid, "SIGKILL");
-      return pid;
+    if (pid !== null && fixerRunning(plan)) {
+      seen ??= Date.now();
+      if (Date.now() - seen >= plan.graceMs) {
+        process.kill(pid, "SIGKILL");
+        return pid;
+      }
     }
     await pause(POLL_MS);
   }
@@ -157,9 +166,57 @@ function stepRuns(entries: LogEntry[], caseId: string, step: string): number {
   return entries.filter((entry) => entry.event === "STEP" && entry.case === caseId && entry.step === step && entry.message.startsWith(`${step} ->`)).length;
 }
 
+function verdictOf(ledger: Ledger | undefined, pr: number): string {
+  return ledger?.cases.find((item) => item.pr === pr && item.pass === 0)?.verdict ?? "none";
+}
+
 function verdicts(ledger: Ledger | undefined): string {
-  const byPr = (pr: number) => ledger?.cases.find((item) => item.pr === pr && item.pass === 0)?.verdict ?? "none";
-  return `#1 ${byPr(1)}, #2 ${byPr(2)}, #3 ${byPr(3)}`;
+  return `#1 ${verdictOf(ledger, 1)}, #2 ${verdictOf(ledger, 2)}, #3 ${verdictOf(ledger, 3)}`;
+}
+
+// The stand-in's rulings are fixed, so every verdict is checked. A real model decides the verdicts: only the crashed case, #2, must be broken and fixed.
+export function verdictChecks(ledger: Ledger | undefined, standIn: boolean): Check[] {
+  const fix = ledger?.cases.find((item) => item.caseId === "pr-2")?.fix.state ?? "none";
+  const flags = ledger?.cases.find((item) => item.caseId === "pr-3")?.tamper.map((flag) => flag.kind) ?? [];
+  const flagged = flags.join(", ") || "none";
+  const fixCheck = check("the broken case's fix", "ready", fix, fix === "ready");
+  if (!standIn) {
+    return [
+      check("verdicts", "#2 broken (the others are not judged)", verdicts(ledger), verdictOf(ledger, 2) === "broken"),
+      fixCheck,
+      check("the tamper flags on #3 (not judged)", "anything", flagged, true),
+    ];
+  }
+  return [
+    check("verdicts", "#1 proven, #2 broken, #3 proven", verdicts(ledger), verdicts(ledger) === "#1 proven, #2 broken, #3 proven"),
+    fixCheck,
+    check("the weakened test was flagged on #3", "a skipped_test flag", flagged, flags.includes("skipped_test")),
+  ];
+}
+
+// Each finished step of the night, once: the log's STEP lines that say where a step went.
+export function finishedSteps(entries: LogEntry[], afterSeq: number): LogEntry[] {
+  return entries.filter((entry) => entry.seq > afterSeq && entry.event === "STEP" && entry.step !== undefined && entry.message.startsWith(`${entry.step} ->`));
+}
+
+function clock(ms: number): string {
+  const seconds = Math.floor(ms / 1000);
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+// Prints one line per finished step, so a person can see a real night move. Returns the function that stops it.
+function watchProgress(plan: Plan, started: number): () => void {
+  let seen = -1;
+  const tick = (): void => {
+    const entries = readLog(plan.paths.logJsonl);
+    for (const entry of finishedSteps(entries, seen)) console.log(`[${clock(Date.now() - started)}] ${entry.case ?? "night"}: ${entry.message}`);
+    seen = entries.at(-1)?.seq ?? seen;
+  };
+  const timer = setInterval(tick, 1000);
+  return () => {
+    clearInterval(timer);
+    tick();
+  };
 }
 
 interface Facts { entries: LogEntry[]; ledger: Ledger | undefined; plan: Plan; killed: number | null; seconds: number; exitCode: number | null }
@@ -191,7 +248,6 @@ function runChecks(facts: Facts): Check[] {
   const clerkSteps = entries.filter((entry) => entry.event === "STEP" && entry.step === "clerk").length;
   const report = readText(join(plan.paths.report, "index.html"));
   const died = entries.filter((entry) => entry.event === "SHIFT_DIED" && entry.data?.["planned"] === false).length;
-  const pr3 = ledger?.cases.find((item) => item.caseId === "pr-3");
   const skippedSteps = resumed?.skipped.split(",") ?? [];
   const chain = verifyLog(plan.paths.logJsonl);
   return [
@@ -201,15 +257,13 @@ function runChecks(facts: Facts): Check[] {
     check("earlier steps that ran exactly once", "prosecutor, witness", `prosecutor ${stepRuns(entries, "pr-2", "prosecutor")}x, witness ${stepRuns(entries, "pr-2", "witness")}x, prosecutor worker ${calls}x`, stepRuns(entries, "pr-2", "prosecutor") === 1 && stepRuns(entries, "pr-2", "witness") === 1 && (!plan.standIn || calls === 1)),
     ...leftoverChecks(facts),
     check("pull requests created for the broken case", "exactly 1", String(created), created === 1),
-    check("verdicts", "#1 proven, #2 broken, #3 proven", verdicts(ledger), verdicts(ledger) === "#1 proven, #2 broken, #3 proven"),
-    check("the broken case's fix", "ready", ledger?.cases.find((item) => item.caseId === "pr-2")?.fix.state ?? "none", ledger?.cases.find((item) => item.caseId === "pr-2")?.fix.state === "ready"),
-    check("the weakened test was flagged on #3", "a skipped_test flag", pr3?.tamper.map((flag) => flag.kind).join(", ") || "none", pr3?.tamper.some((flag) => flag.kind === "skipped_test") === true),
+    ...verdictChecks(ledger, plan.standIn),
     check("the log chain", "intact", chain.ok ? `intact, ${chain.lines} lines` : (chain.error ?? "broken"), chain.ok),
     check("the report banner", "STAND-IN MODE in the ledger", ledger?.run.standIn === true ? "yes" : "no", ledger?.run.standIn === true || !plan.standIn),
     check("the Morning Report page", "exists and says STAND-IN MODE", report === null ? "missing" : `written, ${report.includes("STAND-IN MODE") ? "with" : "without"} the banner`, report?.includes("STAND-IN MODE") === true),
     check("the Clerk ran", "exactly once", `${clerkSteps} in the log${plan.standIn ? `, ${clerkCalls} call(s) to the stand-in` : ""}`, clerkSteps === 1 && (!plan.standIn || clerkCalls === 1)),
     check("the night's exit code", "0", String(facts.exitCode), facts.exitCode === 0),
-    check("time", `under ${LIMIT_MS / 1000} s`, `${facts.seconds.toFixed(1)} s`, facts.seconds < LIMIT_MS / 1000),
+    check("time", `under ${plan.limitMs / 1000} s`, `${facts.seconds.toFixed(1)} s`, facts.seconds < plan.limitMs / 1000),
   ];
 }
 
@@ -256,20 +310,24 @@ export async function main(argv: string[]): Promise<number> {
     ALIBI_SONAR_URL: sonar.url, ALIBI_RESTART_DELAY_MS: "1000", ...(real ? {} : { ALIBI_TIRION_BIN: join(STANDIN, "tirion.ts") }),
   };
   const paths = buildPaths(runId, env);
-  const plan: Plan = { stateDir, paths, standIn: !real };
+  const plan = planFor(real, stateDir, paths);
   const output: string[] = [];
+  const stopProgress = real ? watchProgress(plan, started) : () => undefined;
   try {
     const clone = await sh(root, ["clone", shop.origin, paths.target]).then(() => paths.target);
     linkVitest(clone);
     const night = startNight(runId, shop, env, output);
     const exited = new Promise<number | null>((resolve) => night.once("exit", (code) => resolve(code)));
     const killed = await killShift(plan, night, started);
-    const timer = setTimeout(() => void stopNight(night), Math.max(1000, LIMIT_MS - (Date.now() - started)));
+    if (real) console.log(`the shift was killed (pid ${killed ?? "none"}) while the fixer worked; the night restarts it`);
+    const timer = setTimeout(() => void stopNight(night), Math.max(1000, plan.limitMs - (Date.now() - started)));
     const exitCode = await exited;
     clearTimeout(timer);
+    stopProgress();
     const facts: Facts = { entries: readLog(paths.logJsonl), ledger: readJson<Ledger>(paths.ledger), plan, killed, seconds: (Date.now() - started) / 1000, exitCode };
     return conclude(runChecks(facts), output);
   } finally {
+    stopProgress();
     stopHelper(plan);
     await sonar.close();
     if (argv.includes("--keep")) console.log(`kept ${root}`);

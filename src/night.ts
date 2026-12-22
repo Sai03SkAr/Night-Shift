@@ -7,6 +7,7 @@ import type { ModelProvider } from "@future-agi/omega-core";
 import { readLog, readRunFile, writeLedger } from "./ledger.ts";
 import type { RunFile } from "./ledger.ts";
 import { writeJsonAtomic } from "./lib/files.ts";
+import { DEFAULT_GH_BIN, DEFAULT_SONAR_URL, DEFAULT_TIRION_BIN } from "./lib/defaults.ts";
 import { relayLogs } from "./lib/log-channel.ts";
 import { Log } from "./lib/log.ts";
 import type { Logger } from "./lib/log.ts";
@@ -108,9 +109,11 @@ export function parseNightArgs(argv: string[]): NightOptions {
   };
 }
 
-// Stand-in tools replace the real ones only through these variables, so any of them means a stand-in run.
+const REAL_TOOLS: Record<string, string> = { ALIBI_TIRION_BIN: DEFAULT_TIRION_BIN, ALIBI_GH_BIN: DEFAULT_GH_BIN, ALIBI_SONAR_URL: DEFAULT_SONAR_URL };
+
+// Stand-in tools replace the real ones only through these variables. A variable that is unset, empty or set to the real default changes nothing.
 export function isStandIn(env: NodeJS.ProcessEnv): boolean {
-  return ["ALIBI_TIRION_BIN", "ALIBI_GH_BIN", "ALIBI_SONAR_URL"].some((name) => (env[name] ?? "") !== "");
+  return Object.entries(REAL_TOOLS).some(([name, real]) => (env[name] ?? "") !== "" && env[name] !== real);
 }
 
 export function defaultRunId(now: Date): string {

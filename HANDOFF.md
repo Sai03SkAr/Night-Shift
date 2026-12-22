@@ -27,9 +27,13 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 | Queue, night run, restart, ledger, plug-test | Done, tested with stand-ins |
 | Kill and restart | Passes for the shift (`npm run plug-test`). Also checked by hand for the whole program: SIGHUP and SIGKILL during the fixer, then `npm run night -- --run-id <id>` |
 | Shop pull requests | 5 of 24 merged, paused (as of 14:45) |
-| README | Not written |
+| README | Written. Add the night's results when they exist |
 
-**Not tested yet:** any case with the real Tirion, a real SonarQube gate going red then green on the shop, and how much usage one case costs.
+**First run with the real Tirion** (22 December, 17:37, throwaway shop, stand-in GitHub and SonarQube): 3 cases in 4 minutes, all blind rooms clean, a Morning Report at the end. About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases will probably take longer.
+
+**The budget can end the night too early.** `ALIBI_MAX_USD` defaults to 40. At $0.30 and 1.4 minutes per case that is about 3 hours, and the rules need 6 in a row. Measure again in the practice run, then set it so that it cannot be reached before the night ends. On a subscription this number is an estimate, not a bill, but check that extra usage is off.
+
+**Not tested yet:** any case on corner-shop, and a real SonarQube gate going red then green there.
 
 **The leftovers test** failed because `runTirion` did not wait for Omega's `sandbox.dispose()`, which kills detached children about 10 ms later. Fixed.
 
@@ -57,9 +61,9 @@ If the file already has settings, add these to it. Versions used: Tirion 0.6.0.9
 
 **4. Practice run** on 3 real shop PRs. Measure time and usage per case, then choose how many PRs the night can cover and which model each role uses (`ALIBI_MODELS`).
 
-**5. README:** what it does, how to run it, and the honest list below.
+**5. README:** done. After the night, replace the status note at the top with the results.
 
-**6. Start the night run by 21:30**, with one planned kill after 60 minutes (`--crash-after 60`).
+**6. Start the night run by 21:30**, with one planned kill after 60 minutes (`--crash-after 60`) and `ALIBI_MAX_USD` set high enough (see above).
 
 ## What must stay on Sai's Mac
 

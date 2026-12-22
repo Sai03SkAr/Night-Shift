@@ -2,6 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FileSubagentSessionStore, LocalSandbox, SubagentSupervisor, createShellSubagentProfile } from "@future-agi/omega-core";
+import { DEFAULT_TIRION_BIN } from "./defaults.ts";
 import { readJson } from "./files.ts";
 import type { Logger } from "./log.ts";
 import type { RunPaths } from "./paths.ts";
@@ -49,7 +50,8 @@ const QUOTA_WAITS_MS = [5 * MINUTE, 15 * MINUTE, 30 * MINUTE];
 const CONNECTION_WAIT_MS = 30_000;
 const MAX_RESUMES = 3;
 const WRAPPER = fileURLToPath(new URL("./tirion-wrapper.ts", import.meta.url));
-const ENV_ALLOWED = ["PATH", "HOME", "USER", "LANG", "TMPDIR", "TERM"];
+// CLAUDE_CONFIG_DIR is a folder path, not a token: without it a Claude login outside the default folder cannot be found.
+const ENV_ALLOWED = ["PATH", "HOME", "USER", "LANG", "TMPDIR", "TERM", "CLAUDE_CONFIG_DIR"];
 const QUOTA_FIELD = /quota|rate.?limit/i;
 const QUOTA_WORDS = /limit reached|out of quota|quota (?:exceeded|exhausted|reached)|usage limit|limit exceeded/i;
 // Seen for real: exit 1, classified as a failure, with only this text to tell a dropped connection apart.
@@ -150,7 +152,7 @@ async function launch(job: TirionJob, ctx: TirionContext, resumeId: string | und
     schemaFile = join(transcripts, `${job.id}.schema.json`);
     writeFileSync(schemaFile, JSON.stringify(job.schema));
   }
-  const bin = env["ALIBI_TIRION_BIN"] ?? "tirion";
+  const bin = env["ALIBI_TIRION_BIN"] ?? DEFAULT_TIRION_BIN;
   const wrapperArgs = [WRAPPER, "--worker-file", workerJson, "--transcript", transcript, "--cwd", job.cwd, "--", bin, ...tirionArgs(job, env, resultFile, schemaFile, resumeId)];
   const profile = createShellSubagentProfile({
     id: `tirion-${job.id}`,

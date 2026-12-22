@@ -1,3 +1,4 @@
+import { DEFAULT_GH_BIN } from "./defaults.ts";
 import { run } from "./exec.ts";
 import { redact } from "./paths.ts";
 import { credentialArgs, git, remoteUrl } from "./target.ts";
@@ -53,7 +54,7 @@ function toOpen(item: unknown): OpenPr {
 }
 
 export function createGitHub(env: NodeJS.ProcessEnv): GitHub {
-  const bin = env["ALIBI_GH_BIN"] ?? "gh";
+  const bin = env["ALIBI_GH_BIN"] ?? DEFAULT_GH_BIN;
 
   async function gh(args: string[], input?: string): Promise<string> {
     // Stdin is always closed, so a program that reads it ends instead of waiting for input that never comes.
