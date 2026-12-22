@@ -138,6 +138,7 @@ function stateOf(shift: Shift, docket: DocketEntry[]): QueueState {
     docket,
     results,
     open: openCases(shift.paths),
+    startedAtMs: Date.parse(shift.run.startedAt),
     nowMs: Date.now(),
     endsAtMs: Date.parse(shift.run.endsAt),
     costUsd: results.reduce((sum, result) => sum + result.costUsd, 0),
@@ -153,12 +154,19 @@ function wantsNewPrs(next: Work, once: boolean): boolean {
   return next.kind === "wait" || (next.kind === "case" && next.pass > 0 && !next.resumed);
 }
 
+function logPacing(log: Logger, state: QueueState): void {
+  const passed = Math.round((100 * (state.nowMs - state.startedAtMs)) / (state.endsAtMs - state.startedAtMs));
+  log.append("STEP", `pacing: $${state.costUsd.toFixed(2)} of $${state.maxUsd.toFixed(2)} spent, ${passed}% of the night passed; next cross-examination later`, { step: "pacing" });
+}
+
 async function work(shift: Shift, first: { docket: DocketEntry[]; skipped: string[]; open: string[] }): Promise<string> {
   const { ctx, log, run } = shift;
   let docket = first.docket;
   if (first.open.length > 0) log.append("STEP", `open case(s) to resume: ${first.open.join(", ")}; already finished: ${first.skipped.join(", ") || "none"}`, { step: "resume", data: { open: first.open, skipped: first.skipped } });
+  let pacingLogged = false;
   for (;;) {
-    const next = nextWork(stateOf(shift, docket));
+    const state = stateOf(shift, docket);
+    const next = nextWork(state);
     if (wantsNewPrs(next, run.once)) {
       const grown = await addNewPrs(shift, docket);
       if (grown.length !== docket.length) {
@@ -167,9 +175,15 @@ async function work(shift: Shift, first: { docket: DocketEntry[]; skipped: strin
       }
     }
     if (next.kind === "done") return next.reason;
-    if (next.kind === "wait") await ctx.sleep(next.ms);
-    else {
+    if (next.kind === "wait") {
+      if (next.paced && !pacingLogged) {
+        logPacing(log, state);
+        pacingLogged = true;
+      }
+      await ctx.sleep(next.ms);
+    } else {
       await shift.tools.runCase(ctx, next.entry, next.pass);
+      pacingLogged = false;
       stopLedger(shift);
     }
   }

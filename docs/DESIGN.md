@@ -99,7 +99,7 @@ Shift start, in this order: take the lock (a lock whose process is dead is taken
 
 ## The queue
 
-First pass: every docket case, oldest merge first. Then, while time and budget remain: PRs merged since the docket froze (added as new cases and logged), then cross-examination passes over `proven` cases, where a new blind suite looks at boundaries and combinations the earlier suite did not name. A later `broken` replaces an earlier `proven`. If there is nothing to do, wait 5 minutes and look again. No new case starts in the last 15 minutes.
+First pass: every docket case, oldest merge first. Then, while time and budget remain: PRs merged since the docket froze (added as new cases and logged), then cross-examination passes over `proven` cases, where a new blind suite looks at boundaries and combinations the earlier suite did not name. A later `broken` replaces an earlier `proven`. A cross-examination is handed out only while the share of the budget spent is not ahead of the share of the night that has passed; first-pass cases, new pull requests and resumed cases are never held back. If there is nothing to do, wait 5 minutes and look again. No new case starts in the last 15 minutes.
 
 `ALIBI_MODELS` picks the model per role, for example `prosecutor=claude-sonnet-5-5,intruder=claude-haiku-5-5`; roles not named use `ALIBI_MODEL`, then Tirion's own default. `ALIBI_MAX_USD` (default 40) caps the summed cost Tirion reports. At the cap the shift finishes cleanly and says so.
 

@@ -18,7 +18,7 @@ function done(pr: number, pass: number, verdict: Verdict, costUsd = 1): CaseResu
 }
 
 function state(overrides: Partial<QueueState> = {}): QueueState {
-  return { docket: [entry(1, 1), entry(2, 2), entry(3, 3)], results: [], open: [], nowMs: START, endsAtMs: START + 8 * HOUR, costUsd: 0, maxUsd: 40, limit: null, once: false, ...overrides };
+  return { docket: [entry(1, 1), entry(2, 2), entry(3, 3)], results: [], open: [], startedAtMs: START, nowMs: START, endsAtMs: START + 8 * HOUR, costUsd: 0, maxUsd: 40, limit: null, once: false, ...overrides };
 }
 
 function pick(work: Work): { pr: number; pass: number } | string {
@@ -112,6 +112,36 @@ describe("cross-examination", () => {
   it("keeps the first pass's verdict when a later pass is inconclusive", () => {
     const results = [done(1, 0, "proven"), done(2, 0, "broken"), done(3, 0, "broken"), done(1, 1, "unproven")];
     expect(pick(nextWork(state({ results })))).toEqual({ pr: 1, pass: 2 });
+  });
+});
+
+describe("pacing the budget over the night", () => {
+  const proven = [done(1, 0, "proven"), done(2, 0, "proven"), done(3, 0, "proven")];
+  // A quarter of an eight-hour night has passed, so a quarter of the 40 dollars may be spent.
+  const quarter = { nowMs: START + 2 * HOUR, costUsd: 10.01 };
+
+  it("waits instead of cross-examining while the spend is ahead of the clock", () => {
+    expect(nextWork(state({ ...quarter, results: proven }))).toEqual({ kind: "wait", ms: IDLE_WAIT_MS, paced: true });
+  });
+
+  it("hands out the cross-examination when the spend is on pace", () => {
+    expect(pick(nextWork(state({ ...quarter, costUsd: 10, results: proven })))).toEqual({ pr: 1, pass: 1 });
+  });
+
+  it("does not hold back the first pass, a new pull request or a resumed case", () => {
+    expect(pick(nextWork(state({ ...quarter, results: proven.slice(0, 2) })))).toEqual({ pr: 3, pass: 0 });
+    const docket = [entry(1, 1), entry(2, 2), entry(3, 3), entry(9, 9)];
+    expect(pick(nextWork(state({ ...quarter, docket, results: proven })))).toEqual({ pr: 9, pass: 0 });
+    expect(nextWork(state({ ...quarter, results: proven, open: ["pr-2-x1"] }))).toMatchObject({ kind: "case", pass: 1, resumed: true });
+  });
+
+  it("ends the night instead of waiting past the last start", () => {
+    const nowMs = START + 8 * HOUR - LAST_START_MS - IDLE_WAIT_MS;
+    expect(nextWork(state({ nowMs, costUsd: 39.9, results: proven })).kind).toBe("done");
+  });
+
+  it("does not hold anything back in a night of zero length", () => {
+    expect(nextWork(state({ startedAtMs: START + HOUR, endsAtMs: START + HOUR, costUsd: 10, results: proven })).kind).toBe("case");
   });
 });
 

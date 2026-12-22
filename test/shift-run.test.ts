@@ -47,7 +47,7 @@ async function shop(root: string): Promise<{ origin: string; shas: string[] }> {
   return { origin, shas };
 }
 
-interface Options { merged: number[]; once?: boolean; limit?: number | null; maxUsd?: string }
+interface Options { merged: number[]; once?: boolean; limit?: number | null; maxUsd?: string; hoursGone?: number }
 
 async function setup(options: Options) {
   const root = tempDir();
@@ -58,7 +58,7 @@ async function setup(options: Options) {
   const paths = buildPaths("night1", env);
   const file: RunFile = {
     id: "night1", target: origin, sonarKey: "shop", hours: 10, crashAfterMinutes: 0, limit: options.limit ?? null, once: options.once ?? false,
-    startedAt: new Date().toISOString(), endsAt: new Date(Date.now() + 10 * HOUR_MS).toISOString(), finishedAt: null, standIn: true, commit: "x", canaryHash: "",
+    startedAt: new Date(Date.now() - (options.hoursGone ?? 0) * HOUR_MS).toISOString(), endsAt: new Date(Date.now() + 10 * HOUR_MS).toISOString(), finishedAt: null, standIn: true, commit: "x", canaryHash: "",
   };
   writeJsonAtomic(paths.runJson, file);
   // What the stand-in `gh` answers when asked for merged pull requests.
@@ -158,7 +158,8 @@ describe("pull requests merged after the docket froze", () => {
   });
 
   it("are skipped with a note when GitHub cannot be asked, and the night goes on", async () => {
-    const w = await setup({ merged: [1], limit: 2 });
+    // Part of the night has gone, so pacing lets the cross-examination start at once.
+    const w = await setup({ merged: [1], limit: 2, hoursGone: 1 });
     const calls: string[] = [];
     const spoil = (caseId: string): void => {
       if (caseId === "pr-1") writeFileSync(join(w.stateDir, "merged.json"), "not json");
@@ -185,6 +186,28 @@ describe("the budget and the limit", () => {
     expect(await w.go({ runCase: fakeCase(calls, "proven") })).toBe(0);
     expect(calls).toEqual(["pr-1"]);
     expect(readLog(w.paths.logJsonl).at(-1)).toMatchObject({ event: "STEP", message: "the shift finished cleanly: the limit of 1 cases is reached" });
+  });
+});
+
+describe("pacing", () => {
+  it("says once why it waits, and again only after a case has run", async () => {
+    const w = await setup({ merged: [1], limit: 3, maxUsd: "2" });
+    const calls: string[] = [];
+    let sleeps = 0;
+    const sleep = (): Promise<void> => {
+      sleeps += 1;
+      if (sleeps === 2) w.publish([1, 2]);
+      // Six of the ten hours later the spend of one dollar is on pace again.
+      if (sleeps === 3) vi.spyOn(Date, "now").mockReturnValue(Date.now() + 6 * HOUR_MS);
+      return Promise.resolve();
+    };
+    expect(await w.go({ runCase: fakeCase(calls, "proven", 0.5), sleep })).toBe(0);
+    expect(sleeps).toBe(3);
+    expect(calls).toEqual(["pr-1", "pr-2", "pr-1-x1"]);
+    expect(messages(w.paths.logJsonl).filter((message) => message.startsWith("pacing: "))).toEqual([
+      "pacing: $0.50 of $2.00 spent, 0% of the night passed; next cross-examination later",
+      "pacing: $1.00 of $2.00 spent, 0% of the night passed; next cross-examination later",
+    ]);
   });
 });
 
