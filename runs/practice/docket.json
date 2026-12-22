@@ -1,0 +1,56 @@
+[
+  {
+    "pr": 2,
+    "title": "Filter products by category",
+    "mergedAt": "2026-12-22T08:46:17Z",
+    "headSha": "175be47b05283c263f050613cdbf808cc3158162",
+    "mergeSha": "482bcfad25a90f4a46203c52e113e42b3c17135f",
+    "parentSha": "4f409654c77a1e4ca946ef5633f16f424b5fc937",
+    "issue": 1
+  },
+  {
+    "pr": 4,
+    "title": "Change the quantity of a cart line",
+    "mergedAt": "2026-12-22T08:48:16Z",
+    "headSha": "fe7b441afea1bfd6c86fca048f7e98da6c75be97",
+    "mergeSha": "b2f50d25a13fd03b7ae364a8aba370cbfb867e1a",
+    "parentSha": "482bcfad25a90f4a46203c52e113e42b3c17135f",
+    "issue": 3
+  },
+  {
+    "pr": 7,
+    "title": "Add the FLAT200 coupon",
+    "mergedAt": "2026-12-22T08:53:26Z",
+    "headSha": "74fb8f238e6c2ee541bc5c63f19f38812b801277",
+    "mergeSha": "a098ac18ba307960293e965fd9624fa3c62076c0",
+    "parentSha": "b2f50d25a13fd03b7ae364a8aba370cbfb867e1a",
+    "issue": 5
+  },
+  {
+    "pr": 8,
+    "title": "Let customers cancel a recent order",
+    "mergedAt": "2026-12-22T08:55:46Z",
+    "headSha": "5c74883cec5412d002b027b0db5ab8db70b12fe5",
+    "mergeSha": "b776e219aba4609097606f0c99c83a92bf2f4c44",
+    "parentSha": "a098ac18ba307960293e965fd9624fa3c62076c0",
+    "issue": 6
+  },
+  {
+    "pr": 10,
+    "title": "Low-stock report for admins",
+    "mergedAt": "2026-12-22T08:59:04Z",
+    "headSha": "3435991e9328a61926e55d66051ea863aa00c376",
+    "mergeSha": "c30a04e2c18284e7aeace25d7d8cb20a7f552638",
+    "parentSha": "b776e219aba4609097606f0c99c83a92bf2f4c44",
+    "issue": 9
+  },
+  {
+    "pr": 12,
+    "title": "Let users change their display name",
+    "mergedAt": "2026-12-22T16:00:43Z",
+    "headSha": "73a697b53322f53761c26aa921e5d0c45b950d72",
+    "mergeSha": "a654806f3164caa0cfe8c88a7a8d3c72463029dc",
+    "parentSha": "c30a04e2c18284e7aeace25d7d8cb20a7f552638",
+    "issue": 11
+  }
+]

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Alibi morning report: Sai03SkAr/corner-shop, 2026-12-22</title><style>
+:root {
+  color-scheme: light dark;
+  --board: #d6cfc0;
+  --board-edge: #b9b09d;
+  --paper: #fffaf0;
+  --paper-edge: #d8ccb2;
+  --ink: #231f1a;
+  --muted: #5a5246;
+  --thread: #a31621;
+  --proven: #1c6a38;
+  --broken: #a31621;
+  --disputed: #8a4a00;
+  --unproven: #4f4a42;
+  --tag-bg: #ffe27a;
+  --tag-ink: #231f1a;
+  --link: #0b4f8a;
+  --code-bg: #efe6d0;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --type: ui-monospace, "SF Mono", "Courier New", Courier, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --board: #25221e;
+    --board-edge: #3a352d;
+    --paper: #35302a;
+    --paper-edge: #4b443a;
+    --ink: #f3ead8;
+    --muted: #cfc5b2;
+    --thread: #ff8f86;
+    --proven: #86d6a0;
+    --broken: #ff8f86;
+    --disputed: #f2b863;
+    --unproven: #cfc5b2;
+    --tag-bg: #ffe27a;
+    --tag-ink: #231f1a;
+    --link: #8fc7ff;
+    --code-bg: #28241f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: 1rem;
+  background: var(--board);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+main { max-width: 62rem; margin: 0 auto; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
+h2 {
+  font-family: var(--type);
+  font-size: 1.05rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin: 2.2rem 0 .8rem;
+  padding-bottom: .3rem;
+  border-bottom: 3px solid var(--thread);
+}
+h3 { font-size: 1.1rem; }
+a { color: var(--link); text-underline-offset: .15em; }
+a:focus-visible, summary:focus-visible, input:focus-visible + label {
+  outline: 3px solid var(--thread);
+  outline-offset: 3px;
+}
+code, pre, .label, th { font-family: var(--type); }
+pre {
+  margin: .4rem 0;
+  padding: .6rem .75rem;
+  background: var(--code-bg);
+  border: 1px solid var(--paper-edge);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .85rem;
+}
+.label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.card {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  box-shadow: 0 2px 0 var(--paper-edge), 0 6px 14px rgba(0, 0, 0, .18);
+  padding: 1rem 1rem 1rem 1.1rem;
+  margin: 0 0 1.1rem;
+  overflow-wrap: anywhere;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  top: -.4rem;
+  left: 1rem;
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: var(--thread);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+.masthead { border-top: 6px double var(--ink); padding-top: .8rem; }
+.masthead .count { font-family: var(--type); font-size: 1.05rem; margin: .4rem 0; }
+.banner {
+  margin: 0 0 1rem;
+  padding: .6rem .9rem;
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  border: 3px dashed var(--tag-ink);
+  font-family: var(--type);
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.stamp, .sticker {
+  display: inline-block;
+  font-family: var(--type);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: .1rem .55rem;
+  border: 3px solid currentColor;
+  border-radius: .25rem;
+  transform: rotate(-3deg);
+  background: var(--paper);
+}
+.stamp.proven { color: var(--proven); }
+.stamp.broken { color: var(--broken); transform: rotate(2.5deg); }
+.stamp.disputed { color: var(--disputed); transform: rotate(-1.5deg); }
+.stamp.unproven { color: var(--unproven); border-style: dashed; transform: rotate(1.5deg); }
+.sticker {
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  border-color: var(--tag-ink);
+  border-style: dotted;
+  transform: rotate(4deg);
+  margin-left: .4rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp { animation: thud .35s ease-out both; }
+  @keyframes thud { from { transform: scale(1.5) rotate(-12deg); opacity: 0; } }
+}
+.needs { list-style: none; margin: 0; padding: 0; }
+.needs .card { border-left: 6px solid var(--thread); }
+.quote {
+  margin: .5rem 0;
+  padding: .3rem .8rem;
+  border-left: 4px solid var(--paper-edge);
+  font-style: italic;
+}
+dl.facts { display: grid; grid-template-columns: 1fr; gap: .1rem 1rem; margin: .5rem 0; }
+dl.facts dt { font-family: var(--type); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: .5rem; }
+dl.facts dd { margin: 0; }
+.board { display: flex; flex-wrap: wrap; gap: .5rem; }
+.board > .label, .board > .cases { flex: 1 0 100%; margin: 0; }
+.board > .cases { margin-top: .8rem; }
+.board > input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.board > label {
+  font-family: var(--type);
+  font-size: .85rem;
+  padding: .35rem .8rem;
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  cursor: pointer;
+}
+.board > input:checked + label { border-color: var(--thread); font-weight: 700; box-shadow: inset 0 -4px 0 var(--thread); }
+.case-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.case-head h3 { margin: 0; flex: 1 1 14rem; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: .5rem 0; }
+th, td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--paper-edge); vertical-align: top; }
+th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.pass { color: var(--proven); font-weight: 700; }
+td.fail { color: var(--broken); font-weight: 700; }
+td.flaky { color: var(--disputed); font-weight: 700; }
+details { margin: .6rem 0; }
+summary { cursor: pointer; font-family: var(--type); font-size: .9rem; padding: .2rem 0; }
+.alibi-grid { display: grid; grid-template-columns: 1fr; gap: .2rem 1.5rem; margin: 0; }
+.alibi-grid div { padding: .45rem 0; border-bottom: 1px dotted var(--paper-edge); }
+.alibi-grid dt { font-family: var(--type); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.alibi-grid dd { margin: 0; font-size: 1.1rem; }
+.wide { grid-column: 1 / -1; }
+.empty { font-style: italic; }
+footer { margin-top: 2.5rem; padding-top: .8rem; border-top: 3px double var(--ink); font-size: .95rem; }
+@media (min-width: 40rem) {
+  body { padding: 2rem; }
+  dl.facts { grid-template-columns: 11rem 1fr; }
+  dl.facts dt { margin-top: 0; padding-top: .15rem; }
+  .alibi-grid { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  body { background: #fff; color: #000; padding: 0; font-size: 11pt; }
+  .card { box-shadow: none; break-inside: avoid; border-color: #888; }
+  .board > input, .board > label, .board > .label { display: none; }
+  .cases .case { display: block !important; }
+  a { color: #000; }
+  a[href^="https"]::after { content: " (" attr(href) ")"; font-size: .8em; overflow-wrap: anywhere; }
+}
+
+#f-proven:checked ~ .cases .case:not([data-tags~="proven"]) { display: none; }
+#f-broken:checked ~ .cases .case:not([data-tags~="broken"]) { display: none; }
+#f-disputed:checked ~ .cases .case:not([data-tags~="disputed"]) { display: none; }
+#f-unproven:checked ~ .cases .case:not([data-tags~="unproven"]) { display: none; }
+#f-tampered:checked ~ .cases .case:not([data-tags~="tampered"]) { display: none; }</style></head><body><main>
+<header class="masthead"><p class="label">Alibi morning report, 2026-12-22, <a href="https://github.com/Sai03SkAr/corner-shop" rel="noopener noreferrer">Sai03SkAr/corner-shop</a></p><h1>Three pull requests questioned. Nothing is waiting for you.</h1><p class="count">3 pull requests questioned, 0 need you</p><p>The night questioned 3 pull requests: 2, 4 and 7. All came back proven, meaning the blind tests found nothing. No tampering was recorded and no fixes are waiting. Nothing needs a human first.</p><nav aria-label="Sections" class="label"><a href="#needs">Needs you</a> | <a href="#cases">Case cards</a> | <a href="#alibi">My own alibi</a></nav></header>
+<section aria-labelledby="needs"><h2 id="needs">Needs you</h2><p class="empty">Nothing needs you this morning.</p></section>
+<section aria-labelledby="cases"><h2 id="cases">Case cards</h2><div class="board" role="radiogroup" aria-labelledby="filter-label"><p class="label" id="filter-label">Show only</p><input type="radio" name="verdict" id="f-all" checked><label for="f-all">All (3)</label><input type="radio" name="verdict" id="f-proven"><label for="f-proven">Proven (3)</label><input type="radio" name="verdict" id="f-broken"><label for="f-broken">Broken (0)</label><input type="radio" name="verdict" id="f-disputed"><label for="f-disputed">Disputed (0)</label><input type="radio" name="verdict" id="f-unproven"><label for="f-unproven">Unproven (0)</label><input type="radio" name="verdict" id="f-tampered"><label for="f-tampered">Tampered (0)</label><div class="cases"><article class="card case" id="pr-2" data-tags="proven"><div class="case-head"><span class="stamp proven">proven</span><h3><a href="https://github.com/Sai03SkAr/corner-shop/pull/2" rel="noopener noreferrer">#2</a> Filter products by category</h3></div><p>all 13 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught</p><p class="empty">No sentence of the promise was quoted for this case.</p><details><summary>13 tests, 0 failed on the merge commit</summary><div class="tablewrap"><table><caption class="label">Results by commit</caption><thead><tr><th scope="col">Test</th><th scope="col">Written by</th><th scope="col">Parent</th><th scope="col">Merge</th><th scope="col">Main</th></tr></thead><tbody><tr><td>filter products by category lists only the soap and then the lamp for the home category</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>filter products by category lets a shopper browse the first and the last seeded categories one at a time</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>filter products by category returns an empty list for a category that no product has</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>filter products by category matches no product when the category differs from home by case, length or a space</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>filter products by category refuses an empty category value as invalid input</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>filter products by category still lists all six products with current stock when no category is given</td><td>prosecutor</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>filter products by category leaves stock, both customer carts and single product reads untouched after filtering</td><td>prosecutor</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the product category filter does not treat built-in object property names as categories</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the product category filter does not run the category as a pattern, query or path</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the product category filter survives broken pattern syntax and broken percent encoding in the category</td><td>intruder</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the product category filter survives a huge or repeated category parameter</td><td>intruder</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the product category filter refuses an empty category as invalid input</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the product category filter ignores prices supplied by the client while filtering by category</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr></tbody></table></div></details><details><summary>Reproduce it</summary><pre>git checkout 482bcfad25a90f4a46203c52e113e42b3c17135f
+npx vitest run tests/blind/pr-2.prosecutor.test.ts
+npx vitest run tests/blind/pr-2.intruder.test.ts</pre><p class="label">Blind test files are kept in runs/practice/cases/pr-2/evidence/</p></details></article><article class="card case" id="pr-4" data-tags="proven"><div class="case-head"><span class="stamp proven">proven</span><h3><a href="https://github.com/Sai03SkAr/corner-shop/pull/4" rel="noopener noreferrer">#4</a> Change the quantity of a cart line</h3></div><p>all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught</p><p class="empty">No sentence of the promise was quoted for this case.</p><details><summary>15 tests, 0 failed on the merge commit</summary><div class="tablewrap"><table><caption class="label">Results by commit</caption><thead><tr><th scope="col">Test</th><th scope="col">Written by</th><th scope="col">Parent</th><th scope="col">Merge</th><th scope="col">Main</th></tr></thead><tbody><tr><td>changing the quantity of a cart line sets a line to exactly the new quantity when raising and lowering it and returns the whole cart</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line leaves shop stock and another customer cart alone when a line is changed</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line keeps adding on top of a changed line through the existing add route</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line accepts the quantities one and fifty</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line removes only the targeted line when the quantity is zero</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line rejects quantities that are not integers from zero to fifty and keeps the cart</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line answers not found for a product missing from the caller cart even if another customer holds it</td><td>prosecutor</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line refuses a quantity above stock and leaves the cart and stock as they were</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>changing the quantity of a cart line allows a line to be set to exactly the product stock</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>security attacks on changing the quantity of a cart line does not let one customer change or remove the cart line of another customer</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>security attacks on changing the quantity of a cart line refuses a quantity change that arrives without a valid bearer token</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>security attacks on changing the quantity of a cart line ignores prices totals and discounts sent along with a new quantity</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>security attacks on changing the quantity of a cart line treats product ids that look like paths queries or object keys as unknown lines</td><td>intruder</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>security attacks on changing the quantity of a cart line rejects quantities of the wrong type or size without touching the cart</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>security attacks on changing the quantity of a cart line answers broken or non object quantity bodies with a client error</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr></tbody></table></div></details><details><summary>Reproduce it</summary><pre>git checkout b2f50d25a13fd03b7ae364a8aba370cbfb867e1a
+npx vitest run tests/blind/pr-4.prosecutor.test.ts
+npx vitest run tests/blind/pr-4.intruder.test.ts</pre><p class="label">Blind test files are kept in runs/practice/cases/pr-4/evidence/</p></details></article><article class="card case" id="pr-7" data-tags="proven"><div class="case-head"><span class="stamp proven">proven</span><h3><a href="https://github.com/Sai03SkAr/corner-shop/pull/7" rel="noopener noreferrer">#7</a> Add the FLAT200 coupon</h3></div><p>all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught</p><p class="empty">No sentence of the promise was quoted for this case.</p><details><summary>15 tests, 0 failed on the merge commit</summary><div class="tablewrap"><table><caption class="label">Results by commit</caption><thead><tr><th scope="col">Test</th><th scope="col">Written by</th><th scope="col">Parent</th><th scope="col">Merge</th><th scope="col">Main</th></tr></thead><tbody><tr><td>FLAT200 coupon takes a fixed 20000 paise off a cart well above the minimum</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon discounts a cart of exactly 100000 paise and carries that discount into the order</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon refuses a cart of 99900 paise and leaves the cart and stock untouched</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon keeps an earlier WELCOME10 when FLAT200 is refused</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon judges the minimum on the caller cart only, not on another customer cart</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon refuses FLAT200 on an empty cart</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon keeps the coupon but gives no discount once removing a line drops the cart to 99900</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon restores the discount when the cart climbs back to exactly 100000</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon still accepts WELCOME10 on an empty cart and discounts a small cart by ten percent</td><td>prosecutor</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>FLAT200 coupon lets WELCOME10 replace FLAT200 and discount a large cart by ten percent</td><td>prosecutor</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the FLAT200 coupon routes refuses FLAT200 on a small cart even when the client claims a large subtotal</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the FLAT200 coupon routes drops the FLAT200 discount from an order whose cart shrank below the minimum</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the FLAT200 coupon routes keeps a coupon request naming another customer away from that customer cart</td><td>intruder</td><td class="fail">fail</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the FLAT200 coupon routes treats built-in object names and path-like text as unknown coupon codes</td><td>intruder</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr><tr><td>attacks on the FLAT200 coupon routes rejects wrongly typed and very long coupon codes as invalid input</td><td>intruder</td><td class="pass">pass</td><td class="pass">pass</td><td class="pass">pass</td></tr></tbody></table></div></details><details><summary>Reproduce it</summary><pre>git checkout a098ac18ba307960293e965fd9624fa3c62076c0
+npx vitest run tests/blind/pr-7.prosecutor.test.ts
+npx vitest run tests/blind/pr-7.intruder.test.ts</pre><p class="label">Blind test files are kept in runs/practice/cases/pr-7/evidence/</p></details></article></div></div></section>
+<section aria-labelledby="alibi"><h2 id="alibi">My own alibi</h2><div class="card"><dl class="alibi-grid"><div><dt>Hours run</dt><dd>0.1</dd></div><div><dt>Longest untouched stretch</dt><dd>0.1 hours</dd></div><div class="wide"><dt>Crashes and recoveries</dt><dd>None. The shift never died.</dd></div><div><dt>Waiting on the model&#39;s quota</dt><dd>0 minutes</dd></div><div><dt>Blind rooms</dt><dd>6 of 6 clean</dd></div><div><dt>Denied peeks</dt><dd>0</dd></div><div><dt>Planted bugs in proven pull requests</dt><dd>14 of 14 caught</dd></div><div><dt>Cost</dt><dd>$0.97</dd></div><div class="wide"><dt>Unproven cases and why</dt><dd>None.</dd></div><div><dt>Commit</dt><dd><code>9b860c94672365de3ebd5afff1b099e8b59517ed</code></dd></div><div class="wide"><dt>Canary key hash (SHA-256)</dt><dd><code></code></dd></div></dl></div></section>
+
+<footer><h2 id="verify">How to check me</h2><p>Every step is in a hash-chained log. Check that nobody edited it:</p><pre>npm run verify-log -- runs/practice</pre><p>Alibi never merges. It opens draft pull requests, marks one ready only when SonarQube is green on exactly its commit, and leaves the merge button to you.</p></footer>
+</main></body></html>

@@ -6,7 +6,7 @@ Alibi is a night crew of AI agents that checks AI-written pull requests after th
 
 Built for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with [Tirion](https://www.tirioncode.com) and [Omega](https://github.com/future-agi/omega).
 
-> **Status, 22 December 2026:** the engine is finished and tested. The overnight run has not happened yet. Its log and report will be added under `runs/`.
+> **Status, 22 December 2026:** the engine is finished and tested. A short practice run on three real shop pull requests is in [runs/practice](runs/practice). The overnight run has not happened yet. Its log and report will be added under `runs/`.
 
 ## See it recover from a crash
 
@@ -96,7 +96,7 @@ If the whole program is stopped, continue it with `npm run night -- --run-id <id
 |---|---|
 | `ALIBI_MODEL`, `ALIBI_MODELS` | The model for all roles, or per role: `prosecutor=claude-sonnet-5-5,judge=claude-sonnet-5-5` |
 | `ALIBI_PROVIDER_PROFILE` | The Tirion provider profile used with those models. Default `claude-plan` |
-| `ALIBI_MAX_USD` | No new work starts once the cost Tirion reports reaches this. Default 40, which can end a long night early: we measured about $0.30 per small case |
+| `ALIBI_MAX_USD` | No new work starts once the cost Tirion reports reaches this. Default 40. We measured about $0.30 per small case. Second looks at a pull request are spread over the night, so the budget lasts until the end |
 | `ALIBI_DISCORD_WEBHOOK` | Where `npm run report` posts its short message |
 
 Set these in the shell. Alibi does not read a `.env` file. If your Claude login is not in `~/.claude`, also export `CLAUDE_CONFIG_DIR`.

@@ -1,6 +1,6 @@
-# Handoff to Sai: 22 December, 18:55 IST
+# Handoff: 22 December, 21:50 IST
 
-The engine, the README and the demo clips are finished, in pull request 1 (branch `harsh/finish-engine`). **Sai takes over from here: start at "What to do next".** If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
+The engine, the README and the demo clips are finished. Pull request 2 (branch `sai/provider-waits`) contains pull request 1 and two later changes. **Continue at "What to do next".** If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
 
 ## What we are building
 
@@ -19,14 +19,16 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 
 ## Where it stands
 
-`npm run typecheck` is clean, **458 of 458 tests pass** and `npm run plug-test` passes (Linux, Node 22). SonarQube gate on pull request 1: green, 91.6% coverage on new code.
+On the Mac: `npm run typecheck` is clean, **482 of 482 tests pass**, and `npm run plug-test` passes, also with `--real` (313 s, 22 December, 21:43). On GitHub: CI and the SonarQube gate on pull request 2 are green, 91.9% coverage on new code.
 
 | Part | State |
 |---|---|
 | Foundation, roles, Morning Report, one case from start to end | Done, tested with the real Tirion on a throwaway shop |
 | Queue, night run, restart, ledger, plug-test | Done, tested the same way |
 | Kill and restart | Passes for the shift (`npm run plug-test`). Also checked by hand for the whole program: SIGHUP and SIGKILL during the fixer, then `npm run night -- --run-id <id>` |
-| Shop pull requests | 5 of 24 merged, paused (as of 14:45) |
+| Shop pull requests | 11 of 24 merged at 21:40, still running |
+| Practice run on corner-shop | Done: pull requests 2, 4 and 7, all `proven`, in [runs/practice](runs/practice) |
+| Plan limit or outage | Alibi waits and tries again. Tested with a stand-in, not with a real used-up plan |
 | Demo clips | In [demo/](demo/README.md): Tirion building, and the kill-and-restart test. The final video is not made |
 | README | Written. Add the night's results when they exist |
 
@@ -34,9 +36,11 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 
 About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases will probably take longer.
 
-**The budget can end the night too early.** `ALIBI_MAX_USD` defaults to 40. At $0.30 and 1.4 minutes per case that is about 3 hours, and the rules need 6 in a row. Measure again in the practice run, then set it so that it cannot be reached before the night ends. On a subscription this number is an estimate, not a bill, but check that extra usage is off.
+On corner-shop (practice run, before the two later changes): 79 to 112 seconds and about $0.32 per case.
 
-**Not tested yet:** any case on corner-shop, and a real SonarQube gate going red then green there.
+**The budget lasts the night.** Second looks at a pull request (cross-examinations) wait while the share of the budget spent is ahead of the share of the night that has passed. First looks are never held back. On a subscription the dollar figure is an estimate, not a bill, but check that extra usage is off.
+
+**Not tested yet:** a broken case on corner-shop, so also no real fix pull request or real SonarQube gate on one.
 
 **The leftovers test** failed because `runTirion` did not wait for Omega's `sandbox.dispose()`, which kills detached children about 10 ms later. Fixed.
 
@@ -44,18 +48,9 @@ About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases 
 
 All of this is on Sai's Mac.
 
-**1. Merge pull request 1.** Then check that CI **and** the SonarQube gate are green on `main`. A green CI check does not mean a green gate.
+**1. Merge pull request 2.** It contains pull request 1. Then check that CI **and** the SonarQube gate are green on `main`. A green CI check does not mean a green gate.
 
-**2. Update the Mac and test there.** The new engine has only run on Linux so far.
-
-```bash
-git switch main && git pull && npm install
-npm test
-npm run plug-test
-npm run plug-test -- --real
-```
-
-The last one uses the real Tirion and takes about 5 minutes. If something fails here, send Harsh the output before going on.
+**2. Test on the Mac.** Done, see above.
 
 **3. Finish the shop's pull requests.** From the Night Shift folder:
 
@@ -71,23 +66,17 @@ python3 scripts/day-shift/run.py seal
 
 The plan's minimum is 16 pull requests. If time runs short, run `touch ~/.alibi-key/pause`, wait until the current one is merged, then seal. The list then holds only the bugs merged so far, so don't merge more shop pull requests after sealing.
 
-**4. Practice run on 3 real shop pull requests.** Don't do this while step 3 is running: both use the same Claude limit.
+**4. Practice run.** Done.
+
+**5. Budget.** `ALIBI_MAX_USD=30`, all roles on Sonnet. This is a choice, not a measurement: it should leave part of the plan's weekly limit for the morning.
+
+**6. Start the night when the list is sealed, before 02:00.** Mac plugged in, lid open, updates paused, `git status` clean.
 
 ```bash
-npm run night -- --target Sai03SkAr/corner-shop --limit 3 --run-id practice
+ALIBI_MAX_USD=30 caffeinate -dimsu npm run night -- --target Sai03SkAr/corner-shop --hours 8.5 --crash-after 60 --canary-hash <from step 3>
 ```
 
-It takes the 3 oldest merged pull requests, and it may open real `alibi/fix-pr-<n>` pull requests on corner-shop. Leave those open: the night finds and reuses them. Afterwards read `runs/practice/report/index.html` and note the minutes and cost per case.
-
-**5. Choose the budget and the models.** `ALIBI_MAX_USD` must be higher than the whole night can cost: 510 minutes, divided by the minutes per case, times the cost per case, plus a good margin. With the numbers measured so far (1.4 minutes, $0.30) that is about $110, so 40 would be far too low. If the plan's 5-hour limit is reached, Alibi waits and carries on. `ALIBI_MODELS` can give some roles a cheaper model.
-
-**6. Start the night by 21:30.** Mac plugged in, lid open, updates paused, `git status` clean (commit `runs/practice/` first).
-
-```bash
-ALIBI_MAX_USD=<from step 5> caffeinate -dimsu npm run night -- --target Sai03SkAr/corner-shop --hours 8.5 --crash-after 60 --canary-hash <from step 3>
-```
-
-Then nobody touches anything until 06:00: no pushes, merges or comments in either repo, and no use of the Claude account it runs on. If the whole program stops, `npm run night -- --run-id <id>` continues it, but the untouched hours start again.
+Then nobody touches anything until it ends, 8.5 hours later: no pushes, merges or comments in either repo, and no use of the Claude account it runs on. If the whole program stops, `npm run night -- --run-id <id>` continues it, but the untouched hours start again.
 
 **7. In the morning,** read the log before changing anything.
 
