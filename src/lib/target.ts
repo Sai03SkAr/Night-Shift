@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { DEFAULT_GH_BIN } from "./defaults.ts";
 import { run } from "./exec.ts";
 import { sha256 } from "./files.ts";
 import type { Logger } from "./log.ts";
@@ -71,7 +72,7 @@ export async function prepareTarget(repo: string, paths: RunPaths, log: Logger):
     await git(dir, ["fetch", "origin", "--prune"]);
   } else {
     mkdirSync(dirname(dir), { recursive: true });
-    const clone = await run("git", [...credentialArgs(process.env["ALIBI_GH_BIN"] ?? "gh"), "clone", remoteUrl(repo), dir], { env: GIT_ENV });
+    const clone = await run("git", [...credentialArgs(process.env["ALIBI_GH_BIN"] ?? DEFAULT_GH_BIN), "clone", remoteUrl(repo), dir], { env: GIT_ENV });
     if (clone.code !== 0) throw new Error(`git clone failed (${clone.code}): ${redact(clone.stderr.trim())}`);
   }
   excludeMarker(dir);

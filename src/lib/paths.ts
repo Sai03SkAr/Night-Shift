@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -12,9 +12,34 @@ export function alibiHome(env: NodeJS.ProcessEnv = process.env): string {
   return resolve(configured);
 }
 
+const RUN_ID = /^[A-Za-z0-9][\w.-]{0,79}$/;
+const CASE_ID = /^pr-\d+(?:-x\d+)?$/;
+
+export function isCaseId(name: string): boolean {
+  return CASE_ID.test(name);
+}
+
+// Every run folder, in the repository and in the home, is named after this id, and it comes from the command line.
+export function checkRunId(runId: string): string {
+  if (!RUN_ID.test(runId)) throw new Error(`invalid run id ${JSON.stringify(runId)}: use 1 to 80 letters, digits, dots, dashes or underscores, starting with a letter or digit`);
+  return runId;
+}
+
+// Second guard after checkRunId: the folder must resolve to a place inside its base folder.
+export function folderInside(base: string, name: string): string {
+  const root = resolve(base);
+  const full = resolve(root, name);
+  const prefix = root.endsWith(sep) ? root : root + sep;
+  if (!full.startsWith(prefix)) throw new Error(`run folder ${JSON.stringify(name)} leaves ${root}`);
+  return full;
+}
+
 export function buildPaths(runId: string, env: NodeJS.ProcessEnv = process.env, root: string = repoRoot) {
-  const run = join(root, "runs", runId);
-  const home = join(alibiHome(env), runId);
+  checkRunId(runId);
+  // ALIBI_RUNS_DIR moves the public run folders (the plug test keeps its run out of the repository this way).
+  const runsDir = env["ALIBI_RUNS_DIR"] ? resolve(env["ALIBI_RUNS_DIR"]) : join(root, "runs");
+  const run = folderInside(runsDir, runId);
+  const home = folderInside(alibiHome(env), runId);
   const caseDir = (caseId: string) => join(run, "cases", caseId);
   return {
     runId,

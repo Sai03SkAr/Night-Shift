@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // A stand-in for Tirion that takes its flags. Behaviour comes from the JSON file named by ALIBI_FAKE_PLAN:
-// { "steps": [{ "do": "ok" | "fail" | "exit75" | "exit143" | "quota" | "hang" | "detach", ... }] }
+// { "steps": [{ "do": "ok" | "fail" | "exit75" | "exit143" | "quota" | "silent" | "hang" | "detach", ... }] }
 // Step n of the plan answers call n; the last step repeats. Every call is appended to <plan>.calls.jsonl.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
-interface Step { do: string; text?: string; costUsd?: number; style?: "field" | "words"; pidFile?: string }
+interface Step { do: string; text?: string; costUsd?: number; style?: "field" | "words"; pidFile?: string; code?: number; noUsage?: boolean }
 
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
@@ -56,6 +56,12 @@ switch (step.do) {
     if (step.style === "words") finish(1, { error: "You are out of quota for today" });
     finish(1, { exit_classification: "quota", outcome: { status: "failed", reason: "quota" }, error: "provider refused" });
     break;
+  // An outage: the worker never got an answer, and the message says nothing known.
+  case "silent": {
+    const none = { estimated_usd_micros: 0, input_tokens: 0, output_tokens: 0 };
+    finish(step.code ?? 1, { error: "something went wrong", usage: step.noUsage === true ? undefined : { turn: none, session: none } });
+    break;
+  }
   case "hang":
     setInterval(() => undefined, 1000);
     break;

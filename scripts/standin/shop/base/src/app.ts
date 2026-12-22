@@ -1,0 +1,30 @@
+interface Init { method?: string; headers?: Record<string, string>; body?: string }
+interface Line { productId: string; quantity: number }
+
+const TOKENS: Record<string, string> = { "token-alice": "alice", "token-bob": "bob" };
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+export function createApp() {
+  const carts = new Map<string, Line[]>();
+  return {
+    async request(path: string, init: Init = {}): Promise<Response> {
+      const url = new URL(path, "http://shop.test");
+      const method = init.method ?? "GET";
+      const customer = TOKENS[(init.headers?.["Authorization"] ?? "").replace("Bearer ", "")];
+      if (url.pathname === "/cart" || url.pathname === "/cart/items") {
+        if (customer === undefined) return json(401, { error: { code: "unauthenticated" } });
+        const lines = carts.get(customer) ?? [];
+        if (url.pathname === "/cart" && method === "GET") return json(200, { lines });
+        if (url.pathname === "/cart/items" && method === "POST") {
+          const line = JSON.parse(init.body ?? "{}") as Line;
+          carts.set(customer, [...lines, line]);
+          return json(200, { lines: carts.get(customer) });
+        }
+      }
+      return json(404, { error: { code: "not_found" } });
+    },
+  };
+}

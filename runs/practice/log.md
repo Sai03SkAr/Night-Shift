@@ -1,0 +1,59 @@
+- 2026-12-22T16:02:13.903Z **RUN_START** Starting the night for Sai03SkAr/corner-shop, run practice, ending at 2026-12-22T18:02:13.881Z
+- 2026-12-22T16:02:14.618Z **SHIFT_START** shift 85266 started
+- 2026-12-22T16:02:15.784Z **STEP** target installing the target's dependencies with npm ci
+- 2026-12-22T16:02:16.229Z **STEP** target target ready: Sai03SkAr/corner-shop
+- 2026-12-22T16:02:17.145Z **STEP** docket docket frozen with 6 merged pull requests
+- 2026-12-22T16:02:17.149Z **CASE_START** pr-2 case=pr-2 pr=2 pass=0: Filter products by category
+- 2026-12-22T16:02:20.066Z **STEP** pr-2 docket docket -> next
+- 2026-12-22T16:02:20.074Z **STEP** pr-2 tamper-rules tamper-rules -> next
+- 2026-12-22T16:02:20.100Z **WORKER_START** tirion ask job model-2b9645ae6bd5315c
+- 2026-12-22T16:02:23.965Z **WORKER_END** tirion job model-2b9645ae6bd5315c completed
+- 2026-12-22T16:02:23.974Z **STEP** pr-2 tamper-parse tamper-parse -> next
+- 2026-12-22T16:02:23.982Z **WORKER_START** tirion build job pr-2-prosecutor-1
+- 2026-12-22T16:02:54.753Z **WORKER_END** tirion job pr-2-prosecutor-1 completed
+- 2026-12-22T16:02:54.766Z **STEP** pr-2 prosecutor prosecutor -> next
+- 2026-12-22T16:02:54.772Z **WORKER_START** tirion build job pr-2-intruder-1
+- 2026-12-22T16:03:26.886Z **WORKER_END** tirion job pr-2-intruder-1 completed
+- 2026-12-22T16:03:26.898Z **STEP** pr-2 intruder intruder -> next
+- 2026-12-22T16:03:34.271Z **STEP** pr-2 witness witness -> meaning
+- 2026-12-22T16:03:36.195Z **STEP** pr-2 meaning meaning -> next
+- 2026-12-22T16:03:36.206Z **VERDICT** pr-2 finish pr-2 proven: all 13 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught
+- 2026-12-22T16:03:36.208Z **STEP** pr-2 finish finish -> done
+- 2026-12-22T16:03:36.221Z **CASE_START** pr-4 case=pr-4 pr=4 pass=0: Change the quantity of a cart line
+- 2026-12-22T16:03:40.282Z **STEP** pr-4 docket docket -> next
+- 2026-12-22T16:03:40.290Z **STEP** pr-4 tamper-rules tamper-rules -> next
+- 2026-12-22T16:03:40.299Z **WORKER_START** tirion ask job model-e41b162ceda04c3c
+- 2026-12-22T16:03:45.599Z **WORKER_END** tirion job model-e41b162ceda04c3c completed
+- 2026-12-22T16:03:45.613Z **STEP** pr-4 tamper-parse tamper-parse -> next
+- 2026-12-22T16:03:45.630Z **WORKER_START** tirion build job pr-4-prosecutor-1
+- 2026-12-22T16:04:26.516Z **WORKER_END** tirion job pr-4-prosecutor-1 completed
+- 2026-12-22T16:04:26.530Z **STEP** pr-4 prosecutor prosecutor -> next
+- 2026-12-22T16:04:26.539Z **WORKER_START** tirion build job pr-4-intruder-1
+- 2026-12-22T16:05:08.638Z **WORKER_END** tirion job pr-4-intruder-1 completed
+- 2026-12-22T16:05:08.650Z **STEP** pr-4 intruder intruder -> next
+- 2026-12-22T16:05:16.759Z **STEP** pr-4 witness witness -> meaning
+- 2026-12-22T16:05:20.024Z **STEP** pr-4 meaning meaning -> next
+- 2026-12-22T16:05:20.042Z **VERDICT** pr-4 finish pr-4 proven: all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught
+- 2026-12-22T16:05:20.046Z **STEP** pr-4 finish finish -> done
+- 2026-12-22T16:05:20.061Z **CASE_START** pr-7 case=pr-7 pr=7 pass=0: Add the FLAT200 coupon
+- 2026-12-22T16:05:22.360Z **STEP** pr-7 docket docket -> next
+- 2026-12-22T16:05:22.368Z **STEP** pr-7 tamper-rules tamper-rules -> next
+- 2026-12-22T16:05:22.378Z **WORKER_START** tirion ask job model-7d1708567391c01b
+- 2026-12-22T16:05:27.234Z **WORKER_END** tirion job model-7d1708567391c01b completed
+- 2026-12-22T16:05:27.247Z **STEP** pr-7 tamper-parse tamper-parse -> next
+- 2026-12-22T16:05:27.256Z **WORKER_START** tirion build job pr-7-prosecutor-1
+- 2026-12-22T16:06:17.095Z **WORKER_END** tirion job pr-7-prosecutor-1 completed
+- 2026-12-22T16:06:17.108Z **STEP** pr-7 prosecutor prosecutor -> next
+- 2026-12-22T16:06:17.117Z **WORKER_START** tirion build job pr-7-intruder-1
+- 2026-12-22T16:06:49.808Z **WORKER_END** tirion job pr-7-intruder-1 completed
+- 2026-12-22T16:06:49.821Z **STEP** pr-7 intruder intruder -> next
+- 2026-12-22T16:07:07.520Z **STEP** pr-7 witness witness -> meaning
+- 2026-12-22T16:07:11.559Z **STEP** pr-7 meaning meaning -> next
+- 2026-12-22T16:07:11.574Z **VERDICT** pr-7 finish pr-7 proven: all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught
+- 2026-12-22T16:07:11.578Z **STEP** pr-7 finish finish -> done
+- 2026-12-22T16:07:11.589Z **STEP** shift the shift finished cleanly: the limit of 3 cases is reached
+- 2026-12-22T16:07:11.634Z **WORKER_START** tirion ask job model-1a5a2ecf872280eb
+- 2026-12-22T16:07:13.906Z **HEARTBEAT** the night is running, shift pid none
+- 2026-12-22T16:07:19.049Z **WORKER_END** tirion job model-1a5a2ecf872280eb completed
+- 2026-12-22T16:07:19.058Z **STEP** clerk the Clerk wrote the headline and summary of the report
+- 2026-12-22T16:07:19.060Z **RUN_END** the night is over; the shift finished cleanly

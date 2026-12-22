@@ -7,7 +7,7 @@ import { discordMessage } from "./report/discord.ts";
 import { parseKey } from "./report/figures.ts";
 import { renderReport } from "./report/page.ts";
 import { clerkWords } from "./roles/clerk.ts";
-import type { Ledger, PlantedCase } from "./types.ts";
+import type { ClerkWords, Ledger, PlantedCase } from "./types.ts";
 
 const USAGE = "usage: npm run report -- runs/<id> [--key key.json] [--words clerk-reply.json]";
 const DISCORD_HOSTS = new Set(["discord.com", "discordapp.com"]);
@@ -86,11 +86,17 @@ async function postToDiscord(text: string, deps: ReportDeps): Promise<void> {
   }
 }
 
-function build(options: Options, ledger: Ledger): { html: string; discord: string } {
-  const reply = options.words === null ? null : readText(options.words, "the Clerk's reply");
-  const words = clerkWords(reply, ledger);
-  const key: PlantedCase[] | undefined = options.key === null ? undefined : parseKey(readText(options.key, "the answer key"));
-  return { html: renderReport(ledger, words, key), discord: discordMessage(ledger, words) };
+// Renders the page and the Discord text and writes both into <dir>/report. Returns the two file names and the Discord text.
+export function writeReport(dir: string, ledger: Ledger, words: ClerkWords, key?: PlantedCase[]): { files: string[]; discord: string } {
+  const html = renderReport(ledger, words, key);
+  const discord = discordMessage(ledger, words);
+  const folder = join(dir, "report");
+  mkdirSync(folder, { recursive: true });
+  const index = join(folder, "index.html");
+  const text = join(folder, "discord.txt");
+  writeFileSync(index, html);
+  writeFileSync(text, `${discord}\n`);
+  return { files: [index, text], discord };
 }
 
 export async function main(argv: string[], deps: ReportDeps = { env: process.env, out: console.log, fetch }): Promise<number> {
@@ -100,12 +106,11 @@ export async function main(argv: string[], deps: ReportDeps = { env: process.env
     return 2;
   }
   try {
-    const { html, discord } = build(options, loadLedger(options.dir));
-    const folder = join(options.dir, "report");
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(join(folder, "index.html"), html);
-    writeFileSync(join(folder, "discord.txt"), `${discord}\n`);
-    deps.out(`wrote ${join(folder, "index.html")} and ${join(folder, "discord.txt")}`);
+    const ledger = loadLedger(options.dir);
+    const reply = options.words === null ? null : readText(options.words, "the Clerk's reply");
+    const key: PlantedCase[] | undefined = options.key === null ? undefined : parseKey(readText(options.key, "the answer key"));
+    const { files, discord } = writeReport(options.dir, ledger, clerkWords(reply, ledger), key);
+    deps.out(`wrote ${files.join(" and ")}`);
     await postToDiscord(discord, deps);
     return 0;
   } catch (error) {

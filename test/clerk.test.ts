@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkedWords, clerkAgent, clerkInput, clerkWords, fallbackWords, wordsProblem } from "../src/roles/clerk.ts";
+import { checkedWords, clerkAgent, clerkInput, clerkOutcome, clerkWords, fallbackWords, wordsProblem } from "../src/roles/clerk.ts";
 import type { Ledger } from "../src/types.ts";
 
 function ledger(): Ledger {
@@ -77,6 +77,20 @@ describe("fallbackWords", () => {
     const single = ledger();
     single.cases = single.cases.filter((item) => item.caseId === "pr-7");
     expect(fallbackWords(single).headline).toBe("1 pull request needs you this morning");
+  });
+});
+
+describe("clerkOutcome", () => {
+  it("has no problem when the Clerk's words are used", () => {
+    expect(clerkOutcome(JSON.stringify(GOOD), ledger())).toEqual({ words: GOOD, problem: null });
+  });
+
+  it("names the reason when the built-in words are used instead", () => {
+    const expected = fallbackWords(ledger());
+    expect(clerkOutcome(null, ledger())).toEqual({ words: expected, problem: "the Clerk gave no answer" });
+    expect(clerkOutcome("I could not do it", ledger()).problem).toContain("no JSON");
+    expect(clerkOutcome("[1, 2]", ledger()).problem).toContain("not a JSON object");
+    expect(clerkOutcome('{"headline": "123 broken", "summary": "no"}', ledger())).toEqual({ words: expected, problem: "the number 123 is not in the ledger" });
   });
 });
 

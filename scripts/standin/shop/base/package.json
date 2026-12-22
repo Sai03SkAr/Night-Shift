@@ -1,0 +1,10 @@
+{
+  "name": "standin-shop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "node -e \"import('./src/app.ts')\"",
+    "test": "vitest run"
+  }
+}

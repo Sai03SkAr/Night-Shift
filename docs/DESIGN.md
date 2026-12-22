@@ -5,7 +5,7 @@ The contract every module follows. `IMPLEMENTATION_PLAN.md` explains why; this f
 ## Shape
 
 ```
-night.ts   parent process: lock, clock, restarts the shift if it dies, one declared SIGKILL
+night.ts   parent process: lock, clock, restarts the shift if it dies (waiting longer each time), one declared SIGKILL
   shift.ts   child process: cleans up leftovers, loads the frozen docket, works the queue
     case.ts    one Omega workflow per case, checkpointed after every step
       roles/*    one file per role
@@ -30,7 +30,7 @@ Real and stand-in runs use the same code. Only the program or address changes:
 | `ALIBI_GH_BIN` | `gh` | `scripts/standin/gh.ts` |
 | `ALIBI_SONAR_URL` | `https://sonarcloud.io` | a local server started by the plug test |
 
-A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report.
+A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report. A variable set to its default is not a stand-in. The defaults live in `src/lib/defaults.ts` only.
 
 ## Crew
 
@@ -45,6 +45,8 @@ A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report
 | fixer | tool step launching Tirion in a worktree | confirmed failures, gate issues | a commit touching only `src/` |
 | gatekeeper | tool step | commit | `GateResult` |
 | clerk | Omega agent step + code | ledger | report page and Discord text |
+
+The Clerk runs in the parent, after the shift ends and the ledger is written, for every ending except a stop signal; it has 4 minutes, its cost goes in the log (`STEP clerk`) and so in the ledger, and an answer that is missing or unusable gives the built-in words and a log line saying so. After a stop signal the report uses the built-in words and the Clerk is not called. The report never changes the exit code. `untouchedHours` counts only stretches of running log: from a `RUN_START` to the last line before the next one, cut wherever two lines are more than 15 minutes apart, rounded down.
 
 Omega agents have `tools: []`. Their model is `TirionModel`, an Omega `ModelProvider` that answers through `tirion --mode ask` with every tool denied. No API key is needed beyond the one Tirion already has. Text in a PR, issue, diff or test output is data: every agent prompt fences it and says so.
 
@@ -79,9 +81,11 @@ After the run, `checkLeaks` reads the JSONL event stream and reports a leak if a
 
 ## Launching Tirion
 
-`lib/tirion.ts` is the only launcher. It uses Omega's `SubagentSupervisor` with a `FileSubagentSessionStore`, a fixed `supervisorId` and a profile whose timeout is above Tirion's own. The command is a wrapper, `lib/tirion-wrapper.ts`, which starts Tirion in its own process group, records `{pid, startedAt, cwd}` in `worker.json`, streams `--format jsonl` to a transcript file and forwards the exit code. The environment is an allowlist (PATH, HOME, USER, LANG, TMPDIR, TERM and `ALIBI_*`): no GitHub or SonarQube token. `GH_CONFIG_DIR` points at an empty folder.
+`lib/tirion.ts` is the only launcher. It uses Omega's `SubagentSupervisor` with a `FileSubagentSessionStore`, a fixed `supervisorId` and a profile whose timeout is above Tirion's own. The command is a wrapper, `lib/tirion-wrapper.ts`, which starts Tirion in its own process group, records `{pid, startedAt, cwd}` in `worker.json`, streams `--format jsonl` to a transcript file and forwards the exit code. The environment is an allowlist (PATH, HOME, USER, LANG, TMPDIR, TERM, `CLAUDE_CONFIG_DIR` and `ALIBI_*`): no GitHub or SonarQube token. `CLAUDE_CONFIG_DIR` is a folder path, not a token; without it a Claude login outside the default folder cannot be found. `GH_CONFIG_DIR` points at an empty folder.
 
-The answer is read from `--result-file`, never from terminal text. Results: `completed`, `failed`, `timeout` (143), `connection` (75; wait and resume the same session, at most 3 times) or `quota` (the provider's limit was reached). On `quota` it waits 5, 15, then 30 minutes and keeps retrying every 30 until the night ends, logging each wait. Waiting does not count against the case's 30 minutes.
+The answer is read from `--result-file`, never from terminal text. Results: `completed`, `failed`, `timeout` (143), `connection` (75; wait and resume the same session, at most 3 times) or `quota` (the provider's limit was reached, or its service did not take the request). On `quota` it waits 5, 15, then 30 minutes and keeps retrying every 30 until the night ends, logging each wait. An attempt that ends `failed`, or `connection` with no resumes left, with 0 output tokens never got an answer: it waits the same way, at most 12 times in a job. After any such wait the 3 resumes are available again. Waiting does not count against the case's 30 minutes.
+
+When the shift dies unexpectedly, `night.ts` starts it again after a delay that doubles with each death in a row, at most 64 times the first delay. A shift that lived 10 minutes starts the delay again. The planned crash always gets the first delay. After 20 restarts the next death ends the night.
 
 **Verified on this Mac:** killing Tirion's process group does not stop a shell command Tirion started, because that command gets its own group. So clean-up also finds processes whose working folder is inside the run's `rooms/` or `trees/` (`lsof -a -d cwd -Fpn`) and kills them.
 
@@ -95,7 +99,7 @@ Shift start, in this order: take the lock (a lock whose process is dead is taken
 
 ## The queue
 
-First pass: every docket case, oldest merge first. Then, while time and budget remain: PRs merged since the docket froze (added as new cases and logged), then cross-examination passes over `proven` cases, where a new blind suite looks at boundaries and combinations the earlier suite did not name. A later `broken` replaces an earlier `proven`. If there is nothing to do, wait 5 minutes and look again. No new case starts in the last 15 minutes.
+First pass: every docket case, oldest merge first. Then, while time and budget remain: PRs merged since the docket froze (added as new cases and logged), then cross-examination passes over `proven` cases, where a new blind suite looks at boundaries and combinations the earlier suite did not name. A later `broken` replaces an earlier `proven`. A cross-examination is handed out only while the share of the budget spent is not ahead of the share of the night that has passed; first-pass cases, new pull requests and resumed cases are never held back. If there is nothing to do, wait 5 minutes and look again. No new case starts in the last 15 minutes.
 
 `ALIBI_MODELS` picks the model per role, for example `prosecutor=claude-sonnet-5-5,intruder=claude-haiku-5-5`; roles not named use `ALIBI_MODEL`, then Tirion's own default. `ALIBI_MAX_USD` (default 40) caps the summed cost Tirion reports. At the cap the shift finishes cleanly and says so.
 

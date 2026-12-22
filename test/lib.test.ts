@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { run } from "../src/lib/exec.ts";
 import { canonicalJson, readJson, sha256, writeJsonAtomic } from "../src/lib/files.ts";
-import { alibiHome, buildPaths, redact } from "../src/lib/paths.ts";
+import { alibiHome, buildPaths, folderInside, redact } from "../src/lib/paths.ts";
 import { withReceipt } from "../src/lib/receipts.ts";
 import { tempDir } from "./helpers.ts";
 
@@ -60,6 +60,24 @@ describe("paths", () => {
     expect(paths.lock).toBe("/priv/r1/lock");
     expect(paths.target).toBe("/priv/r1/target");
     expect(paths.transcripts).toBe("/priv/r1/transcripts");
+  });
+
+  it.each(["../../x", "/etc/x", ".hid", "", "a".repeat(81)])("refuses the run id %j", (runId) => {
+    expect(() => buildPaths(runId, {}, "/repo")).toThrow("invalid run id");
+  });
+
+  it.each(["run1", "2026-12-22_night.1", "a".repeat(80)])("accepts the run id %j", (runId) => {
+    expect(buildPaths(runId, { ALIBI_HOME: "/priv" }, "/repo").run).toBe(`/repo/runs/${runId}`);
+  });
+
+  it("refuses a run folder that leaves its base folder, even to a sibling sharing the base's name as a prefix", () => {
+    expect(() => folderInside("/base/runs", "../x")).toThrow("leaves /base/runs");
+    expect(() => folderInside("/base/runs", "..")).toThrow("leaves");
+    expect(() => folderInside("/base/runs", "../runs-evil/r1")).toThrow("leaves");
+  });
+
+  it("resolves an ordinary run folder inside its base folder", () => {
+    expect(folderInside("/base/runs", "r1")).toBe("/base/runs/r1");
   });
 
   it("defaults the private home to ~/.alibi and expands a leading ~", () => {

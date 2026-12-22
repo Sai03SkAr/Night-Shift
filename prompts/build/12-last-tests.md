@@ -1,0 +1,6 @@
+Two small things, nothing else. Everything else is finished and committed. Read only the files you need.
+
+1. Tests that are missing, in the existing test files that fit: `buildPaths` (src/lib/paths.ts) refuses the run ids `../../x`, `/etc/x`, `.hid`, the empty string and one of 81 characters, and accepts ordinary ones, also one of 80 characters; `readResults` (src/ledger.ts) and `openCases` (src/shift.ts) ignore a folder in cases/ whose name is not a case id, such as `notes`.
+2. Each full test run leaves two `alibi-test-*` folders in the temp directory, each holding only `home/run1/omega/store.key`. So Omega writes its key again after test/helpers.ts has removed the folder: src/lib/tirion.ts sets OMEGA_HOME to the first job's home for the whole process. Fix the cause in the tests' set-up (for example one OMEGA_HOME per test process, removed when that process ends), not in src/, and do not use sleeps.
+
+Run each check alone, in the foreground, with its output sent to a file, and print only the last lines: `timeout 80 npx vitest run <the files you changed>`, then `timeout 80 npm run typecheck`. Do not run the full suite, coverage or the plug-test: the reviewer runs those. Report the real results.

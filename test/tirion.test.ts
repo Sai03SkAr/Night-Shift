@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { classify, isQuota, modelFor, runTirion, workerEnv } from "../src/lib/tirion.ts";
-import { harness } from "./helpers.ts";
+import { harness, isAlive, trackPid } from "./helpers.ts";
 
 const MINUTE = 60_000;
 
@@ -64,6 +65,52 @@ describe("runTirion", () => {
     const result = await runTirion(h.job("night"), h.ctx);
     expect(h.sleeps).toEqual([5, 15, 30, 30, 30].map((minutes) => minutes * MINUTE));
     expect(result.status).toBe("quota");
+  });
+
+  it("waits out an outage that has no known message, then succeeds", async () => {
+    const waited: number[] = [];
+    const h = harness([{ do: "silent" }, { do: "silent" }, { do: "ok", text: "back" }], { nightOver: () => false });
+    const result = await runTirion(h.job("out"), { ...h.ctx, onQuotaWait: (ms) => waited.push(ms) });
+    expect(result).toMatchObject({ status: "completed", text: "back" });
+    expect(h.sleeps).toEqual([5 * MINUTE, 15 * MINUTE]);
+    expect(waited).toEqual(h.sleeps);
+    const log = readFileSync(h.paths.logJsonl, "utf8");
+    expect(log).toContain("QUOTA_WAIT");
+    expect(log).toContain("no answer from the provider; waiting 5 minutes");
+  });
+
+  it("stops waiting out an outage when the night is over", async () => {
+    const h = harness([{ do: "silent" }], { nightOver: (sleeps) => sleeps.length >= 2 });
+    expect((await runTirion(h.job("over"), h.ctx)).status).toBe("failed");
+    expect(h.sleeps).toEqual([5 * MINUTE, 15 * MINUTE]);
+  });
+
+  it("returns the failure after 12 outage waits in one job", async () => {
+    const h = harness([{ do: "silent" }], { nightOver: () => false });
+    expect((await runTirion(h.job("twelve"), h.ctx)).status).toBe("failed");
+    expect(h.sleeps).toHaveLength(12);
+    expect(h.calls()).toHaveLength(13);
+  }, 30_000);
+
+  const notOver = (): boolean => false;
+  it.each([
+    ["the worker wrote output", { do: "fail" }, notOver],
+    ["the result has no usage", { do: "silent", noUsage: true }, notOver],
+    ["nothing says when the night is over", { do: "silent" }, undefined],
+  ])("fails at once when %s", async (_why, step, nightOver) => {
+    const h = harness([step], nightOver === undefined ? {} : { nightOver });
+    expect((await runTirion(h.job("once"), h.ctx)).status).toBe("failed");
+    expect(h.calls()).toHaveLength(1);
+    expect(h.sleeps).toEqual([]);
+  });
+
+  it("waits after the last resume of a silent lost connection, then may resume 3 times again", async () => {
+    const lost = { do: "silent", code: 75 };
+    const h = harness([lost, lost, lost, lost, lost, { do: "ok" }], { nightOver: () => false });
+    expect((await runTirion(h.job("again"), h.ctx)).status).toBe("completed");
+    expect(h.sleeps).toEqual([30_000, 60_000, 90_000, 5 * MINUTE, 30_000]);
+    expect(h.calls()[4]?.argv).not.toContain("--resume");
+    expect(h.calls()[5]?.argv).toContain("--resume");
   });
 
   it("waits and resumes the same session after a lost connection, at most 3 times", async () => {
@@ -132,6 +179,17 @@ describe("runTirion", () => {
     expect(failed.calls()).toHaveLength(1);
   });
 
+  it("leaves no detached child of a finished worker alive once it has returned", async () => {
+    const h = harness([{ do: "ok" }]);
+    const pidFile = join(h.root, "child.pid");
+    writeFileSync(join(h.root, "plan.json"), JSON.stringify({ steps: [{ do: "detach", pidFile }] }));
+    const result = await runTirion(h.job("detach"), h.ctx);
+    expect(result.status).toBe("completed");
+    const child = Number(readFileSync(pidFile, "utf8"));
+    trackPid(child);
+    expect(isAlive(child)).toBe(false);
+  });
+
   it("runs jobs one at a time", async () => {
     const h = harness([{ do: "ok" }]);
     const [a, b] = await Promise.all([runTirion(h.job("one"), h.ctx), runTirion(h.job("two"), h.ctx)]);
@@ -154,12 +212,36 @@ describe("classification", () => {
     expect(workerEnv({ PATH: "/bin", HOME: "/h", TOKEN: "x", ALIBI_A: "1", LANG: undefined }, "/gh")).toEqual({ PATH: "/bin", HOME: "/h", ALIBI_A: "1", GH_CONFIG_DIR: "/gh" });
   });
 
+  it("passes the Claude config folder, a path and not a token, so a login outside the default folder is found", () => {
+    expect(workerEnv({ CLAUDE_CONFIG_DIR: "/home/me/.claude-work", ANTHROPIC_API_KEY: "sk-ant-secret", CLAUDE_CODE_OAUTH_TOKEN: "t" }, "/gh")).toEqual({ CLAUDE_CONFIG_DIR: "/home/me/.claude-work", GH_CONFIG_DIR: "/gh" });
+  });
+
   it("detects quota from exit_classification, outcome or wording", () => {
     expect(isQuota({ exit_classification: "quota_exhausted" })).toBe(true);
     expect(isQuota({ outcome: { status: "failed", reason: "rate_limit" } })).toBe(true);
     expect(isQuota({ error: "Usage limit reached for this plan" })).toBe(true);
     expect(isQuota({ final_text: "I am out of quota" })).toBe(true);
     expect(isQuota({ exit_classification: "failure", outcome: { status: "failed" }, error: "provider stream failed" })).toBe(false);
+  });
+
+  it.each([
+    "Your Claude plan's limit is reached · resets in 2h",
+    "Your Claude plan's extra usage limit is reached · try again once it resets",
+    "claude-plan is out of quota",
+    "Sonnet's weekly limit reached",
+    "You've hit your session limit · resets 11:20pm",
+    "reached your 5-hour usage limit",
+    "Claude's service didn't take the request · try again in a moment",
+  ])("waits on the real message %j, with either apostrophe and behind a prefix", (message) => {
+    for (const error of [message, message.replaceAll("'", "’"), `provider stream failed: ${message}`]) {
+      expect(classify(1, { exit_classification: "failure", outcome: { status: "failed" }, error })).toBe("quota");
+    }
+  });
+
+  it("does not look for the new messages in the worker's answer", () => {
+    for (const final_text of ["The limit is reached after ten items", "You've hit your session limit", "Claude's service didn't take the request"]) {
+      expect(classify(1, { final_text })).toBe("failed");
+    }
   });
 
   it("maps exit codes and outcomes to a status", () => {

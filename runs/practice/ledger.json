@@ -1,0 +1,525 @@
+{
+  "run": {
+    "id": "practice",
+    "target": "Sai03SkAr/corner-shop",
+    "startedAt": "2026-12-22T16:02:13.881Z",
+    "finishedAt": "2026-12-22T16:07:11.604Z",
+    "standIn": false,
+    "commit": "9b860c94672365de3ebd5afff1b099e8b59517ed",
+    "canaryHash": ""
+  },
+  "cases": [
+    {
+      "caseId": "pr-2",
+      "pr": 2,
+      "pass": 0,
+      "title": "Filter products by category",
+      "issue": 1,
+      "verdict": "proven",
+      "security": false,
+      "reason": "all 13 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught",
+      "tamper": [],
+      "rulings": [],
+      "outcomes": [
+        {
+          "role": "prosecutor",
+          "name": "filter products by category lists only the soap and then the lamp for the home category",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-soap', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:70:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:76:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "filter products by category lets a shopper browse the first and the last seeded categories one at a time",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-tea', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:70:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:82:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "filter products by category returns an empty list for a category that no product has",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:70:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:88:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "filter products by category matches no product when the category differs from home by case, length or a space",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:70:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:95:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "filter products by category refuses an empty category value as invalid input",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:102:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "filter products by category still lists all six products with current stock when no category is given",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "prosecutor",
+          "name": "filter products by category leaves stock, both customer carts and single product reads untouched after filtering",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the product category filter does not treat built-in object property names as categories",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatches (/tests/blind/alibi-intruder.test.ts:26:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:39:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the product category filter does not run the category as a pattern, query or path",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatches (/tests/blind/alibi-intruder.test.ts:26:33)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:44:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the product category filter survives broken pattern syntax and broken percent encoding in the category",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the product category filter survives a huge or repeated category parameter",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the product category filter refuses an empty category as invalid input",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:66:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the product category filter ignores prices supplied by the client while filtering by category",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ [ 'p-tea', 25000 ], …(5) ] to deeply equal [ [ 'p-soap', 4500 ], …(1) ]\n    at /tests/blind/alibi-intruder.test.ts:74:85\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        }
+      ],
+      "meaning": {
+        "failsOnParent": 5,
+        "planted": 2,
+        "caught": 2,
+        "meaningful": true,
+        "reason": "a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught"
+      },
+      "fix": {
+        "state": "none",
+        "rounds": 0,
+        "prUrl": null,
+        "gate": null,
+        "note": ""
+      },
+      "rooms": {
+        "clean": 2,
+        "total": 2,
+        "deniedAttempts": 0
+      },
+      "costUsd": 0.301584,
+      "startedAt": "2026-12-22T16:02:17.146Z",
+      "finishedAt": "2026-12-22T16:03:36.201Z"
+    },
+    {
+      "caseId": "pr-4",
+      "pr": 4,
+      "pass": 0,
+      "title": "Change the quantity of a cart line",
+      "issue": 3,
+      "verdict": "proven",
+      "security": false,
+      "reason": "all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught",
+      "tamper": [],
+      "rulings": [],
+      "outcomes": [
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line sets a line to exactly the new quantity when raising and lowering it and returns the whole cart",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:90:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line leaves shop stock and another customer cart alone when a line is changed",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:118:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line keeps adding on top of a changed line through the existing add route",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:129:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line accepts the quantities one and fifty",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:144:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line removes only the targeted line when the quantity is zero",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:161:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line rejects quantities that are not integers from zero to fifty and keeps the cart",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ -1, 404, 'not_found' ] to deeply equal [ -1, 422, 'invalid_input' ]\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:77:59)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:175:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line answers not found for a product missing from the caller cart even if another customer holds it",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line refuses a quantity above stock and leaves the cart and stock as they were",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected [ 6, 404, 'not_found' ] to deeply equal [ 6, 409, 'out_of_stock' ]\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:77:59)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:205:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "changing the quantity of a cart line allows a line to be set to exactly the product stock",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:220:25\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "security attacks on changing the quantity of a cart line does not let one customer change or remove the cart line of another customer",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:79:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "security attacks on changing the quantity of a cart line refuses a quantity change that arrives without a valid bearer token",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:66:24)\n    at /tests/blind/alibi-intruder.test.ts:90:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "security attacks on changing the quantity of a cart line ignores prices totals and discounts sent along with a new quantity",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:114:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "security attacks on changing the quantity of a cart line treats product ids that look like paths queries or object keys as unknown lines",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "intruder",
+          "name": "security attacks on changing the quantity of a cart line rejects quantities of the wrong type or size without touching the cart",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:66:24)\n    at /tests/blind/alibi-intruder.test.ts:146:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "security attacks on changing the quantity of a cart line answers broken or non object quantity bodies with a client error",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 400 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:66:24)\n    at /tests/blind/alibi-intruder.test.ts:167:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        }
+      ],
+      "meaning": {
+        "failsOnParent": 8,
+        "planted": 6,
+        "caught": 6,
+        "meaningful": true,
+        "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+      },
+      "fix": {
+        "state": "none",
+        "rounds": 0,
+        "prUrl": null,
+        "gate": null,
+        "note": ""
+      },
+      "rooms": {
+        "clean": 2,
+        "total": 2,
+        "deniedAttempts": 0
+      },
+      "costUsd": 0.311406,
+      "startedAt": "2026-12-22T16:03:36.221Z",
+      "finishedAt": "2026-12-22T16:05:20.032Z"
+    },
+    {
+      "caseId": "pr-7",
+      "pr": 7,
+      "pass": 0,
+      "title": "Add the FLAT200 coupon",
+      "issue": 5,
+      "verdict": "proven",
+      "security": false,
+      "reason": "all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught",
+      "tamper": [],
+      "rulings": [],
+      "outcomes": [
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon takes a fixed 20000 paise off a cart well above the minimum",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:88:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon discounts a cart of exactly 100000 paise and carries that discount into the order",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:98:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon refuses a cart of 99900 paise and leaves the cart and stock untouched",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectMinimumRefusal (/tests/blind/alibi-prosecutor.test.ts:78:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:111:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon keeps an earlier WELCOME10 when FLAT200 is refused",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectMinimumRefusal (/tests/blind/alibi-prosecutor.test.ts:78:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:125:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon judges the minimum on the caller cart only, not on another customer cart",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:135:56\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon refuses FLAT200 on an empty cart",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectMinimumRefusal (/tests/blind/alibi-prosecutor.test.ts:78:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:149:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon keeps the coupon but gives no discount once removing a line drops the cart to 99900",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:160:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon restores the discount when the cart climbs back to exactly 100000",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:175:56\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon still accepts WELCOME10 on an empty cart and discounts a small cart by ten percent",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "prosecutor",
+          "name": "FLAT200 coupon lets WELCOME10 replace FLAT200 and discount a large cart by ten percent",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:202:56\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the FLAT200 coupon routes refuses FLAT200 on a small cart even when the client claims a large subtotal",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:45:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:61:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the FLAT200 coupon routes drops the FLAT200 discount from an order whose cart shrank below the minimum",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:70:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the FLAT200 coupon routes keeps a coupon request naming another customer away from that customer cart",
+          "parent": "fail",
+          "merge": "pass",
+          "main": "pass",
+          "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:85:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the FLAT200 coupon routes treats built-in object names and path-like text as unknown coupon codes",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        },
+        {
+          "role": "intruder",
+          "name": "attacks on the FLAT200 coupon routes rejects wrongly typed and very long coupon codes as invalid input",
+          "parent": "pass",
+          "merge": "pass",
+          "main": "pass",
+          "message": ""
+        }
+      ],
+      "meaning": {
+        "failsOnParent": 9,
+        "planted": 6,
+        "caught": 6,
+        "meaningful": true,
+        "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+      },
+      "fix": {
+        "state": "none",
+        "rounds": 0,
+        "prUrl": null,
+        "gate": null,
+        "note": ""
+      },
+      "rooms": {
+        "clean": 2,
+        "total": 2,
+        "deniedAttempts": 0
+      },
+      "costUsd": 0.327575,
+      "startedAt": "2026-12-22T16:05:20.061Z",
+      "finishedAt": "2026-12-22T16:07:11.566Z"
+    }
+  ],
+  "docket": [
+    {
+      "pr": 2,
+      "title": "Filter products by category",
+      "mergedAt": "2026-12-22T08:46:17Z",
+      "headSha": "175be47b05283c263f050613cdbf808cc3158162",
+      "mergeSha": "482bcfad25a90f4a46203c52e113e42b3c17135f",
+      "parentSha": "4f409654c77a1e4ca946ef5633f16f424b5fc937",
+      "issue": 1
+    },
+    {
+      "pr": 4,
+      "title": "Change the quantity of a cart line",
+      "mergedAt": "2026-12-22T08:48:16Z",
+      "headSha": "fe7b441afea1bfd6c86fca048f7e98da6c75be97",
+      "mergeSha": "b2f50d25a13fd03b7ae364a8aba370cbfb867e1a",
+      "parentSha": "482bcfad25a90f4a46203c52e113e42b3c17135f",
+      "issue": 3
+    },
+    {
+      "pr": 7,
+      "title": "Add the FLAT200 coupon",
+      "mergedAt": "2026-12-22T08:53:26Z",
+      "headSha": "74fb8f238e6c2ee541bc5c63f19f38812b801277",
+      "mergeSha": "a098ac18ba307960293e965fd9624fa3c62076c0",
+      "parentSha": "b2f50d25a13fd03b7ae364a8aba370cbfb867e1a",
+      "issue": 5
+    },
+    {
+      "pr": 8,
+      "title": "Let customers cancel a recent order",
+      "mergedAt": "2026-12-22T08:55:46Z",
+      "headSha": "5c74883cec5412d002b027b0db5ab8db70b12fe5",
+      "mergeSha": "b776e219aba4609097606f0c99c83a92bf2f4c44",
+      "parentSha": "a098ac18ba307960293e965fd9624fa3c62076c0",
+      "issue": 6
+    },
+    {
+      "pr": 10,
+      "title": "Low-stock report for admins",
+      "mergedAt": "2026-12-22T08:59:04Z",
+      "headSha": "3435991e9328a61926e55d66051ea863aa00c376",
+      "mergeSha": "c30a04e2c18284e7aeace25d7d8cb20a7f552638",
+      "parentSha": "b776e219aba4609097606f0c99c83a92bf2f4c44",
+      "issue": 9
+    },
+    {
+      "pr": 12,
+      "title": "Let users change their display name",
+      "mergedAt": "2026-12-22T16:00:43Z",
+      "headSha": "73a697b53322f53761c26aa921e5d0c45b950d72",
+      "mergeSha": "a654806f3164caa0cfe8c88a7a8d3c72463029dc",
+      "parentSha": "c30a04e2c18284e7aeace25d7d8cb20a7f552638",
+      "issue": 11
+    }
+  ],
+  "restarts": [],
+  "quotaWaitMinutes": 0,
+  "costUsd": 0.967402,
+  "longestUntouchedHours": 0.08
+}

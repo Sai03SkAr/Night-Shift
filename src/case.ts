@@ -27,6 +27,7 @@ const HOUR = 3_600_000;
 export const WORK_LIMIT_MS = 30 * 60_000;
 const STEP_TIMEOUT_MS = 6 * HOUR;
 const RUN_TIMEOUT_MS = 12 * HOUR;
+const FAILED_CALL = "(the model call failed, so there is no answer)";
 
 // After these steps another costly step may follow, so the clock is read.
 const CHECK_AFTER = new Set(["tamper-rules", "tamper-parse", "tamper-parse-2", "prosecutor", "intruder", "witness", "judge-parse", "weigh", "broken", "fixer-1", "fixer-2", "gate-1", "gate-2"]);
@@ -69,7 +70,7 @@ function guarded(env: StepEnv, name: string, limitMs: number, body: (input: Json
   };
 }
 
-// The agents' model: counts what each answer cost and how long it took, and turns a failed call into an empty answer
+// The agents' model: counts what each answer cost and how long it took, and turns a failed call into an unreadable answer
 // that the parse step reports, so one failed call gets the same second try as an unreadable one.
 function caseModel(env: StepEnv, inner: ModelProvider): ModelProvider {
   return {
@@ -84,7 +85,8 @@ function caseModel(env: StepEnv, inner: ModelProvider): ModelProvider {
         return response;
       } catch (error) {
         env.board.modelError = errorText(error);
-        return { content: "" };
+        // Omega refuses an empty answer, so a placeholder goes on to the parse step, which reports it.
+        return { content: FAILED_CALL };
       }
     },
   } as ModelProvider;
