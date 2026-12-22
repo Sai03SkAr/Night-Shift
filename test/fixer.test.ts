@@ -439,7 +439,7 @@ describe("asking a person about a conflict", () => {
     expect(state.ready).toBe(0);
     const body = state.bodies.at(-1) ?? "";
     expect(body).toContain("an existing test expects the opposite");
-    expect(body).toMatch(/```\n[\s\S]*ignores coupons[\s\S]*\n```/);
+    expect(body).toMatch(/```\n[\s\S]*expected: 100[\s\S]*\n```/);
     expect(body).toContain("A person must decide which test is right.");
     expect(body).not.toContain(env.ctx.paths.home);
   });
