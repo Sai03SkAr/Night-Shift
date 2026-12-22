@@ -26,7 +26,7 @@ In under a minute this runs a small night on a throwaway shop, kills the program
 - the broken case has exactly one pull request
 - the log's hash chain is intact
 
-This test replaces Tirion, GitHub and SonarQube with stand-ins and prints `STAND-IN MODE`. Everything else is the code a real night runs.
+This test replaces Tirion, GitHub and SonarQube with stand-ins and prints `STAND-IN MODE`. Everything else is the code a real night runs. With Tirion installed and signed in, `npm run plug-test -- --real` does the same with the real Tirion. It takes about 5 minutes and uses your model plan.
 
 ## How it works
 
@@ -96,10 +96,10 @@ If the whole program is stopped, continue it with `npm run night -- --run-id <id
 |---|---|
 | `ALIBI_MODEL`, `ALIBI_MODELS` | The model for all roles, or per role: `prosecutor=claude-sonnet-5-5,judge=claude-sonnet-5-5` |
 | `ALIBI_PROVIDER_PROFILE` | The Tirion provider profile used with those models. Default `claude-plan` |
-| `ALIBI_MAX_USD` | No new work starts once the cost Tirion reports reaches this. Default 40 |
+| `ALIBI_MAX_USD` | No new work starts once the cost Tirion reports reaches this. Default 40, which can end a long night early: we measured about $0.30 per small case |
 | `ALIBI_DISCORD_WEBHOOK` | Where `npm run report` posts its short message |
 
-Set these in the shell. Alibi does not read a `.env` file.
+Set these in the shell. Alibi does not read a `.env` file. If your Claude login is not in `~/.claude`, also export `CLAUDE_CONFIG_DIR`.
 
 Everything about a run is in `runs/<id>/`: the log (`log.md` to read, `log.jsonl` to check), the ledger, the evidence for each case, and the Morning Report in `report/index.html`.
 

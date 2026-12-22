@@ -1,4 +1,4 @@
-# Handoff: 22 December, 17:35 IST
+# Handoff: 22 December, 17:50 IST
 
 The engine is finished on branch `harsh/finish-engine` (pull request 1). If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
 
@@ -19,17 +19,19 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 
 ## Where it stands
 
-`npm run typecheck` is clean, **449 of 449 tests pass** and `npm run plug-test` passes (Linux, Node 22). SonarQube gate on pull request 1: green, 92.2% coverage on new code.
+`npm run typecheck` is clean, **458 of 458 tests pass** and `npm run plug-test` passes (Linux, Node 22). SonarQube gate on pull request 1: green, 91.6% coverage on new code.
 
 | Part | State |
 |---|---|
-| Foundation, roles, Morning Report, one case from start to end | Done, tested with a fake Tirion |
-| Queue, night run, restart, ledger, plug-test | Done, tested with stand-ins |
+| Foundation, roles, Morning Report, one case from start to end | Done, tested with the real Tirion on a throwaway shop |
+| Queue, night run, restart, ledger, plug-test | Done, tested the same way |
 | Kill and restart | Passes for the shift (`npm run plug-test`). Also checked by hand for the whole program: SIGHUP and SIGKILL during the fixer, then `npm run night -- --run-id <id>` |
 | Shop pull requests | 5 of 24 merged, paused (as of 14:45) |
 | README | Written. Add the night's results when they exist |
 
-**First run with the real Tirion** (22 December, 17:37, throwaway shop, stand-in GitHub and SonarQube): 3 cases in 4 minutes, all blind rooms clean, a Morning Report at the end. About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases will probably take longer.
+**With the real Tirion** (`npm run plug-test -- --real`, 22 December, 17:45, throwaway shop, stand-in GitHub and SonarQube): every check passed in 4 min 12 s. The shift was killed 10 seconds into a real fix and resumed at the fixer. The broken pull request was found and fixed with one changed line, and the two good ones were `proven`. An earlier run at 17:37 ended with 2 `unproven` and 1 `disputed`, because the throwaway shop's issues did not name their routes. They do now. **Vague issues give weak verdicts**, so expect the same on corner-shop where an issue is vague.
+
+About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases will probably take longer.
 
 **The budget can end the night too early.** `ALIBI_MAX_USD` defaults to 40. At $0.30 and 1.4 minutes per case that is about 3 hours, and the rules need 6 in a row. Measure again in the practice run, then set it so that it cannot be reached before the night ends. On a subscription this number is an estimate, not a bill, but check that extra usage is off.
 
@@ -92,6 +94,7 @@ When all are merged, `python3 scripts/day-shift/run.py seal` prints the code for
 - **"Claude Code stopped before it answered":** not a network problem. A command that takes over 2 minutes, or touches a `.env*` file, becomes a background task and the session dies. Resume it and tell it not to wait. The house rules in `prompts/build/00-rules.md` prevent this.
 - **Long check commands end the session.** A full test run now takes about 40 s. Give Tirion the changed test files only, and run the full suite, coverage and plug-test yourself.
 - **Tirion can't run `npm install`.** Install packages yourself first.
+- **A Claude login outside `~/.claude`** needs `CLAUDE_CONFIG_DIR` exported before `npm run night`. The engine passes it on.
 - **Omega is `@future-agi/omega-core`.** Never install anything from `@omega`.
 - **Several Tirion sessions at once** use up the 5-hour limit very fast: about 22 points in 8 minutes with four running.
 - Never let two sessions edit the same files. Pull before you start, and push when you stop.
