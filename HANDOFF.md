@@ -1,6 +1,6 @@
-# Handoff: 22 December, 17:50 IST
+# Handoff to Sai: 22 December, 18:55 IST
 
-The engine is finished on branch `harsh/finish-engine` (pull request 1). If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
+The engine, the README and the demo clips are finished, in pull request 1 (branch `harsh/finish-engine`). **Sai takes over from here: start at "What to do next".** If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
 
 ## What we are building
 
@@ -27,6 +27,7 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 | Queue, night run, restart, ledger, plug-test | Done, tested the same way |
 | Kill and restart | Passes for the shift (`npm run plug-test`). Also checked by hand for the whole program: SIGHUP and SIGKILL during the fixer, then `npm run night -- --run-id <id>` |
 | Shop pull requests | 5 of 24 merged, paused (as of 14:45) |
+| Demo clips | In [demo/](demo/README.md): Tirion building, and the kill-and-restart test. The final video is not made |
 | README | Written. Add the night's results when they exist |
 
 **With the real Tirion** (`npm run plug-test -- --real`, 22 December, 17:45, throwaway shop, stand-in GitHub and SonarQube): every check passed in 4 min 12 s. The shift was killed 10 seconds into a real fix and resumed at the fixer. The broken pull request was found and fixed with one changed line, and the two good ones were `proven`. An earlier run at 17:37 ended with 2 `unproven` and 1 `disputed`, because the throwaway shop's issues did not name their routes. They do now. **Vague issues give weak verdicts**, so expect the same on corner-shop where an issue is vague.
@@ -41,7 +42,69 @@ About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases 
 
 ## What to do next, in order
 
-**1. Set up** (details in the partner guide): `npm install`, `npm test`, then sign Tirion in to your own Claude plan. Tirion uses it through Claude Code. The config that works on Sai's Mac, in `~/.tirion/config/user-settings.toml`:
+All of this is on Sai's Mac.
+
+**1. Merge pull request 1.** Then check that CI **and** the SonarQube gate are green on `main`. A green CI check does not mean a green gate.
+
+**2. Update the Mac and test there.** The new engine has only run on Linux so far.
+
+```bash
+git switch main && git pull && npm install
+npm test
+npm run plug-test
+npm run plug-test -- --real
+```
+
+The last one uses the real Tirion and takes about 5 minutes. If something fails here, send Harsh the output before going on.
+
+**3. Finish the shop's pull requests.** From the Night Shift folder:
+
+```bash
+rm ~/.alibi-key/pause && nohup python3 scripts/day-shift/run.py shift > ~/.alibi-key/day.log 2>&1 &
+```
+
+When all are merged, this prints the code for `--canary-hash`:
+
+```bash
+python3 scripts/day-shift/run.py seal
+```
+
+The plan's minimum is 16 pull requests. If time runs short, run `touch ~/.alibi-key/pause`, wait until the current one is merged, then seal. The list then holds only the bugs merged so far, so don't merge more shop pull requests after sealing.
+
+**4. Practice run on 3 real shop pull requests.** Don't do this while step 3 is running: both use the same Claude limit.
+
+```bash
+npm run night -- --target Sai03SkAr/corner-shop --limit 3 --run-id practice
+```
+
+It takes the 3 oldest merged pull requests, and it may open real `alibi/fix-pr-<n>` pull requests on corner-shop. Leave those open: the night finds and reuses them. Afterwards read `runs/practice/report/index.html` and note the minutes and cost per case.
+
+**5. Choose the budget and the models.** `ALIBI_MAX_USD` must be higher than the whole night can cost: 510 minutes, divided by the minutes per case, times the cost per case, plus a good margin. With the numbers measured so far (1.4 minutes, $0.30) that is about $110, so 40 would be far too low. If the plan's 5-hour limit is reached, Alibi waits and carries on. `ALIBI_MODELS` can give some roles a cheaper model.
+
+**6. Start the night by 21:30.** Mac plugged in, lid open, updates paused, `git status` clean (commit `runs/practice/` first).
+
+```bash
+ALIBI_MAX_USD=<from step 5> caffeinate -dimsu npm run night -- --target Sai03SkAr/corner-shop --hours 8.5 --crash-after 60 --canary-hash <from step 3>
+```
+
+Then nobody touches anything until 06:00: no pushes, merges or comments in either repo, and no use of the Claude account it runs on. If the whole program stops, `npm run night -- --run-id <id>` continues it, but the untouched hours start again.
+
+**7. In the morning,** read the log before changing anything.
+
+- `npm run verify-log -- runs/<id>`, and check that the report shows 6 or more untouched hours.
+- Publish the list of planted bugs (`~/.alibi-key/answer-key.json`, unchanged, so that its SHA-256 still matches), and build the report again with `npm run report -- runs/<id> --key ~/.alibi-key/answer-key.json`.
+- Commit `runs/<id>/`, and replace the status note at the top of the README with the results.
+- Bad run: fix it and start again by 10:00. A 6-hour run started after 17:59 cannot finish in time.
+- Make the video (3 minutes or less), send the feedback form, and submit by 17:00. The deadline is 23:59.
+
+## What must stay on Sai's Mac
+
+- **The shop pull requests.** The sealed list of planted bugs and the progress file are only there. Don't run `scripts/day-shift/run.py` elsewhere: it would create every issue again.
+- **The night run.** Only Sai has write access to `corner-shop`.
+
+## Setting up another laptop
+
+`npm install`, `npm test`, then sign Tirion in to your own Claude plan (details in the partner guide). Tirion uses it through Claude Code. Add this to `~/.tirion/config/user-settings.toml`:
 
 ```toml
 [provider_profiles.claude-plan]
@@ -55,30 +118,7 @@ base_model = "claude-sonnet-5-5"
 build = "sonnet"
 ```
 
-If the file already has settings, add these to it. Versions used: Tirion 0.6.0.998, Claude Code 2.1.352.
-
-**2. Finish the engine.** Done.
-
-**3. Review and merge pull request 1**, then check that CI and the SonarQube gate are green on `main`. A green CI check does not mean a green gate: look at both.
-
-**4. Practice run** on 3 real shop PRs. Measure time and usage per case, then choose how many PRs the night can cover and which model each role uses (`ALIBI_MODELS`).
-
-**5. README:** done. After the night, replace the status note at the top with the results.
-
-**6. Start the night run by 21:30**, with one planned kill after 60 minutes (`--crash-after 60`) and `ALIBI_MAX_USD` set high enough (see above).
-
-## What must stay on Sai's Mac
-
-- **The shop pull requests.** The sealed list of planted bugs and the progress file are only there. Don't run `scripts/day-shift/run.py` elsewhere: it would create every issue again.
-- **The night run, by default.** Running it elsewhere needs write access to `corner-shop`, which only Sai has now.
-
-To resume the shop on Sai's Mac after 18:00, from the Night Shift folder:
-
-```bash
-rm ~/.alibi-key/pause && nohup python3 scripts/day-shift/run.py shift > ~/.alibi-key/day.log 2>&1 &
-```
-
-When all are merged, `python3 scripts/day-shift/run.py seal` prints the code for `--canary-hash`.
+Works with Tirion 0.6.0.998 and Claude Code 2.1.352 (Mac) and 2.1.355 (Linux).
 
 ## Rules that can disqualify us
 
