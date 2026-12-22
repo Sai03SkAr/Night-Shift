@@ -13,7 +13,8 @@ import type { BlindRole, BlindSuite, CaseFile, GateIssue, TestOutcome } from "..
 import { testSource } from "./judge.ts";
 
 type Ts = typeof TS.default;
-export interface FixerResult { ok: boolean; sha: string; branch: string; note: string; costUsd: number }
+// `conflict`: the locked tests pass and the full suite does not, so an existing test asks for the opposite. Its `note` is the check output.
+export interface FixerResult { ok: boolean; sha: string; branch: string; note: string; costUsd: number; conflict: boolean }
 
 const AUTHOR_NAME = "Sai03SkAr";
 const AUTHOR_EMAIL = "180021334+Sai03SkAr@users.noreply.github.com";
@@ -34,9 +35,9 @@ export function blindTestPath(pr: number, role: BlindRole): string {
 
 // ---- the locked tests
 
-interface TestCall { title: string; path: string; start: number; end: number }
+interface TestCall { title: string; path: string[]; start: number; end: number }
 
-// A dropped name may be the test's own title, its full "describe > title" path, or either with a `role::` prefix.
+// A dropped name may be the test's own title, its full path as "describe title" (the witness) or "describe > title", or any of these with a `role::` prefix.
 function droppedFor(dropped: string[], role: BlindRole): Set<string> {
   const names = new Set<string>();
   for (const entry of dropped) {
@@ -71,7 +72,7 @@ function collectCalls(
     const title = titleOf(call, ts);
     if (title === null) continue;
     if (kind === "it" || kind === "test") {
-      found.push({ title, path: [...parents, title].join(" > "), start: statement.getStart(source), end: statement.getEnd() });
+      found.push({ title, path: [...parents, title], start: statement.getStart(source), end: statement.getEnd() });
     } else if (kind === "describe") {
       const body = call.arguments.find((argument) => ts.isArrowFunction(argument) || ts.isFunctionExpression(argument));
       if (body !== undefined && (ts.isArrowFunction(body) || ts.isFunctionExpression(body)) && ts.isBlock(body.body)) {
@@ -99,7 +100,7 @@ export async function dropTests(code: string, names: Set<string>): Promise<strin
   const calls: TestCall[] = [];
   collectCalls(source.statements, [], source, ts, calls);
   let result = code;
-  const doomed = calls.filter((call) => names.has(call.title) || names.has(call.path));
+  const doomed = calls.filter((call) => names.has(call.title) || names.has(call.path.join(" ")) || names.has(call.path.join(" > ")));
   for (const call of doomed.toSorted((a, b) => b.start - a.start)) {
     const [from, to] = widen(code, call.start, call.end);
     result = `${result.slice(0, from)}${result.slice(to)}`;
@@ -197,13 +198,31 @@ async function npmCheck(ctx: NightContext, dir: string, args: string[], label: s
   return `${label} failed (exit ${result.code}):\n${tail(`${result.stdout}\n${result.stderr}`)}`;
 }
 
-async function checkTree(ctx: NightContext, dir: string, locked: Record<string, string>): Promise<string | null> {
+interface Problem { note: string; suiteOnly: boolean }
+
+async function checkTree(ctx: NightContext, dir: string, locked: Record<string, string>): Promise<Problem | null> {
+  const refused = (note: string): Problem => ({ note, suiteOnly: false });
   const status = await git(dir, ["status", "--porcelain", "-uall"]);
   const stray = outside(changedPaths(status), Object.keys(locked));
-  if (stray.length > 0) return `refused: the fix touched files outside src/: ${stray.join(", ")}`;
+  if (stray.length > 0) return refused(`refused: the fix touched files outside src/: ${stray.join(", ")}`);
   const changed = hashProblems(dir, locked);
-  if (changed.length > 0) return `refused: the blind tests must stay as they were: ${changed.join(", ")}`;
-  return (await npmCheck(ctx, dir, ["run", "typecheck"], "typecheck")) ?? (await npmCheck(ctx, dir, ["test"], "the test suite"));
+  if (changed.length > 0) return refused(`refused: the blind tests must stay as they were: ${changed.join(", ")}`);
+  const types = await npmCheck(ctx, dir, ["run", "typecheck"], "typecheck");
+  if (types !== null) return refused(types);
+  const suite = await npmCheck(ctx, dir, ["test"], "the test suite");
+  return suite === null ? null : { note: suite, suiteOnly: true };
+}
+
+// Against where the branch left main, so a fix committed in an earlier round counts too.
+async function changesSource(dir: string): Promise<boolean> {
+  const tracked = await git(dir, ["diff", "--name-only", "--merge-base", "origin/main", "--", "src"]);
+  const untracked = await git(dir, ["ls-files", "--others", "--exclude-standard", "--", "src"]);
+  return `${tracked}${untracked}`.trim() !== "";
+}
+
+async function isConflict(ctx: NightContext, dir: string, locked: string[], problem: Problem): Promise<boolean> {
+  if (!problem.suiteOnly || !(await changesSource(dir))) return false;
+  return (await npmCheck(ctx, dir, ["test", "--", ...locked], "the locked tests")) === null;
 }
 
 async function commit(dir: string, file: CaseFile, locked: string[]): Promise<string | null> {
@@ -213,6 +232,10 @@ async function commit(dir: string, file: CaseFile, locked: string[]): Promise<st
   const title = file.title.replaceAll(/\s+/g, " ").slice(0, 70);
   const identity = ["-c", `user.name=${AUTHOR_NAME}`, "-c", `user.email=${AUTHOR_EMAIL}`, "-c", "commit.gpgsign=false"];
   await git(dir, [...identity, "commit", "-m", `Fix PR #${file.pr}: ${title}`, "-m", "Fix written by Tirion for Alibi."]);
+  return headOf(dir);
+}
+
+async function headOf(dir: string): Promise<string> {
   return (await git(dir, ["rev-parse", "HEAD"])).trim();
 }
 
@@ -236,7 +259,29 @@ async function prepareTree(ctx: NightContext, file: CaseFile, round: number, bra
 interface Attempt { file: CaseFile; suites: BlindSuite[]; failed: TestOutcome[]; round: number; issues: GateIssue[]; locked: Record<string, string> }
 
 function failure(note: string, costUsd: number, branch: string): FixerResult {
-  return { ok: false, sha: "", branch, note, costUsd };
+  return { ok: false, sha: "", branch, note, costUsd, conflict: false };
+}
+
+interface Finished { dir: string; notePath: string; branch: string; costUsd: number; unfinished: string | null }
+
+// Code, not the model, decides what the tree Tirion left behind is worth.
+async function settle(ctx: NightContext, input: Attempt, done: Finished): Promise<FixerResult> {
+  const { file, round } = input;
+  const { dir, notePath, branch, costUsd, unfinished } = done;
+  const locked = Object.keys(input.locked);
+  const problem = await checkTree(ctx, dir, input.locked);
+  if (problem === null) {
+    const sha = await commit(dir, file, locked);
+    if (sha === null) return failure(unfinished ?? "tirion changed nothing, so there is nothing to commit", costUsd, branch);
+    rmSync(notePath, { force: true });
+    return { ok: true, sha, branch, note: `committed ${sha.slice(0, 10)}`, costUsd, conflict: false };
+  }
+  writeFileSync(notePath, problem.note);
+  if (!(await isConflict(ctx, dir, locked, problem))) return failure(problem.note, costUsd, branch);
+  // Round 1 is not committed, so the next round can still repair a break of its own. With nothing left to
+  // stage in a later round, the fix is already the head commit (a restart after the commit ends up here).
+  const sha = round > 1 ? ((await commit(dir, file, locked)) ?? (await headOf(dir))) : "";
+  return { ok: false, sha, branch, note: problem.note, costUsd, conflict: true };
 }
 
 async function attemptFix(ctx: NightContext, input: Attempt): Promise<FixerResult> {
@@ -260,16 +305,11 @@ async function attemptFix(ctx: NightContext, input: Attempt): Promise<FixerResul
     denyTools: DENIED_TOOLS,
     timeoutSeconds: FIX_TIMEOUT_SECONDS,
   });
-  if (result.status !== "completed") return failure(`tirion did not finish the fix (${result.status}): ${tail(result.text)}`, result.costUsd, branch);
-  const problem = await checkTree(ctx, dir, locked);
-  if (problem !== null) {
-    writeFileSync(notePath, problem);
-    return failure(problem, result.costUsd, branch);
-  }
-  const sha = await commit(dir, file, Object.keys(locked));
-  if (sha === null) return failure("tirion changed nothing, so there is nothing to commit", result.costUsd, branch);
-  rmSync(notePath, { force: true });
-  return { ok: true, sha, branch, note: `committed ${sha.slice(0, 10)}`, costUsd: result.costUsd };
+  const unfinished = result.status === "completed" ? null : `tirion did not finish the fix (${result.status}): ${tail(result.text)}`;
+  // Tirion ends as "failed" when its own `npm test` fails, which is also how a conflict with an existing test looks.
+  const worthChecking = unfinished === null || (result.status === "failed" && (await changesSource(dir)));
+  if (!worthChecking) return failure(unfinished, result.costUsd, branch);
+  return settle(ctx, input, { dir, notePath, branch, costUsd: result.costUsd, unfinished });
 }
 
 async function branchHas(ctx: NightContext, branch: string, sha: string): Promise<boolean> {
@@ -296,7 +336,7 @@ async function receipted(ctx: NightContext, input: Attempt): Promise<FixerResult
       state.ran = true;
       return attemptFix(ctx, input);
     });
-    if (state.ran || !result.ok || (await branchHas(ctx, result.branch, result.sha))) return result;
+    if (state.ran || result.sha === "" || (await branchHas(ctx, result.branch, result.sha))) return result;
   }
 }
 

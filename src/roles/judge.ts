@@ -6,21 +6,35 @@ import type { BlindSuite, CaseFile, Ruling, TestOutcome } from "../types.ts";
 const DECISIONS: Ruling["decision"][] = ["code_wrong", "test_wrong", "unclear"];
 const MAX_MESSAGE_CHARS = 3000;
 const MAX_CODE_CHARS = 8000;
-const CALL_START = /\b(?:it|test)(?:\.[a-zA-Z]+)*\(\s*(["'`])/g;
+const CALL_START = /\b(it|test|describe)(?:\.[a-zA-Z]+)*\(\s*(["'`])/g;
 
-// The source of the `it(...)` or `test(...)` call with this title, or null when it cannot be found.
-export function testSource(code: string, name: string): string | null {
-  const last = name.split(" > ").at(-1)?.trim() ?? name;
+interface FoundTest { path: string[]; title: string; start: number; end: number }
+
+// Every `it(...)` and `test(...)` call, with the titles of the `describe` blocks around it.
+function testCalls(code: string): FoundTest[] {
+  const found: FoundTest[] = [];
+  let blocks: { title: string; end: number }[] = [];
   for (const match of code.matchAll(CALL_START)) {
     const titleStart = match.index + match[0].length;
-    const titleEnd = code.indexOf(match[1] ?? "", titleStart);
+    const titleEnd = code.indexOf(match[2] ?? "", titleStart);
     const title = titleEnd < 0 ? "" : code.slice(titleStart, titleEnd);
-    if (title !== name && title !== last) continue;
-    const end = closingParen(code, code.indexOf("(", match.index));
-    const lineStart = code.lastIndexOf("\n", match.index) + 1;
-    return code.slice(lineStart, end < 0 ? code.length : end + 1);
+    const closing = closingParen(code, code.indexOf("(", match.index));
+    const end = closing < 0 ? code.length : closing + 1;
+    blocks = blocks.filter((block) => block.end > match.index);
+    if (match[1] === "describe") blocks.push({ title, end });
+    else found.push({ path: [...blocks.map((block) => block.title), title], title, start: match.index, end });
   }
-  return null;
+  return found;
+}
+
+// The source of the test with this name ("describe title" as the witness writes it, "describe > title" or the title alone),
+// or null when it cannot be found.
+export function testSource(code: string, name: string): string | null {
+  const calls = testCalls(code);
+  const last = name.split(" > ").at(-1)?.trim() ?? name;
+  const call = calls.find((item) => item.path.join(" ") === name || item.path.join(" > ") === name)
+    ?? calls.find((item) => item.title === name || item.title === last);
+  return call === undefined ? null : code.slice(code.lastIndexOf("\n", call.start) + 1, call.end);
 }
 
 function cut(text: string, limit: number): string {
@@ -79,6 +93,12 @@ function rule(outcome: TestOutcome, item: Record<string, unknown> | undefined, s
   const stands = found || (asked === "test_wrong" && reason.trim() !== "");
   const note = asked !== "unclear" && !stands ? " (the quote is not in the promise, API.md or SECURITY.md, so the ruling counts as unclear)" : "";
   return { role: outcome.role, test: outcome.name, decision: stands ? asked : "unclear", quote, reason: `${reason}${note}`, quoteFound: found };
+}
+
+// The failed tests the answer has no ruling for at all, so the Judge can be asked once more.
+export function unruled(text: string, failed: TestOutcome[]): TestOutcome[] {
+  const list = rulingList(parseModelJson(text));
+  return failed.filter((outcome) => !list.some((item) => isFor(item, outcome)));
 }
 
 // One ruling per failed test, in the order given. Missing rulings and unquoted ones become `unclear`.

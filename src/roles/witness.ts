@@ -29,11 +29,17 @@ export function usableSuites(suites: BlindSuite[]): BlindSuite[] {
   return suites.filter((suite) => suite.leak === null && suite.code !== "");
 }
 
-// Failure text goes to a judge and into the public report: no machine paths, and a fixed length.
-export function cleanMessage(text: string, tree: string): string {
+// Text that leaves the machine: no colour codes, no machine paths, no tokens.
+export function scrub(text: string, tree: string): string {
   let out = text.replaceAll(ANSI, "");
-  for (const root of [tree, existsSync(tree) ? realpathSync(tree) : tree]) out = out.replaceAll(root, "");
-  return redact(out.replaceAll(ABSOLUTE_PATH, "<path>")).slice(0, MESSAGE_LIMIT);
+  // Longest first, and also as `redact` writes a folder under home, so paths inside the tree stay readable.
+  for (const root of [existsSync(tree) ? realpathSync(tree) : tree, tree]) out = out.replaceAll(root, "").replaceAll(redact(root), "");
+  return redact(out.replaceAll(ABSOLUTE_PATH, "<path>"));
+}
+
+// Failure text goes to a judge and into the public report: scrubbed, and of a fixed length.
+export function cleanMessage(text: string, tree: string): string {
+  return scrub(text, tree).slice(0, MESSAGE_LIMIT);
 }
 
 function vitestEnv(): NodeJS.ProcessEnv {

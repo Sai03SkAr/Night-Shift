@@ -95,6 +95,51 @@ describe("a case that is broken", () => {
     expect(w.calls.filter((name) => name.startsWith("fixer-"))).toEqual(["fixer-1", "fixer-2", "fixer-3"]);
   });
 
+  const CONFLICT = { ok: false, conflict: true, sha: "", branch: "alibi/fix-pr-7", note: "the test suite failed", costUsd: 0.2 };
+  const REFUSED = { ok: false, sha: "", branch: "alibi/fix-pr-7", note: "typecheck failed", costUsd: 0.2 };
+  const calls = (w: World) => w.calls.filter((name) => /^(fixer|gate|draft)/.test(name));
+
+  it("asks a person after a second conflict, with one draft and no gate", async () => {
+    const w = world({ outcomes: FAILING, judge: [code], fixer: [CONFLICT, { ...CONFLICT, sha: "f2" }] });
+    const result = await execute(w);
+    expect(result.fix).toMatchObject({ state: "needs_person", rounds: 2, gate: null, prUrl: "https://github.test/shop/pull/12" });
+    expect(calls(w)).toEqual(["fixer-1", "fixer-2", "draft"]);
+  });
+
+  it("goes to the gate when the round after a conflict is clean", async () => {
+    const w = world({ outcomes: FAILING, judge: [code], fixer: [CONFLICT, { ...FIXED, sha: "f2" }], gate: [green("f2")] });
+    const result = await execute(w);
+    expect(result.fix).toMatchObject({ state: "ready", rounds: 2 });
+    expect(calls(w)).toEqual(["fixer-1", "fixer-2", "gate:f2"]);
+  });
+
+  it("gives a first conflict in round 2 one more round, and asks a person when the last round finds the first one", async () => {
+    const late = world({ outcomes: FAILING, judge: [code], fixer: [REFUSED, { ...CONFLICT, sha: "f2" }, { ...CONFLICT, sha: "f3" }] });
+    expect((await execute(late)).fix).toMatchObject({ state: "needs_person", rounds: 3 });
+    expect(calls(late)).toEqual(["fixer-1", "fixer-2", "fixer-3", "draft"]);
+
+    const last = world({ outcomes: FAILING, judge: [code], fixer: [REFUSED, REFUSED, { ...CONFLICT, sha: "f3" }] });
+    expect((await execute(last)).fix).toMatchObject({ state: "needs_person", rounds: 3 });
+  });
+
+  it("still says a person is needed when the working time ran out in the same round", async () => {
+    const w = world({ outcomes: FAILING, judge: [code], fixer: [CONFLICT, { ...CONFLICT, sha: "f2" }], advance: { "fixer-2": WORKING_LIMIT + 60_000 } });
+    const result = await execute(w);
+    expect(result.fix.state).toBe("needs_person");
+    expect(result.fix.note).toContain("A person must decide");
+  });
+
+  it("asks the judge again for the tests it gave no ruling, naming them, and rules them unclear if it still does not", async () => {
+    const two = [...FAILING.slice(0, 2), outcome("intruder", "cannot read another order", "pass", "fail", "fail", "got 200")];
+    const partial = rulingsReply(ruling("is free over 50 dollars", "test_wrong", "", "the test assumed a price"));
+    const w = world({ outcomes: two, judge: [partial, partial] });
+    const result = await execute(w);
+    expect(w.prompts["judge"]).toHaveLength(2);
+    expect(w.prompts["judge"]?.[1]).toContain('no ruling for these failed tests: "cannot read another order" (intruder)');
+    expect(result.verdict).toBe("disputed");
+    expect(result.rulings.map((item) => item.decision)).toEqual(["test_wrong", "unclear"]);
+  });
+
   it("does not call the fixer when the failing test already passes on today's main", async () => {
     const fixedOnMain = [outcome("prosecutor", "is free over 50 dollars", "fail", "fail", "pass", "expected 0 to be 100"), ...FAILING.slice(1)];
     const w = world({ outcomes: fixedOnMain, judge: [code] });

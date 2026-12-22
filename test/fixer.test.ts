@@ -1,7 +1,12 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { newBoard } from "../src/case/board.ts";
+import type { Board } from "../src/case/board.ts";
+import { fixerStep, realRoles } from "../src/case/steps.ts";
+import type { StepEnv } from "../src/case/steps.ts";
 import type { NightContext } from "../src/context.ts";
+import type { GitHub, OpenPr } from "../src/lib/github.ts";
 import { run } from "../src/lib/exec.ts";
 import { sha256 } from "../src/lib/files.ts";
 import { Log } from "../src/lib/log.ts";
@@ -51,14 +56,14 @@ function write(dir: string, path: string, text: string): void {
 
 type Edit = (cwd: string) => void;
 
-async function fixture() {
+async function fixture(files: Record<string, string> = {}) {
   const root = tempDir();
   const origin = join(root, "origin.git");
   const seed = join(root, "seed");
   await git(root, "init", "-q", "--bare", "-b", "main", origin);
   mkdirSync(seed);
   await git(seed, "init", "-q", "-b", "main");
-  for (const [path, text] of Object.entries(FILES)) write(seed, path, text);
+  for (const [path, text] of Object.entries({ ...FILES, ...files })) write(seed, path, text);
   await git(seed, "add", "-A");
   await git(seed, "commit", "-q", "-m", "shop");
   await git(seed, "remote", "add", "origin", origin);
@@ -310,6 +315,154 @@ describe("runFixer", () => {
   });
 });
 
+// An existing test that asks for the opposite of the locked one: no change to src/ passes both.
+const OPPOSITE = {
+  "tests/price.test.ts": 'import assert from "node:assert/strict";\nimport { it } from "node:test";\nimport { price } from "../src/price.ts";\nit("ignores coupons", () => { assert.equal(price(100, "SAVE10"), 100); });\n',
+};
+
+const WRONG_FIX: Edit = (cwd) => write(cwd, "src/price.ts", PRICE_FIXED.replace("0.9", "0.8"));
+
+describe("a conflict with an existing test", () => {
+  const attempt = (ctx: NightContext, round: number) => runFixer(ctx, file(), [SUITE], [TEN], round, [], DROPPED);
+
+  it("is not committed in round 1, and is committed when found in a later round", async () => {
+    const f = await fixture(OPPOSITE);
+    f.script(FIX, () => undefined);
+    const first = await attempt(f.ctx, 1);
+    expect(first).toMatchObject({ ok: false, conflict: true, sha: "" });
+    expect(first.note).toContain("ignores coupons");
+    expect(await headOf(f.paths.target, "refs/heads/alibi/fix-pr-7")).toBe(await headOf(f.paths.target, "origin/main"));
+
+    const second = await attempt(f.ctx, 2);
+    expect(second).toMatchObject({ ok: false, conflict: true });
+    expect(f.briefs[1]).toContain("ignores coupons");
+    expect(await headOf(f.paths.target, "refs/heads/alibi/fix-pr-7")).toBe(second.sha);
+    expect(await git(f.paths.target, "show", `${second.sha}:src/price.ts`)).toBe(PRICE_FIXED.trim());
+  });
+
+  it("is found when Tirion ended as failed because its own check failed", async () => {
+    const f = await fixture(OPPOSITE);
+    f.script(FIX);
+    f.answer({ status: "failed", text: "npm test failed" });
+    expect(await attempt(f.ctx, 1)).toMatchObject({ ok: false, conflict: true });
+  });
+
+  it("keeps the commit when the run died between the commit and its receipt", async () => {
+    const f = await fixture(OPPOSITE);
+    f.script(FIX, () => undefined);
+    await attempt(f.ctx, 1);
+    const second = await attempt(f.ctx, 2);
+    const receipts = f.paths.receipts("pr-7");
+    for (const name of readdirSync(receipts).filter((item) => item.startsWith("fixer-r2"))) rmSync(join(receipts, name));
+    const again = await attempt(f.ctx, 2);
+    expect(f.jobs).toHaveLength(3);
+    expect(again).toMatchObject({ conflict: true, sha: second.sha });
+  });
+
+  it("runs a committed round again when the branch no longer holds the commit", async () => {
+    const f = await fixture(OPPOSITE);
+    f.script(FIX);
+    await attempt(f.ctx, 2);
+    await git(f.paths.tree("pr-7", "fix"), "reset", "-q", "--hard", "origin/main");
+    await attempt(f.ctx, 2);
+    expect(f.jobs).toHaveLength(2);
+  });
+
+  it("is not one when the locked tests themselves fail", async () => {
+    const f = await fixture(OPPOSITE);
+    f.script(WRONG_FIX);
+    const result = await attempt(f.ctx, 2);
+    expect(result).toMatchObject({ ok: false, conflict: false, sha: "" });
+    expect(result.note).toContain("the test suite failed");
+  });
+
+  it("is not one without a change under src/, and a failed Tirion keeps its note then", async () => {
+    const f = await fixture(OPPOSITE);
+    f.script(() => undefined);
+    expect(await attempt(f.ctx, 1)).toMatchObject({ ok: false, conflict: false });
+
+    const g = await fixture(OPPOSITE);
+    g.script(() => undefined);
+    g.answer({ status: "failed", text: "gave up" });
+    const result = await attempt(g.ctx, 2);
+    expect(result).toMatchObject({ ok: false, conflict: false, sha: "" });
+    expect(result.note).toBe("tirion did not finish the fix (failed): gave up");
+  });
+
+  it("commits a good tree although Tirion ended as failed, and reports other check failures as they are", async () => {
+    const f = await fixture();
+    f.script(FIX);
+    f.answer({ status: "failed" });
+    expect(await attempt(f.ctx, 1)).toMatchObject({ ok: true, conflict: false });
+
+    const g = await fixture(OPPOSITE);
+    g.script((cwd) => write(cwd, "src/price.ts", `${PRICE_FIXED}// TYPE_ERROR\n`));
+    g.answer({ status: "failed" });
+    const result = await attempt(g.ctx, 2);
+    expect(result).toMatchObject({ ok: false, conflict: false });
+    expect(result.note).toContain("typecheck failed");
+  });
+});
+
+describe("asking a person about a conflict", () => {
+  async function world() {
+    const f = await fixture(OPPOSITE);
+    f.script(FIX, () => undefined);
+    const state = { prs: [] as OpenPr[], bodies: [] as string[], pushed: [] as string[], ready: 0, dieAfterCreate: false };
+    const github = {
+      push: async (dir: string) => { state.pushed.push(await headOf(dir, "HEAD")); },
+      findOpenPr: () => Promise.resolve(state.prs[0] ?? null),
+      createDraftPr: (_repo: string, input: { body: string }) => {
+        const pr = { number: 12, url: "https://github.com/o/shop/pull/12", isDraft: true, headSha: "" };
+        state.prs.push(pr);
+        state.bodies.push(input.body);
+        return state.dieAfterCreate ? Promise.reject(new Error("killed")) : Promise.resolve(pr);
+      },
+      updateBody: (_repo: string, _number: number, body: string) => { state.bodies.push(body); return Promise.resolve(); },
+      markReady: () => { state.ready += 1; return Promise.resolve(); },
+    } as unknown as GitHub;
+    const board: Board = { ...newBoard("t"), file: file(), suites: [SUITE], confirmed: [TEN], dropped: DROPPED.map((name) => `prosecutor::${name}`), verdict: "broken", reason: "the coupon does nothing" };
+    const env: StepEnv = { ctx: { ...f.ctx, github }, entry: file(), pass: 0, board, caseId: "pr-7", roles: realRoles };
+    return { f, env, state };
+  }
+
+  it("opens one draft with the check output after a second conflict, and never marks it ready", async () => {
+    const { env, state } = await world();
+    expect(await fixerStep(env, 1)).toMatchObject({ route: "retry" });
+    expect(state.prs).toHaveLength(0);
+    expect(await fixerStep(env, 2)).toMatchObject({ route: "next" });
+    expect(env.board.fix).toMatchObject({ state: "needs_person", rounds: 2, gate: null, prUrl: "https://github.com/o/shop/pull/12" });
+    expect(env.board.fix.note).toContain("A person must decide which test is right.");
+    expect(env.board.fix.note).not.toContain("\n");
+    expect(state.pushed).toEqual([env.board.commit?.sha]);
+    expect(state.prs).toHaveLength(1);
+    expect(state.ready).toBe(0);
+    const body = state.bodies.at(-1) ?? "";
+    expect(body).toContain("an existing test expects the opposite");
+    expect(body).toMatch(/```\n[\s\S]*ignores coupons[\s\S]*\n```/);
+    expect(body).toContain("A person must decide which test is right.");
+    expect(body).not.toContain(env.ctx.paths.home);
+  });
+
+  it("opens no second pull request and keeps the commit after a crash that followed the draft", async () => {
+    const { f, env, state } = await world();
+    await fixerStep(env, 1);
+    // The checkpoint holds the board as it was after round 1.
+    const saved = structuredClone(env.board);
+    state.dieAfterCreate = true;
+    await expect(fixerStep(env, 2)).rejects.toThrow("killed");
+    state.dieAfterCreate = false;
+
+    const resumed = { ...env, board: saved };
+    expect(await fixerStep(resumed, 2)).toMatchObject({ route: "next" });
+    expect(resumed.board.fix.state).toBe("needs_person");
+    expect(state.prs).toHaveLength(1);
+    expect(f.jobs).toHaveLength(2);
+    expect(new Set(state.pushed)).toEqual(new Set([resumed.board.commit?.sha]));
+    expect(await headOf(f.paths.target, "refs/heads/alibi/fix-pr-7")).toBe(resumed.board.commit?.sha);
+  });
+});
+
 describe("the locked tests", () => {
   const NESTED = `import { describe, it, test } from "vitest";
 describe("cart", () => {
@@ -337,6 +490,13 @@ it("top level", () => {});
   it("leaves the code alone when no name matches or none is given", async () => {
     expect(await dropTests(NESTED, new Set(["no such test"]))).toBe(NESTED);
     expect(await dropTests(NESTED, new Set())).toBe(NESTED);
+  });
+
+  it("drops a nested test by the name the witness reports, its titles joined by spaces", async () => {
+    const suite: BlindSuite = { ...SUITE, code: NESTED };
+    const contents = await lockedContents(file(), [suite], [TEN], ["prosecutor::cart coupons drops this"]);
+    expect(contents[blindTestPath(7, "prosecutor")]).not.toContain("drops this");
+    expect(contents[blindTestPath(7, "prosecutor")]).toContain('it("keeps this"');
   });
 
   it("separates dropped names by role", async () => {

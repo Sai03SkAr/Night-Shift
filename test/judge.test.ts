@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeAgent, judgeInput, parseRulings, testSource } from "../src/roles/judge.ts";
+import { judgeAgent, judgeInput, parseRulings, testSource, unruled } from "../src/roles/judge.ts";
 import type { BlindSuite, CaseFile, TestOutcome } from "../src/types.ts";
 
 const PROMISE = "Orders over 50 dollars get free shipping. A coupon takes ten percent off the cart total.";
@@ -46,6 +46,22 @@ describe("testSource", () => {
   it("finds a test by the last part of a `describe > name` path, and returns null when absent", () => {
     expect(testSource(CODE, "shipping > costs 5 dollars under 50")).toContain("expect(1).toBe(1)");
     expect(testSource(CODE, "no such test")).toBeNull();
+  });
+
+  it("finds a nested test by the name the witness reports, and picks it from tests that share a title", () => {
+    const twins = 'describe("cart", () => {\n  describe("empty", () => {\n    it("totals", () => { one(); });\n  });\n  describe("full", () => {\n    it("totals", () => { two(); });\n  });\n});\nit("after", () => {});\n';
+    expect(testSource(twins, "cart full totals")).toContain("two()");
+    expect(testSource(twins, "cart empty totals")).toContain("one()");
+    expect(testSource(twins, "after")).toContain('it("after"');
+    expect(testSource(CODE, "shipping is free over 50 dollars")).toContain("shipping: 0");
+  });
+});
+
+describe("unruled", () => {
+  it("names the failed tests the answer has no ruling for, by name and role", () => {
+    const reply = JSON.stringify({ rulings: [{ role: "prosecutor", test: ONE.name, decision: "unclear" }, { role: "intruder", test: TWO.name, decision: "unclear" }] });
+    expect(unruled(reply, [ONE, TWO])).toEqual([TWO]);
+    expect(unruled(reply, [ONE])).toEqual([]);
   });
 });
 

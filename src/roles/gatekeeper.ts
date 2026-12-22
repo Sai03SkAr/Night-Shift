@@ -4,13 +4,14 @@ import { sha256 } from "../lib/files.ts";
 import type { OpenPr } from "../lib/github.ts";
 import type { GateResult } from "../types.ts";
 
-export interface GatekeeperInput { branch: string; dir: string; sha: string; title: string; body: string; lockedTests: Record<string, string> }
+export interface DraftInput { branch: string; dir: string; title: string; body: string }
+export interface GatekeeperInput extends DraftInput { sha: string; lockedTests: Record<string, string> }
 
 const POLL_MS = 15_000;
 const LIMIT_MS = 10 * 60_000;
 
 // Look before acting: an open pull request for the branch is reused, never duplicated.
-async function findOrCreatePr(ctx: NightContext, input: GatekeeperInput): Promise<OpenPr> {
+async function findOrCreatePr(ctx: NightContext, input: DraftInput): Promise<OpenPr> {
   const repo = ctx.target.repo;
   const existing = await ctx.github.findOpenPr(repo, input.branch);
   if (existing !== null) return existing;
@@ -49,6 +50,16 @@ async function markReady(ctx: NightContext, input: GatekeeperInput, pr: OpenPr):
   if (current === null) throw new Error(`pull request #${pr.number} is no longer open, so it cannot be marked ready`);
   if (current.isDraft) await ctx.github.markReady(ctx.target.repo, current.number);
   ctx.log.append("PR_READY", `pull request #${current.number} is ready for a person to review`, { step: "gatekeeper", data: { pr: current.number, sha: input.sha } });
+}
+
+// For a fix only a person can judge: pushed and left as a draft, with no wait for SonarQube.
+export async function openDraft(ctx: NightContext, input: DraftInput): Promise<OpenPr> {
+  await ctx.github.push(input.dir, ctx.target.repo, input.branch);
+  const pr = await findOrCreatePr(ctx, input);
+  // A pull request that was already open still has its old text.
+  await ctx.github.updateBody(ctx.target.repo, pr.number, input.body);
+  ctx.log.append("STEP", `pull request #${pr.number} stays a draft until a person decides`, { step: "gatekeeper", data: { pr: pr.number } });
+  return pr;
 }
 
 export async function runGatekeeper(ctx: NightContext, input: GatekeeperInput): Promise<GateResult> {

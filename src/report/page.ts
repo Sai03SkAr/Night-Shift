@@ -86,16 +86,16 @@ function gateText(gate: CaseResult["fix"]["gate"]): string {
   return "no answer from SonarQube";
 }
 
-function brokenFacts(view: PrView, ledger: Ledger, ready: boolean): string {
-  const ruling = quotedRuling(view, "code_wrong");
+function fixRow(view: PrView, ledger: Ledger, kind: Need["kind"]): string {
   const { fix } = view.main;
-  const rows = [fact("Promised", quoteBlock(ruling)), fact("What really happens", esc(clip(failedMessage(view, ruling))))];
-  if (ready) {
-    rows.push(fact("Fix ready", `${link(fix.prUrl, "Review the fix pull request")}. SonarQube gate: ${esc(gateText(fix.gate))}. ${esc(clip(fix.note))}`));
-  } else {
-    rows.push(fact("No fix yet", `${esc(clip(fix.note === "" ? `The fixer ended as "${fix.state}".` : fix.note))} ${link(prUrl(ledger, view.pr), "Open the pull request")}`));
-  }
-  return rows.join("");
+  if (kind === "fix_ready") return fact("Fix ready", `${link(fix.prUrl, "Review the fix pull request")}. SonarQube gate: ${esc(gateText(fix.gate))}. ${esc(clip(fix.note))}`);
+  if (kind === "needs_person") return fact("Your call", `${esc(clip(fix.note))} ${link(fix.prUrl, "Open the draft pull request")}`);
+  return fact("No fix yet", `${esc(clip(fix.note === "" ? `The fixer ended as "${fix.state}".` : fix.note))} ${link(prUrl(ledger, view.pr), "Open the pull request")}`);
+}
+
+function brokenFacts(view: PrView, ledger: Ledger, kind: Need["kind"]): string {
+  const ruling = quotedRuling(view, "code_wrong");
+  return [fact("Promised", quoteBlock(ruling)), fact("What really happens", esc(clip(failedMessage(view, ruling)))), fixRow(view, ledger, kind)].join("");
 }
 
 function disputedFacts(view: PrView, ledger: Ledger): string {
@@ -118,14 +118,14 @@ function tamperFacts(view: PrView, ledger: Ledger): string {
 }
 
 function needFacts(need: Need, ledger: Ledger): string {
-  if (need.kind === "fix_ready") return brokenFacts(need.view, ledger, true);
-  if (need.kind === "broken") return brokenFacts(need.view, ledger, false);
   if (need.kind === "disputed") return disputedFacts(need.view, ledger);
-  return tamperFacts(need.view, ledger);
+  if (need.kind === "tampered") return tamperFacts(need.view, ledger);
+  return brokenFacts(need.view, ledger, need.kind);
 }
 
 const NEED_TITLES: Record<Need["kind"], string> = {
   fix_ready: "Broken, fix ready for review",
+  needs_person: "Fix needs your decision",
   broken: "Broken, no fix",
   disputed: "Disputed",
   tampered: "Tampered tests",

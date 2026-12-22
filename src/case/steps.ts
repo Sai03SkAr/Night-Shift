@@ -3,20 +3,23 @@ import { join } from "node:path";
 import type { JsonObject } from "@future-agi/omega-core";
 import type { NightContext } from "../context.ts";
 import { sha256, writeJsonAtomic } from "../lib/files.ts";
+import { fenced } from "../lib/model-json.ts";
 import { withReceipt } from "../lib/receipts.ts";
 import { buildCase, caseIdFor } from "../roles/docket.ts";
 import { lockedTests, runFixer } from "../roles/fixer.ts";
-import { runGatekeeper } from "../roles/gatekeeper.ts";
-import { judgeInput, parseRulings } from "../roles/judge.ts";
+import type { FixerResult } from "../roles/fixer.ts";
+import { openDraft, runGatekeeper } from "../roles/gatekeeper.ts";
+import { judgeInput, parseRulings, unruled } from "../roles/judge.ts";
 import { checkMeaning } from "../roles/meaning.ts";
 import { tamperInput, tamperRules, parseTamper } from "../roles/tamper.ts";
 import { writeBlindSuite } from "../roles/blind-writer.ts";
-import { runWitness } from "../roles/witness.ts";
+import { runWitness, scrub } from "../roles/witness.ts";
 import type { BlindRole, BlindSuite, DocketEntry, TamperFlag, TestOutcome, WitnessReport } from "../types.ts";
 import { brokenReason, disputedReason, errorText, mergeFlags, needFile, provenReason, testKey, toResult, unprovenReason } from "./board.ts";
 import type { Board } from "./board.ts";
 
 export const FIX_ROUNDS = 3;
+const CHECK_LINES = 30;
 
 // The roles a case calls. Tests and the child-process test swap in fakes; everything else uses the real ones.
 export interface Roles {
@@ -27,9 +30,10 @@ export interface Roles {
   runFixer: typeof runFixer;
   lockedTests: typeof lockedTests;
   runGatekeeper: typeof runGatekeeper;
+  openDraft: typeof openDraft;
 }
 
-export const realRoles: Roles = { buildCase, writeBlindSuite, runWitness, checkMeaning, runFixer, lockedTests, runGatekeeper };
+export const realRoles: Roles = { buildCase, writeBlindSuite, runWitness, checkMeaning, runFixer, lockedTests, runGatekeeper, openDraft };
 
 export interface StepEnv { ctx: NightContext; entry: DocketEntry; pass: number; board: Board; caseId: string; roles: Roles }
 export type Out = JsonObject & { route: string };
@@ -45,8 +49,9 @@ function reused(env: StepEnv, step: string): (file: string) => void {
 // Ends the case. Before a verdict that means unproven; after "broken" it only means the fix did not finish.
 export function halt(env: StepEnv, reason: string): Out {
   const { board } = env;
-  if (board.verdict === "broken") board.fix = { ...board.fix, state: board.fix.state === "ready" ? "ready" : "failed", note: reason };
-  else board.stop ??= reason;
+  if (board.verdict !== "broken") board.stop ??= reason;
+  // A draft that waits for a person keeps its state and its note.
+  else if (board.fix.state !== "needs_person") board.fix = { ...board.fix, state: board.fix.state === "ready" ? "ready" : "failed", note: reason };
   return { route: "stop" };
 }
 
@@ -171,8 +176,15 @@ export async function witnessStep(env: StepEnv): Promise<Out> {
 export function judgeParseStep(env: StepEnv, input: JsonObject, final: boolean): Out {
   const file = needFile(env.board);
   try {
-    env.board.rulings = parseRulings(agentText(input), file, env.board.failed);
-    return { route: "next", rulings: env.board.rulings.length };
+    const answer = agentText(input);
+    const rulings = parseRulings(answer, file, env.board.failed);
+    const missing = final ? [] : unruled(answer, env.board.failed);
+    if (missing.length > 0) {
+      const names = missing.map((outcome) => `${JSON.stringify(outcome.name)} (${outcome.role})`).join(", ");
+      return { route: "retry", prompt2: retryPrompt(judgeInput(file, env.board.suites, env.board.failed), `it has no ruling for these failed tests: ${names}. Give one for every failed test.`) };
+    }
+    env.board.rulings = rulings;
+    return { route: "next", rulings: rulings.length };
   } catch (error) {
     const message = whyUnusable(env, error);
     if (final) return halt(env, `the judge's answer could not be used after a second try: ${message}`);
@@ -249,6 +261,26 @@ function fixBody(env: StepEnv): string {
   ].join("\n");
 }
 
+function decisionBody(env: StepEnv, checkOutput: string): string {
+  const lines = scrub(checkOutput, env.ctx.paths.tree(env.caseId, "fix")).split("\n").slice(-CHECK_LINES);
+  return [
+    fixBody(env),
+    "**This needs a decision.** The locked tests pass with this change, but an existing test expects the opposite, so the full test suite fails.",
+    fenced("Last lines of the check output", lines.join("\n")),
+    "A person must decide which test is right.",
+  ].join("\n\n");
+}
+
+// Safe to run again after a restart: the fixer returns its receipt, and an open pull request is reused.
+async function askPerson(env: StepEnv, round: number, result: FixerResult): Promise<Out> {
+  const { ctx, board } = env;
+  board.commit = { sha: result.sha, branch: result.branch };
+  const pr = await env.roles.openDraft(ctx, { branch: result.branch, dir: ctx.paths.tree(env.caseId, "fix"), title: fixTitle(env), body: decisionBody(env, result.note) });
+  const note = "An existing test expects the opposite of the locked tests, so the fix is in a draft pull request. A person must decide which test is right.";
+  board.fix = { state: "needs_person", rounds: round, prUrl: pr.url, gate: null, note };
+  return { route: "next", round };
+}
+
 export async function fixerStep(env: StepEnv, round: number): Promise<Out> {
   const { ctx, board } = env;
   const result = await env.roles.runFixer(ctx, needFile(board), board.suites, board.confirmed, round, board.issues, board.dropped);
@@ -257,6 +289,11 @@ export async function fixerStep(env: StepEnv, round: number): Promise<Out> {
   if (result.ok) {
     board.commit = { sha: result.sha, branch: result.branch };
     return { route: "gate", round, sha: result.sha };
+  }
+  if (result.conflict) {
+    // The first conflict gets another round, in case the fix itself broke the existing test.
+    if (result.sha !== "" && (board.conflicted || round === FIX_ROUNDS)) return askPerson(env, round, result);
+    board.conflicted = true;
   }
   if (round < FIX_ROUNDS) return { route: "retry", round };
   board.fix.state = "failed";

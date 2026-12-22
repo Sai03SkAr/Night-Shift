@@ -12,7 +12,7 @@ export interface PrView {
   verdict: Verdict;
 }
 
-export type NeedKind = "fix_ready" | "broken" | "disputed" | "tampered";
+export type NeedKind = "fix_ready" | "needs_person" | "broken" | "disputed" | "tampered";
 export interface Need { kind: NeedKind; view: PrView }
 
 export interface Figures {
@@ -59,11 +59,16 @@ export function prViews(ledger: Ledger): PrView[] {
     });
 }
 
+function brokenKind(state: CaseResult["fix"]["state"]): NeedKind | null {
+  if (state === "already_fixed") return null;
+  if (state === "ready") return "fix_ready";
+  return state === "needs_person" ? "needs_person" : "broken";
+}
+
 function needsOf(view: PrView): Need[] {
   const found: Need[] = [];
-  const { fix } = view.main;
-  if (view.verdict === "broken" && fix.state === "ready") found.push({ kind: "fix_ready", view });
-  else if (view.verdict === "broken" && fix.state !== "already_fixed") found.push({ kind: "broken", view });
+  const broken = view.verdict === "broken" ? brokenKind(view.main.fix.state) : null;
+  if (broken !== null) found.push({ kind: broken, view });
   if (view.verdict === "disputed") found.push({ kind: "disputed", view });
   if (view.tamper.length > 0) found.push({ kind: "tampered", view });
   return found;
