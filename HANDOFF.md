@@ -1,6 +1,6 @@
-# Handoff: 22 December, 14:45 IST
+# Handoff: 22 December, 17:35 IST
 
-Sai's Claude limit is nearly used up until **18:00**. This is everything needed to carry on from another laptop. If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
+The engine is finished on branch `harsh/finish-engine` (pull request 1). If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
 
 ## What we are building
 
@@ -19,24 +19,19 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 
 ## Where it stands
 
-`npm run typecheck` is clean. **320 of 321 tests pass** on Sai's Mac (Node 26).
+`npm run typecheck` is clean, **449 of 449 tests pass** and `npm run plug-test` passes (Linux, Node 22). SonarQube gate on pull request 1: green, 92.2% coverage on new code.
 
 | Part | State |
 |---|---|
-| Foundation: launcher, log, receipts, clean-up (`src/lib`) | Done, 1 failing test (below) |
-| Blind-test writers, witness, planted-bug check (`src/roles`) | Done, tested with a fake Tirion |
-| Tamper scout, Judge, Fixer, Gatekeeper (`src/roles`) | Done, tested with a fake Tirion |
-| Morning Report (`src/report.ts`) | Done, looked at in a browser with sample data |
-| One case from start to end (`src/case.ts`, `src/case/`) | Written, **no tests yet** |
-| Queue, night run, restart, ledger, plug-test | **Not started** |
-| Shop pull requests | 5 of 24 merged, paused |
-| SonarQube Cloud | Set up for both repos, no secret needed |
-| CI on this repo | Runs on Linux with Node 22. Check the latest result with `gh run list -L 1` |
+| Foundation, roles, Morning Report, one case from start to end | Done, tested with a fake Tirion |
+| Queue, night run, restart, ledger, plug-test | Done, tested with stand-ins |
+| Kill and restart | Passes for the shift (`npm run plug-test`). Also checked by hand for the whole program: SIGHUP and SIGKILL during the fixer, then `npm run night -- --run-id <id>` |
+| Shop pull requests | 5 of 24 merged, paused (as of 14:45) |
 | README | Not written |
 
-**Not tested yet:** any case with the real Tirion, a real kill and restart, a gate going red then green, and how much usage one case costs.
+**Not tested yet:** any case with the real Tirion, a real SonarQube gate going red then green on the shop, and how much usage one case costs.
 
-**The failing test:** `test/leftovers.test.ts`, "kills a detached child". The clean-up works on a real process, but in the test the child disappears before the clean-up runs. The cause is not known yet. The same test passes on GitHub (Linux, Node 22).
+**The leftovers test** failed because `runTirion` did not wait for Omega's `sandbox.dispose()`, which kills detached children about 10 ms later. Fixed.
 
 ## What to do next, in order
 
@@ -56,19 +51,9 @@ build = "sonnet"
 
 If the file already has settings, add these to it. Versions used: Tirion 0.6.0.998, Claude Code 2.1.352.
 
-**2. Finish the engine.** The brief is ready. From the repo folder:
+**2. Finish the engine.** Done.
 
-```bash
-cat prompts/build/00-rules.md prompts/build/07-finish-engine.md > /tmp/engine.md
-```
-
-```bash
-tirion --prompt @/tmp/engine.md --cd . --session-id engine --resume-existing --timeout 3600 --result-file /tmp/engine.json
-```
-
-If it stops early, run it again with the prompt `"Continue and finish the brief. No background task is running."`
-
-**3. Check it:** `npm run typecheck`, `npm test`, `npm run plug-test` (it kills the program halfway and checks that it carries on), then CI green on GitHub.
+**3. Review and merge pull request 1**, then check that CI and the SonarQube gate are green on `main`. A green CI check does not mean a green gate: look at both.
 
 **4. Practice run** on 3 real shop PRs. Measure time and usage per case, then choose how many PRs the night can cover and which model each role uses (`ALIBI_MODELS`).
 
@@ -101,6 +86,7 @@ When all are merged, `python3 scripts/day-shift/run.py seal` prints the code for
 
 - **Passing here doesn't mean passing on GitHub.** GitHub uses Linux and Node 22. After every push, look at the check.
 - **"Claude Code stopped before it answered":** not a network problem. A command that takes over 2 minutes, or touches a `.env*` file, becomes a background task and the session dies. Resume it and tell it not to wait. The house rules in `prompts/build/00-rules.md` prevent this.
+- **Long check commands end the session.** A full test run now takes about 40 s. Give Tirion the changed test files only, and run the full suite, coverage and plug-test yourself.
 - **Tirion can't run `npm install`.** Install packages yourself first.
 - **Omega is `@future-agi/omega-core`.** Never install anything from `@omega`.
 - **Several Tirion sessions at once** use up the 5-hour limit very fast: about 22 points in 8 minutes with four running.
@@ -108,6 +94,6 @@ When all are merged, `python3 scripts/day-shift/run.py seal` prints the code for
 
 ## To say openly in the README
 
-- Tirion wrote `src/`, `test/` and the shop. Claude Code (Claude Opus 5.6) wrote the design, the plan, the briefs, `scripts/day-shift/` and small CI edits, and reviewed the work. Add any other AI tool you use.
+- Tirion wrote `src/`, `test/` and the shop. Claude Code (Claude Opus 5.6) wrote the design, the plan, the briefs, `scripts/day-shift/` and small CI edits, and reviewed and tested the work. On 22 December this ran on two laptops with two Claude plans. Add any other AI tool you use.
 - Small bugs were planted in the shop on purpose by a script (`scripts/day-shift/plant.mjs`), to measure what Alibi catches.
 - One kill during the night is planned, and the log marks it as planned.
