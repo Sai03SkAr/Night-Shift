@@ -19,7 +19,7 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 
 ## Where it stands
 
-`npm run typecheck` is clean. **319 of 320 tests pass** on Sai's Mac.
+`npm run typecheck` is clean. **320 of 321 tests pass** on Sai's Mac (Node 26).
 
 | Part | State |
 |---|---|
@@ -31,12 +31,12 @@ It never merges. It runs overnight on our sample shop, [corner-shop](https://git
 | Queue, night run, restart, ledger, plug-test | **Not started** |
 | Shop pull requests | 5 of 24 merged, paused |
 | SonarQube Cloud | Set up for both repos, no secret needed |
-| CI on this repo | **Red**: the failing test below also fails on Linux |
+| CI on this repo | Runs on Linux with Node 22. Check the latest result with `gh run list -L 1` |
 | README | Not written |
 
 **Not tested yet:** any case with the real Tirion, a real kill and restart, a gate going red then green, and how much usage one case costs.
 
-**The failing test:** `test/leftovers.test.ts`, "kills a detached child". The clean-up works on a real process, but in the test the child disappears before the clean-up runs. The cause is not known yet.
+**The failing test:** `test/leftovers.test.ts`, "kills a detached child". The clean-up works on a real process, but in the test the child disappears before the clean-up runs. The cause is not known yet. The same test passes on GitHub (Linux, Node 22).
 
 ## What to do next, in order
 
@@ -99,6 +99,7 @@ When all are merged, `python3 scripts/day-shift/run.py seal` prints the code for
 
 ## Traps we already hit
 
+- **Passing here doesn't mean passing on GitHub.** GitHub uses Linux and Node 22. After every push, look at the check.
 - **"Claude Code stopped before it answered":** not a network problem. A command that takes over 2 minutes, or touches a `.env*` file, becomes a background task and the session dies. Resume it and tell it not to wait. The house rules in `prompts/build/00-rules.md` prevent this.
 - **Tirion can't run `npm install`.** Install packages yourself first.
 - **Omega is `@future-agi/omega-core`.** Never install anything from `@omega`.

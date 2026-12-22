@@ -42,6 +42,11 @@ describe("run", () => {
     const result = await run(process.execPath, ["-e", script], { input: "abc", timeoutMs: 15_000 });
     expect(result.stdout).toBe("ABC\n");
   });
+
+  it("resolves when a child exits without reading its input", async () => {
+    const result = await run("true", [], { input: "x".repeat(5_000_000) });
+    expect(result.code).toBe(0);
+  });
 });
 
 describe("paths", () => {

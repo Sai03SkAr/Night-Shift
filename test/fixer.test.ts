@@ -32,7 +32,7 @@ it("charges the full price without a coupon", () => {
 `;
 
 const FILES: Record<string, string> = {
-  "package.json": JSON.stringify({ name: "shop", private: true, type: "module", scripts: { typecheck: "node scripts/typecheck.mjs", test: "node --test tests/" } }),
+  "package.json": JSON.stringify({ name: "shop", private: true, type: "module", scripts: { typecheck: "node scripts/typecheck.mjs", test: "node --test" } }),
   "scripts/typecheck.mjs": 'import { readFileSync } from "node:fs";\nif (readFileSync("src/price.ts", "utf8").includes("TYPE_ERROR")) process.exit(1);\n',
   "src/price.ts": PRICE_BEFORE,
   "tests/price.test.ts": 'import assert from "node:assert/strict";\nimport { it } from "node:test";\nimport { price } from "../src/price.ts";\nit("keeps the plain price", () => { assert.equal(price(7), 7); });\n',

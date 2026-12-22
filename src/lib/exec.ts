@@ -28,6 +28,8 @@ export function run(file: string, args: string[], options: RunOptions = {}): Pro
       },
     );
     // Always closed, so a child that reads stdin sees the end of input instead of waiting forever.
+    // A child that exits before reading its input raises EPIPE, and its exit code already tells the caller.
+    child.stdin?.on("error", () => {});
     child.stdin?.end(options.input);
   });
 }
