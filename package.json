@@ -1,0 +1,28 @@
+{
+  "name": "alibi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "night": "node src/night.ts",
+    "plug-test": "node src/plug-test.ts",
+    "verify-log": "node src/verify-log.ts",
+    "report": "node src/report.ts"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^3.2.7",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

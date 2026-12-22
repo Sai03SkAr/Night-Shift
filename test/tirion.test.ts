@@ -1,0 +1,122 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { classify, isQuota, runTirion, workerEnv } from "../src/lib/tirion.ts";
+import { harness } from "./helpers.ts";
+
+const MINUTE = 60_000;
+
+describe("runTirion", () => {
+  it("returns the answer, cost and session from the result file, and writes the transcript", async () => {
+    const h = harness([{ do: "ok", text: "the answer", costUsd: 0.25 }]);
+    const result = await runTirion(h.job("a"), h.ctx);
+    expect(result).toMatchObject({ status: "completed", text: "the answer", costUsd: 0.25, sessionId: "sess_fake0", exitCode: 0 });
+    expect(readFileSync(result.transcriptFile, "utf8")).toContain("stream_header");
+    const [call] = h.calls();
+    expect(call?.argv).toEqual(expect.arrayContaining(["--format", "jsonl", "--mode", "build", "--allow-tool", "read_slice", "--deny-tool", "shell", "--no-subagents", "--no-memory-auto-save"]));
+    expect(call?.cwd).toBe(h.paths.room("pr-1", "prosecutor").replace(/^\/var\//, "/private/var/"));
+    expect(readFileSync(h.paths.logJsonl, "utf8")).toContain("WORKER_END");
+    expect(existsSync(h.paths.workerJson)).toBe(true);
+  });
+
+  it("passes a JSON output schema as a file", async () => {
+    const h = harness([{ do: "ok" }]);
+    await runTirion(h.job("s", { schema: { type: "object" } }), h.ctx);
+    const call = h.calls()[0];
+    const at = call?.argv.indexOf("--output-schema") ?? -1;
+    expect(at).toBeGreaterThan(-1);
+    const file = (call?.argv[at + 1] ?? "").slice(1);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ type: "object" });
+  });
+
+  it("gives the worker no GitHub, SonarQube or model secrets, only the allowlist and ALIBI_*", async () => {
+    const h = harness([{ do: "ok" }], {
+      env: { GITHUB_TOKEN: "ghp_secret", GH_TOKEN: "x", SONAR_TOKEN: "sqp_secret", OPENAI_API_KEY: "sk-secret", ANTHROPIC_API_KEY: "sk-ant-secret", ALIBI_MAX_USD: "5" },
+    });
+    await runTirion(h.job("env"), h.ctx);
+    const env = h.calls()[0]?.env ?? {};
+    for (const name of ["GITHUB_TOKEN", "GH_TOKEN", "SONAR_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]) expect(env).not.toHaveProperty(name);
+    expect(JSON.stringify(env)).not.toContain("secret");
+    expect(env["ALIBI_MAX_USD"]).toBe("5");
+    expect(env["PATH"]).toBeDefined();
+    const ghConfig = env["GH_CONFIG_DIR"] ?? "";
+    expect(ghConfig).toContain("gh-empty");
+    expect(readdirSync(ghConfig)).toEqual([]);
+  });
+
+  it("waits and retries after a quota answer, then succeeds", async () => {
+    const h = harness([{ do: "quota" }, { do: "ok", text: "done" }]);
+    const result = await runTirion(h.job("q"), h.ctx);
+    expect(result).toMatchObject({ status: "completed", text: "done" });
+    expect(h.sleeps).toEqual([5 * MINUTE]);
+    expect(h.calls()).toHaveLength(2);
+    expect(readFileSync(h.paths.logJsonl, "utf8")).toContain("QUOTA_WAIT");
+  });
+
+  it("recognises a quota answer from its wording alone and adds the cost of every attempt", async () => {
+    const h = harness([{ do: "quota", style: "words", costUsd: 0.1 }, { do: "ok", costUsd: 0.2 }]);
+    const result = await runTirion(h.job("w"), h.ctx);
+    expect(result.status).toBe("completed");
+    expect(result.costUsd).toBeCloseTo(0.3);
+  });
+
+  it("waits 5, 15, then 30 minutes and keeps waiting 30 until the night is over", async () => {
+    const h = harness([{ do: "quota" }], { nightOver: (sleeps) => sleeps.length >= 5 });
+    const result = await runTirion(h.job("night"), h.ctx);
+    expect(h.sleeps).toEqual([5, 15, 30, 30, 30].map((minutes) => minutes * MINUTE));
+    expect(result.status).toBe("quota");
+  });
+
+  it("waits and resumes the same session after a lost connection, at most 3 times", async () => {
+    const h = harness([{ do: "exit75" }, { do: "ok", text: "back" }]);
+    const result = await runTirion(h.job("c"), h.ctx);
+    expect(result).toMatchObject({ status: "completed", text: "back" });
+    expect(h.sleeps).toHaveLength(1);
+    const second = h.calls()[1]?.argv ?? [];
+    expect(second[second.indexOf("--resume") + 1]).toBe("sess_fake0");
+
+    const never = harness([{ do: "exit75" }]);
+    const gave = await runTirion(never.job("c2"), never.ctx);
+    expect(gave).toMatchObject({ status: "connection", exitCode: 75 });
+    expect(never.calls()).toHaveLength(4);
+    expect(never.sleeps).toHaveLength(3);
+  });
+
+  it("reports a timeout (143) and a plain failure without retrying", async () => {
+    const timeout = harness([{ do: "exit143" }]);
+    expect(await runTirion(timeout.job("t"), timeout.ctx)).toMatchObject({ status: "timeout", exitCode: 143 });
+    expect(timeout.sleeps).toEqual([]);
+
+    const failed = harness([{ do: "fail" }]);
+    expect(await runTirion(failed.job("f"), failed.ctx)).toMatchObject({ status: "failed", exitCode: 1, text: "the worker failed" });
+    expect(failed.calls()).toHaveLength(1);
+  });
+
+  it("runs jobs one at a time", async () => {
+    const h = harness([{ do: "ok" }]);
+    const [a, b] = await Promise.all([runTirion(h.job("one"), h.ctx), runTirion(h.job("two"), h.ctx)]);
+    expect([a.status, b.status]).toEqual(["completed", "completed"]);
+  });
+});
+
+describe("classification", () => {
+  it("builds the worker environment from an allowlist", () => {
+    expect(workerEnv({ PATH: "/bin", HOME: "/h", TOKEN: "x", ALIBI_A: "1", LANG: undefined }, "/gh")).toEqual({ PATH: "/bin", HOME: "/h", ALIBI_A: "1", GH_CONFIG_DIR: "/gh" });
+  });
+
+  it("detects quota from exit_classification, outcome or wording", () => {
+    expect(isQuota({ exit_classification: "quota_exhausted" })).toBe(true);
+    expect(isQuota({ outcome: { status: "failed", reason: "rate_limit" } })).toBe(true);
+    expect(isQuota({ error: "Usage limit reached for this plan" })).toBe(true);
+    expect(isQuota({ final_text: "I am out of quota" })).toBe(true);
+    expect(isQuota({ exit_classification: "failure", outcome: { status: "failed" }, error: "provider stream failed" })).toBe(false);
+  });
+
+  it("maps exit codes and outcomes to a status", () => {
+    expect(classify(0, { outcome: { status: "completed" } })).toBe("completed");
+    expect(classify(0, undefined)).toBe("failed");
+    expect(classify(143, undefined)).toBe("timeout");
+    expect(classify(75, { outcome: { status: "failed" } })).toBe("connection");
+    expect(classify(1, { exit_classification: "quota" })).toBe("quota");
+    expect(classify(1, { outcome: "failed" })).toBe("failed");
+  });
+});

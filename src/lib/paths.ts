@@ -1,0 +1,59 @@
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+export function alibiHome(env: NodeJS.ProcessEnv = process.env): string {
+  const configured = env["ALIBI_HOME"];
+  if (configured === undefined || configured === "") return join(homedir(), ".alibi");
+  if (configured === "~") return homedir();
+  if (configured.startsWith("~/")) return join(homedir(), configured.slice(2));
+  return resolve(configured);
+}
+
+export function buildPaths(runId: string, env: NodeJS.ProcessEnv = process.env, root: string = repoRoot) {
+  const run = join(root, "runs", runId);
+  const home = join(alibiHome(env), runId);
+  const caseDir = (caseId: string) => join(run, "cases", caseId);
+  return {
+    runId,
+    repoRoot: root,
+    run,
+    runJson: join(run, "run.json"),
+    docket: join(run, "docket.json"),
+    logJsonl: join(run, "log.jsonl"),
+    logMd: join(run, "log.md"),
+    ledger: join(run, "ledger.json"),
+    report: join(run, "report"),
+    caseDir,
+    checkpoint: (caseId: string) => join(caseDir(caseId), "checkpoint.json"),
+    receipts: (caseId: string) => join(caseDir(caseId), "receipts"),
+    result: (caseId: string) => join(caseDir(caseId), "result.json"),
+    evidence: (caseId: string) => join(caseDir(caseId), "evidence"),
+    home,
+    target: join(home, "target"),
+    rooms: join(home, "rooms"),
+    room: (caseId: string, role: string) => join(home, "rooms", `${caseId}-${role}`),
+    trees: join(home, "trees"),
+    tree: (caseId: string, name: string) => join(home, "trees", `${caseId}-${name}`),
+    transcripts: join(home, "transcripts"),
+    workerJson: join(home, "worker.json"),
+    lock: join(home, "lock"),
+  };
+}
+
+export type RunPaths = ReturnType<typeof buildPaths>;
+
+const TOKEN_SHAPES = [
+  /github_pat_\w{22,255}/g,
+  /gh[pousr]_[A-Za-z0-9]{30,255}/g,
+  /sq[upa]_[A-Za-z0-9]{30,255}/g,
+  /sk-[A-Za-z0-9_-]{20,255}/g,
+];
+
+export function redact(text: string, home: string = homedir()): string {
+  let out = home.length > 1 ? text.replaceAll(home, "~") : text;
+  for (const shape of TOKEN_SHAPES) out = out.replaceAll(shape, "[redacted]");
+  return out;
+}
