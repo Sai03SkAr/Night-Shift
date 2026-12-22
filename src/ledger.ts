@@ -21,7 +21,9 @@ export interface RunFile {
   canaryHash: string;
 }
 
-const HOUR_MS = 3_600_000;
+// The heartbeat is every 5 minutes, so a longer silence in the log means the program or the computer was not running.
+export const SILENCE_MS = 15 * 60_000;
+const HUNDREDTH_HOUR_MS = 36_000;
 
 export function readRunFile(paths: Pick<RunPaths, "runJson">): RunFile | undefined {
   return readJson<RunFile>(paths.runJson);
@@ -97,16 +99,39 @@ function quotaMinutes(entries: LogEntry[]): number {
   return total;
 }
 
-// A person starts the night, or starts it again after the parent itself was killed. The longest time between such touches is the untouched stretch.
-function untouchedHours(entries: LogEntry[], endedAt: string): number {
-  const touches = entries.filter((entry) => entry.event === "RUN_START").map((entry) => Date.parse(entry.at));
-  const end = Date.parse(endedAt);
-  let longest = 0;
-  for (const [index, start] of touches.entries()) {
-    const next = touches[index + 1] ?? end;
-    longest = Math.max(longest, next - start);
+// What the Clerk cost is logged on its own line, so a rebuilt ledger still counts it.
+function clerkCost(entries: LogEntry[]): number {
+  let total = 0;
+  for (const entry of entries) {
+    const cost = entry.event === "STEP" && entry.step === "clerk" ? entry.data?.["costUsd"] : undefined;
+    if (typeof cost === "number") total += cost;
   }
-  return Math.round((longest / HOUR_MS) * 100) / 100;
+  return total;
+}
+
+// A person starts the night, or starts it again after the parent itself was killed. From that RUN_START until the last log line before the
+// next one, nobody touched it, except that a silence longer than the heartbeat cuts the stretch in two: the program was not running.
+// A shift that died and was restarted by the parent changes nothing. Rounded down, so the figure is never too high.
+function untouchedHours(entries: LogEntry[]): number {
+  let longest = 0;
+  let start: number | null = null;
+  let last = 0;
+  const close = (): void => {
+    if (start !== null) longest = Math.max(longest, last - start);
+  };
+  for (const entry of entries) {
+    const at = Date.parse(entry.at);
+    if (Number.isNaN(at)) continue;
+    if (entry.event === "RUN_START" || (start !== null && at - last > SILENCE_MS)) {
+      close();
+      start = at;
+      last = at;
+    } else if (start !== null) {
+      last = Math.max(last, at);
+    }
+  }
+  close();
+  return Math.floor(longest / HUNDREDTH_HOUR_MS) / 100;
 }
 
 export function buildLedger(paths: RunPaths, run: RunFile, now: Date): Ledger {
@@ -119,8 +144,8 @@ export function buildLedger(paths: RunPaths, run: RunFile, now: Date): Ledger {
     docket: readDocket(paths),
     restarts: restartsOf(entries),
     quotaWaitMinutes: quotaMinutes(entries),
-    costUsd: Math.round(cases.reduce((sum, result) => sum + result.costUsd, 0) * 1_000_000) / 1_000_000,
-    longestUntouchedHours: untouchedHours(entries, endedAt),
+    costUsd: Math.round((cases.reduce((sum, result) => sum + result.costUsd, 0) + clerkCost(entries)) * 1_000_000) / 1_000_000,
+    longestUntouchedHours: untouchedHours(entries),
   };
 }
 

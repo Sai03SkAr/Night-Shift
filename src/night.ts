@@ -1,15 +1,22 @@
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import type { ModelProvider } from "@future-agi/omega-core";
 import { readLog, readRunFile, writeLedger } from "./ledger.ts";
 import type { RunFile } from "./ledger.ts";
 import { writeJsonAtomic } from "./lib/files.ts";
 import { relayLogs } from "./lib/log-channel.ts";
 import { Log } from "./lib/log.ts";
+import type { Logger } from "./lib/log.ts";
 import { buildPaths } from "./lib/paths.ts";
 import type { RunPaths } from "./lib/paths.ts";
+import { TirionModel } from "./lib/tirion-model.ts";
 import { run as execute } from "./lib/exec.ts";
+import { CLERK_TIMEOUT_MS, chooseWords } from "./morning.ts";
+import { writeReport } from "./report.ts";
+import type { ClerkWords, Ledger } from "./types.ts";
 
 export const MAX_RESTARTS = 20;
 export const RESTART_DELAY_MS = 5000;
@@ -38,8 +45,17 @@ export interface NightDeps {
   out: (line: string) => void;
   restartDelayMs: number;
   heartbeatMs: number;
+  // The model the Clerk answers on at the end of the night.
+  clerkModel: (paths: RunPaths, log: Logger) => ModelProvider;
+  // How long the Clerk may take before the report is written without it.
+  clerkTimeoutMs: number;
   // Stops the night cleanly, like SIGINT or SIGTERM do.
   signal?: AbortSignal;
+}
+
+// The same Tirion-backed model the shift's agents use. Quota never waits here: the night is already over.
+function tirionClerkModel(env: NodeJS.ProcessEnv): NightDeps["clerkModel"] {
+  return (paths, log) => new TirionModel({ ctx: { paths, log, env, nightOver: () => true }, receiptsDir: join(paths.home, "model-answers"), workDir: join(paths.home, "model"), timeoutSeconds: 120 });
 }
 
 export function defaultDeps(env: NodeJS.ProcessEnv = process.env): NightDeps {
@@ -52,6 +68,8 @@ export function defaultDeps(env: NodeJS.ProcessEnv = process.env): NightDeps {
     out: (line) => console.log(line),
     restartDelayMs: Number.isFinite(delay) && delay >= 0 && env["ALIBI_RESTART_DELAY_MS"] !== undefined ? delay : RESTART_DELAY_MS,
     heartbeatMs: HEARTBEAT_MS,
+    clerkModel: tirionClerkModel(env),
+    clerkTimeoutMs: CLERK_TIMEOUT_MS,
   };
 }
 
@@ -211,7 +229,17 @@ class Supervisor {
 function endMessage(outcome: Outcome): string {
   if (outcome === "finished") return "the night is over; the shift finished cleanly";
   if (outcome === "stopped") return "the night was stopped by a signal";
-  return `the shift died ${MAX_RESTARTS + 1} times without a break, so Alibi stopped restarting it`;
+  return `the shift died unexpectedly ${MAX_RESTARTS + 1} times during the night, so Alibi stopped restarting it`;
+}
+
+// A report that cannot be written is told to the person running the night and changes nothing else.
+function publish(paths: RunPaths, ledger: Ledger, words: ClerkWords, deps: NightDeps): void {
+  try {
+    const { files } = writeReport(paths.run, ledger, words);
+    deps.out(`wrote the Morning Report: ${files.join(" and ")}`);
+  } catch (error) {
+    deps.out(`could not write the Morning Report: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 // The parent of a night. Returns the process exit code.
@@ -234,10 +262,13 @@ export async function runNight(argv: string[], deps: NightDeps = defaultDeps()):
   deps.signal?.addEventListener("abort", stop, { once: true });
   try {
     const outcome = await supervisor.run();
-    log.append("RUN_END", endMessage(outcome), { data: { outcome } });
     const finished = { ...run, finishedAt: deps.now().toISOString() };
+    // The ledger is on disk before the Clerk starts, so nothing the Clerk does can lose it.
+    const before = writeLedger(paths, finished, deps.now());
+    const words = await chooseWords({ ledger: before, stopped: outcome === "stopped", model: deps.clerkModel(paths, log), log, paths, timeoutMs: deps.clerkTimeoutMs });
+    log.append("RUN_END", endMessage(outcome), { data: { outcome } });
     writeJsonAtomic(paths.runJson, finished);
-    writeLedger(paths, finished, deps.now());
+    publish(paths, writeLedger(paths, finished, deps.now()), words, deps);
     return outcome === "finished" ? 0 : 1;
   } finally {
     for (const timer of timers) clearTimeout(timer);
@@ -252,4 +283,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 2;
   }
+  // Nothing may keep the night alive once it has ended, a hung Clerk's worker included.
+  process.exit();
 }

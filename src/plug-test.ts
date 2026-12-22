@@ -99,6 +99,15 @@ function lines(file: string): string[] {
   }
 }
 
+function readText(file: string): string | null {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
+  }
+}
+
 function size(file: string): number {
   try {
     return statSync(file).size;
@@ -178,6 +187,9 @@ function runChecks(facts: Facts): Check[] {
   const resumed = resumedAt(facts.entries);
   const created = lines(join(plan.stateDir, "created.jsonl")).filter((line) => line.includes("alibi/fix-pr-2")).length;
   const calls = lines(join(plan.stateDir, "tirion-calls.jsonl")).filter((line) => line.includes("blind:pr-2-prosecutor")).length;
+  const clerkCalls = lines(join(plan.stateDir, "tirion-calls.jsonl")).filter((line) => line.includes('"kind":"clerk"')).length;
+  const clerkSteps = entries.filter((entry) => entry.event === "STEP" && entry.step === "clerk").length;
+  const report = readText(join(plan.paths.report, "index.html"));
   const died = entries.filter((entry) => entry.event === "SHIFT_DIED" && entry.data?.["planned"] === false).length;
   const pr3 = ledger?.cases.find((item) => item.caseId === "pr-3");
   const skippedSteps = resumed?.skipped.split(",") ?? [];
@@ -194,6 +206,8 @@ function runChecks(facts: Facts): Check[] {
     check("the weakened test was flagged on #3", "a skipped_test flag", pr3?.tamper.map((flag) => flag.kind).join(", ") || "none", pr3?.tamper.some((flag) => flag.kind === "skipped_test") === true),
     check("the log chain", "intact", chain.ok ? `intact, ${chain.lines} lines` : (chain.error ?? "broken"), chain.ok),
     check("the report banner", "STAND-IN MODE in the ledger", ledger?.run.standIn === true ? "yes" : "no", ledger?.run.standIn === true || !plan.standIn),
+    check("the Morning Report page", "exists and says STAND-IN MODE", report === null ? "missing" : `written, ${report.includes("STAND-IN MODE") ? "with" : "without"} the banner`, report?.includes("STAND-IN MODE") === true),
+    check("the Clerk ran", "exactly once", `${clerkSteps} in the log${plan.standIn ? `, ${clerkCalls} call(s) to the stand-in` : ""}`, clerkSteps === 1 && (!plan.standIn || clerkCalls === 1)),
     check("the night's exit code", "0", String(facts.exitCode), facts.exitCode === 0),
     check("time", `under ${LIMIT_MS / 1000} s`, `${facts.seconds.toFixed(1)} s`, facts.seconds < LIMIT_MS / 1000),
   ];

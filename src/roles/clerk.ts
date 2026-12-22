@@ -70,14 +70,24 @@ export function checkedWords(candidate: ClerkWords, ledger: Ledger): ClerkWords 
   return { headline: oneLine(candidate.headline), summary: oneLine(candidate.summary) };
 }
 
-// `reply` is the Clerk's raw answer, or null when it did not answer. Never throws.
-export function clerkWords(reply: string | null, ledger: Ledger): ClerkWords {
-  if (reply === null) return fallbackWords(ledger);
+export interface ClerkOutcome { words: ClerkWords; problem: string | null }
+
+// `reply` is the Clerk's raw answer, or null when it did not answer. The words are the Clerk's when they pass; otherwise they are the
+// built-in sentence and `problem` says why. Never throws.
+export function clerkOutcome(reply: string | null, ledger: Ledger): ClerkOutcome {
+  const fallback = (problem: string): ClerkOutcome => ({ words: fallbackWords(ledger), problem });
+  if (reply === null) return fallback("the Clerk gave no answer");
+  let data: unknown;
   try {
-    const data = parseModelJson(reply);
-    if (!isRecord(data)) return fallbackWords(ledger);
-    return checkedWords({ headline: asText(data["headline"]), summary: asText(data["summary"]) }, ledger);
-  } catch {
-    return fallbackWords(ledger);
+    data = parseModelJson(reply);
+  } catch (error) {
+    return fallback(error instanceof Error ? error.message : "the answer holds no JSON");
   }
+  if (!isRecord(data)) return fallback("the answer is not a JSON object");
+  const candidate = { headline: asText(data["headline"]), summary: asText(data["summary"]) };
+  return { words: checkedWords(candidate, ledger), problem: wordsProblem(candidate, ledger) };
+}
+
+export function clerkWords(reply: string | null, ledger: Ledger): ClerkWords {
+  return clerkOutcome(reply, ledger).words;
 }

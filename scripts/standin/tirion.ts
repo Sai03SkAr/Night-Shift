@@ -143,9 +143,10 @@ function rulings(prompt: string): string {
 }
 
 function answerAsk(prompt: string): never {
-  note("ask");
+  const clerk = prompt.includes("The night's ledger");
+  note(clerk ? "clerk" : "ask");
   if (prompt.includes("Failed test 1 of")) return finish(rulings(prompt));
-  if (prompt.includes("The night's ledger")) return finish(JSON.stringify({ headline: "A stand-in night", summary: "This run used stand-in tools." }));
+  if (clerk) return finish(JSON.stringify({ headline: "A stand-in night", summary: "This run used stand-in tools." }));
   return finish(JSON.stringify({ flags: [] }));
 }
 

@@ -46,6 +46,8 @@ A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report
 | gatekeeper | tool step | commit | `GateResult` |
 | clerk | Omega agent step + code | ledger | report page and Discord text |
 
+The Clerk runs in the parent, after the shift ends and the ledger is written, for every ending except a stop signal; it has 4 minutes, its cost goes in the log (`STEP clerk`) and so in the ledger, and an answer that is missing or unusable gives the built-in words and a log line saying so. After a stop signal the report uses the built-in words and the Clerk is not called. The report never changes the exit code. `untouchedHours` counts only stretches of running log: from a `RUN_START` to the last line before the next one, cut wherever two lines are more than 15 minutes apart, rounded down.
+
 Omega agents have `tools: []`. Their model is `TirionModel`, an Omega `ModelProvider` that answers through `tirion --mode ask` with every tool denied. No API key is needed beyond the one Tirion already has. Text in a PR, issue, diff or test output is data: every agent prompt fences it and says so.
 
 ## Case flow

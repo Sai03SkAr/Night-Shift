@@ -90,16 +90,13 @@ describe("buildLedger", () => {
     expect(ledger.run).toEqual({ id: "run1", target: "acme/shop", startedAt: RUN.startedAt, finishedAt: "2026-12-23T05:30:00.000Z", standIn: false, commit: "abc123", canaryHash: "c0ffee" });
   });
 
-  it("measures the longest stretch between times a person started the night", () => {
+  it("adds the Clerk's cost, logged as its own line, to the cases' cost", () => {
     const { paths } = setup();
-    const times = ["2026-12-22T21:00:00.000Z", "2026-12-22T23:00:00.000Z", "2026-12-23T05:00:00.000Z", "2026-12-23T05:30:00.000Z"];
-    let at = 0;
-    const log = new Log({ file: paths.logJsonl, quiet: true, now: () => new Date(times[at++] ?? "") });
-    log.append("RUN_START", "first");
-    log.append("RUN_START", "after the parent was killed");
-    log.append("RUN_END", "end");
-    log.append("STEP", "after");
-    expect(buildLedger(paths, { ...RUN, finishedAt: "2026-12-23T05:30:00.000Z" }, new Date()).longestUntouchedHours).toBe(6.5);
+    writeJsonAtomic(paths.result("pr-1"), result(1, 0, "proven", 0.25));
+    const log = new Log({ file: paths.logJsonl, quiet: true });
+    log.append("STEP", "the Clerk wrote the report", { step: "clerk", data: { costUsd: 0.125, fallback: false } });
+    log.append("STEP", "another step", { step: "witness", data: { costUsd: 9 } });
+    expect(buildLedger(paths, RUN, new Date()).costUsd).toBe(0.375);
   });
 
   it("is a valid empty ledger before anything happened", () => {
@@ -111,6 +108,76 @@ describe("buildLedger", () => {
 
   it("marks a stand-in run so the report can say so", () => {
     expect(buildLedger(setup().paths, { ...RUN, standIn: true }, new Date()).run.standIn).toBe(true);
+  });
+});
+
+describe("longestUntouchedHours", () => {
+  const MINUTE = 60_000;
+  const START = Date.parse("2026-12-22T21:00:00.000Z");
+
+  type Line = [event: "RUN_START" | "HEARTBEAT" | "SHIFT_DIED" | "SHIFT_START" | "RUN_END", minutes: number];
+
+  // A log whose lines were written at START plus the given minutes.
+  function hoursOf(lines: Line[]): number {
+    const { paths } = setup();
+    let at = 0;
+    const log = new Log({ file: paths.logJsonl, quiet: true, now: () => new Date(START + (lines[at++]?.[1] ?? 0) * MINUTE) });
+    for (const [event] of lines) log.append(event, event.toLowerCase());
+    return buildLedger(paths, RUN, new Date(START)).longestUntouchedHours;
+  }
+
+  // One heartbeat every five minutes from the first minute to the last.
+  function beats(from: number, to: number): Line[] {
+    const found: Line[] = [];
+    for (let minute = from; minute <= to; minute += 5) found.push(["HEARTBEAT", minute]);
+    return found;
+  }
+
+  it("measures the longest stretch between times a person started the night", () => {
+    expect(hoursOf([["RUN_START", 0], ...beats(5, 120), ["RUN_START", 121], ...beats(125, 510), ["RUN_END", 510]])).toBe(6.48);
+  });
+
+  it("ends a stretch at the last log line before the next RUN_START, not at the next RUN_START", () => {
+    expect(hoursOf([["RUN_START", 0], ["HEARTBEAT", 5], ["HEARTBEAT", 10], ["RUN_START", 13]])).toBe(0.16);
+  });
+
+  it("does not count the time the program was dead: 5 minutes, 5 h 55 min dead, 5 minutes more is not 6 hours", () => {
+    const hours = hoursOf([["RUN_START", 0], ["HEARTBEAT", 5], ["RUN_START", 360], ["HEARTBEAT", 365]]);
+    expect(hours).toBe(0.08);
+  });
+
+  it("cuts a stretch where two log lines are more than 15 minutes apart, and counts the parts separately", () => {
+    const lines: Line[] = [["RUN_START", 0], ...beats(5, 60), ...beats(480, 570)];
+    expect(hoursOf(lines)).toBe(1.5);
+    expect(hoursOf([["RUN_START", 0], ...beats(5, 120), ...beats(480, 510)])).toBe(2);
+  });
+
+  // Log lines written at START plus the given milliseconds; the first is the RUN_START.
+  function hoursAtMs(offsets: number[]): number {
+    const { paths } = setup();
+    let at = 0;
+    const log = new Log({ file: paths.logJsonl, quiet: true, now: () => new Date(START + (offsets[at++] ?? 0)) });
+    offsets.forEach((_, index) => log.append(index === 0 ? "RUN_START" : "HEARTBEAT", "line"));
+    return buildLedger(paths, RUN, new Date(START)).longestUntouchedHours;
+  }
+
+  it("does not cut at exactly 15 minutes of silence, but does at one second more", () => {
+    expect(hoursAtMs([0, 15 * MINUTE, 30 * MINUTE])).toBe(0.5);
+    expect(hoursAtMs([0, 15 * MINUTE + 1000, 30 * MINUTE])).toBe(0.24);
+  });
+
+  it("is not ended by a shift that died and was restarted by the parent", () => {
+    const lines: Line[] = [["RUN_START", 0], ...beats(5, 120), ["SHIFT_DIED", 121], ["SHIFT_START", 122], ...beats(125, 300)];
+    expect(hoursOf(lines)).toBe(5);
+  });
+
+  it("rounds down, never to the nearest", () => {
+    // 1 h 59 min 59 s is 1.9997 hours: the nearest hundredth would say 2.
+    expect(hoursAtMs([0, 14 * MINUTE, 28 * MINUTE, 42 * MINUTE, 56 * MINUTE, 70 * MINUTE, 84 * MINUTE, 98 * MINUTE, 112 * MINUTE, 119 * MINUTE + 59_000])).toBe(1.99);
+  });
+
+  it("ignores log lines before the first RUN_START", () => {
+    expect(hoursOf([["HEARTBEAT", 0], ["RUN_START", 5], ["HEARTBEAT", 10]])).toBe(0.08);
   });
 });
 

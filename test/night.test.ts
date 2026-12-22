@@ -1,6 +1,7 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { ModelProvider, ModelRequest, ModelResponse } from "@future-agi/omega-core";
 import { describe, expect, it } from "vitest";
 import { readLog } from "../src/ledger.ts";
 import type { RunFile } from "../src/ledger.ts";
@@ -12,7 +13,25 @@ import { tempDir } from "./helpers.ts";
 
 const STUB = fileURLToPath(new URL("./fixtures/stub-shift.ts", import.meta.url));
 
-function setup(plan: string[], extraEnv: Record<string, string> = {}) {
+const WORDS = JSON.stringify({ headline: "A calm night", summary: "Nothing was questioned." });
+
+// The Clerk's model. `reply` is its answer, "THROW" makes the call fail and "HANG" makes it never answer.
+function fakeClerk(reply: string, costUsd = 0.02) {
+  const agents: string[] = [];
+  const model = {
+    id: "fake-clerk",
+    supports: ["text"],
+    async generate(request: ModelRequest): Promise<ModelResponse> {
+      agents.push(request.agent?.id ?? "none");
+      if (reply === "THROW") throw new Error("the provider is down");
+      if (reply === "HANG") return new Promise<ModelResponse>(() => undefined);
+      return { content: reply, usage: {}, metadata: { costUsd } };
+    },
+  } as unknown as ModelProvider;
+  return { model, agents };
+}
+
+function setup(plan: string[], extraEnv: Record<string, string> = {}, clerk = fakeClerk(WORDS)) {
   const root = tempDir();
   const planFile = join(root, "plan.json");
   writeFileSync(planFile, JSON.stringify(plan));
@@ -30,10 +49,15 @@ function setup(plan: string[], extraEnv: Record<string, string> = {}) {
     out: (line) => out.push(line),
     restartDelayMs: 5000,
     heartbeatMs: 3_600_000,
+    clerkModel: () => clerk.model,
+    clerkTimeoutMs: 5000,
   };
   const paths = buildPaths("night1", env);
   const events = () => readLog(paths.logJsonl).map((entry) => entry.event);
-  return { root, deps, paths, sleeps, out, events };
+  const page = () => readFileSync(join(paths.report, "index.html"), "utf8");
+  const discord = () => readFileSync(join(paths.report, "discord.txt"), "utf8");
+  const clerkLines = () => readLog(paths.logJsonl).filter((entry) => entry.step === "clerk");
+  return { root, deps, paths, sleeps, out, events, page, discord, clerkLines, clerk };
 }
 
 const ARGS = ["--target", "acme/shop", "--run-id", "night1", "--hours", "2", "--canary-hash", "c0ffee"];
@@ -47,7 +71,7 @@ describe("a night whose shift finishes", () => {
     expect(run).toMatchObject({ id: "night1", target: "acme/shop", hours: 2, canaryHash: "c0ffee", standIn: false, once: false, limit: null });
     expect(Date.parse(run.endsAt) - Date.parse(run.startedAt)).toBe(2 * 3_600_000);
     expect(run.finishedAt).not.toBeNull();
-    expect(t.events()).toEqual(["RUN_START", "SHIFT_START", "RUN_END"]);
+    expect(t.events()).toEqual(["RUN_START", "SHIFT_START", "STEP", "RUN_END"]);
     expect(verifyLog(t.paths.logJsonl).ok).toBe(true);
     expect(existsSync(t.paths.ledger)).toBe(true);
     expect(readFileSync(t.paths.logMd, "utf8")).toContain("stub shift 1 does exit0");
@@ -91,7 +115,81 @@ describe("a shift that dies", () => {
     const end = readLog(t.paths.logJsonl).at(-1);
     expect(end?.event).toBe("RUN_END");
     expect(end?.message).toContain("stopped restarting");
+    expect(end?.message).toContain(`${MAX_RESTARTS + 1} times during the night`);
+    expect(end?.message).not.toContain("without a break");
   }, 30_000);
+
+  it("still writes the report when it gave up, because that is not a stop signal", async () => {
+    const t = setup(["die"]);
+    expect(await runNight(ARGS, t.deps)).toBe(1);
+    expect(t.clerk.agents).toEqual(["clerk"]);
+    expect(t.page()).toContain("A calm night");
+  }, 30_000);
+});
+
+describe("the Morning Report", () => {
+  it("is written by the Clerk, an agent on the night's model, before RUN_END, and its cost is in the ledger", async () => {
+    const t = setup(["exit0"], {}, fakeClerk(WORDS, 0.02));
+    expect(await runNight(ARGS, t.deps)).toBe(0);
+    expect(t.clerk.agents).toEqual(["clerk"]);
+    expect(t.page()).toContain("A calm night");
+    expect(t.discord()).toContain("A calm night");
+    const entries = readLog(t.paths.logJsonl);
+    expect(entries.findIndex((entry) => entry.step === "clerk")).toBeLessThan(entries.findIndex((entry) => entry.event === "RUN_END"));
+    expect(t.clerkLines()[0]?.data).toEqual({ costUsd: 0.02, fallback: false });
+    expect(JSON.parse(readFileSync(t.paths.ledger, "utf8"))).toMatchObject({ costUsd: 0.02 });
+    expect(verifyLog(t.paths.logJsonl).ok).toBe(true);
+  });
+
+  it("uses the built-in words and says so in the log when the answer cannot be used", async () => {
+    for (const reply of ["I could not do it", JSON.stringify({ headline: "88 bugs", summary: "Wow." })]) {
+      const t = setup(["exit0"], {}, fakeClerk(reply));
+      expect(await runNight(ARGS, t.deps)).toBe(0);
+      expect(t.page()).toContain("A quiet night");
+      expect(t.clerkLines()[0]?.message).toContain("could not be used");
+      expect(t.clerkLines()[0]?.data).toMatchObject({ fallback: true });
+    }
+  });
+
+  it("still ends the night with the same exit code and a report when the Clerk's call fails", async () => {
+    const t = setup(["exit0"], {}, fakeClerk("THROW"));
+    expect(await runNight(ARGS, t.deps)).toBe(0);
+    expect(t.page()).toContain("A quiet night");
+    expect(t.clerkLines()[0]?.message).toContain("the provider is down");
+    expect(existsSync(t.paths.ledger)).toBe(true);
+  });
+
+  it("does not wait for a Clerk that hangs", async () => {
+    const t = setup(["exit0"], {}, fakeClerk("HANG"));
+    const started = Date.now();
+    expect(await runNight(ARGS, { ...t.deps, clerkTimeoutMs: 300 })).toBe(0);
+    expect(Date.now() - started).toBeLessThan(4000);
+    expect(t.page()).toContain("A quiet night");
+    expect(t.clerkLines()[0]?.message).toContain("did not answer within");
+    expect(t.events().at(-1)).toBe("RUN_END");
+  });
+
+  it("keeps the exit code and the ledger when the report cannot be written", async () => {
+    const t = setup(["exit0"]);
+    mkdirSync(t.paths.run, { recursive: true });
+    writeFileSync(t.paths.report, "in the way");
+    expect(await runNight(ARGS, t.deps)).toBe(0);
+    expect(t.out.some((line) => line.includes("could not write the Morning Report"))).toBe(true);
+    expect(existsSync(t.paths.ledger)).toBe(true);
+    expect(t.events().at(-1)).toBe("RUN_END");
+  });
+
+  it("uses the built-in words after a stop signal and never calls the Clerk", async () => {
+    const t = setup(["hang"]);
+    const stop = new AbortController();
+    const night = runNight(ARGS, { ...t.deps, signal: stop.signal });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    stop.abort();
+    expect(await night).toBe(1);
+    expect(t.clerk.agents).toEqual([]);
+    expect(t.page()).toContain("A quiet night");
+    expect(t.clerkLines()[0]?.message).toContain("stopped by a signal");
+  });
 });
 
 describe("the planned crash", () => {
