@@ -11,7 +11,7 @@ import { killRecordedWorker, sweepByFolder } from "./lib/leftovers.ts";
 import { shiftLogger } from "./lib/log-channel.ts";
 import type { Logger } from "./lib/log.ts";
 import { takeLock, LockHeldError } from "./lib/lock.ts";
-import { buildPaths } from "./lib/paths.ts";
+import { buildPaths, isCaseId } from "./lib/paths.ts";
 import type { RunPaths } from "./lib/paths.ts";
 import { createSonar } from "./lib/sonar.ts";
 import { prepareTarget } from "./lib/target.ts";
@@ -38,6 +38,11 @@ export function maxUsd(env: NodeJS.ProcessEnv): number {
   return Number.isFinite(value) && value > 0 ? value : DEFAULT_MAX_USD;
 }
 
+function compareText(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 // Cases that were started and have no result: the shift died inside them.
 export function openCases(paths: RunPaths): string[] {
   let names: string[];
@@ -46,10 +51,23 @@ export function openCases(paths: RunPaths): string[] {
   } catch {
     return [];
   }
-  return names.filter((name) => existsSync(paths.checkpoint(name)) && !existsSync(paths.result(name))).sort();
+  return names.filter((name) => isCaseId(name) && existsSync(paths.checkpoint(name)) && !existsSync(paths.result(name))).sort(compareText);
 }
 
-interface Shift { ctx: NightContext; run: RunFile; paths: RunPaths; log: Logger; quota: { ms: number } }
+// What a test may swap for a stand-in: the case itself, the clock's waiting, and the end of the process.
+export interface ShiftTools {
+  runCase: typeof runCase;
+  sleep: (ms: number) => Promise<void>;
+  exit: (code: number) => void;
+}
+
+const REAL_TOOLS: ShiftTools = {
+  runCase,
+  sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+  exit: (code) => process.exit(code),
+};
+
+interface Shift { ctx: NightContext; run: RunFile; paths: RunPaths; log: Logger; quota: { ms: number }; tools: ShiftTools }
 
 // Pull requests merged since the docket froze become new cases. The frozen docket itself is never touched.
 async function addNewPrs(shift: Shift, known: DocketEntry[]): Promise<DocketEntry[]> {
@@ -69,9 +87,8 @@ async function addNewPrs(shift: Shift, known: DocketEntry[]): Promise<DocketEntr
   return [...known, ...fresh];
 }
 
-function startContext(paths: RunPaths, env: NodeJS.ProcessEnv, log: Logger, run: RunFile, quota: { ms: number }): NightContext {
+function startContext(paths: RunPaths, env: NodeJS.ProcessEnv, log: Logger, run: RunFile, quota: { ms: number }, sleep: ShiftTools["sleep"]): NightContext {
   const endsAt = Date.parse(run.endsAt);
-  const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const now = () => new Date();
   const tirionContext: TirionContext = {
     paths,
@@ -152,14 +169,15 @@ async function work(shift: Shift, first: { docket: DocketEntry[]; skipped: strin
     if (next.kind === "done") return next.reason;
     if (next.kind === "wait") await ctx.sleep(next.ms);
     else {
-      await runCase(ctx, next.entry, next.pass);
+      await shift.tools.runCase(ctx, next.entry, next.pass);
       stopLedger(shift);
     }
   }
 }
 
 // The child process of a night. Returns the process exit code.
-export async function runShift(argv: string[], env: NodeJS.ProcessEnv = process.env, viaParent = false): Promise<number> {
+export async function runShift(argv: string[], env: NodeJS.ProcessEnv = process.env, viaParent = false, given: Partial<ShiftTools> = {}): Promise<number> {
+  const tools: ShiftTools = { ...REAL_TOOLS, ...given };
   const { runId } = parseShiftArgs(argv);
   const paths = buildPaths(runId, env);
   const run = readRunFile(paths);
@@ -176,14 +194,15 @@ export async function runShift(argv: string[], env: NodeJS.ProcessEnv = process.
     throw error;
   }
   const quota = { ms: 0 };
-  const shift: Shift = { ctx: startContext(paths, env, log, run, quota), run, paths, log, quota };
+  const shift: Shift = { ctx: startContext(paths, env, log, run, quota, tools.sleep), run, paths, log, quota, tools };
   const stop = async (): Promise<void> => {
     await killRecordedWorker(paths.workerJson, log);
     held.release();
-    process.exit(143);
+    tools.exit(143);
   };
-  process.once("SIGTERM", () => void stop());
-  process.once("SIGINT", () => void stop());
+  const onSignal = (): void => void stop();
+  process.once("SIGTERM", onSignal);
+  process.once("SIGINT", onSignal);
   try {
     log.append("SHIFT_START", `shift ${process.pid} started${held.tookOver === null ? "" : `, took over the lock of dead shift ${held.tookOver.pid}`}`, { data: { pid: process.pid, tookOver: held.tookOver?.pid ?? null } });
     const first = await prepare(shift);
@@ -192,6 +211,8 @@ export async function runShift(argv: string[], env: NodeJS.ProcessEnv = process.
     stopLedger(shift);
     return 0;
   } finally {
+    process.removeListener("SIGTERM", onSignal);
+    process.removeListener("SIGINT", onSignal);
     held.release();
   }
 }

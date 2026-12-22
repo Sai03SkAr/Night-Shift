@@ -6,9 +6,8 @@ import type { LogEntry, LogEvent, LogFields, Logger } from "./log.ts";
 // The parent owns the log file. The shift sends it events over the IPC channel, and appends under a short lock only when it runs alone.
 interface LogMessage { type: "alibi-log"; event: LogEvent; message: string; fields: LogFields }
 
-const LOCK_WAIT_MS = 10;
-const LOCK_STALE_MS = 10_000;
-const LOCK_TRIES = 1000;
+export interface LockTiming { waitMs: number; staleMs: number; tries: number }
+const DEFAULT_TIMING: LockTiming = { waitMs: 10, staleMs: 10_000, tries: 1000 };
 
 function isLogMessage(value: unknown): value is LogMessage {
   return typeof value === "object" && value !== null && "type" in value && value.type === "alibi-log" && "event" in value && "message" in value;
@@ -33,9 +32,9 @@ function tryLock(lock: string): boolean {
   }
 }
 
-function breakStaleLock(lock: string): void {
+function breakStaleLock(lock: string, staleMs: number): void {
   try {
-    if (Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS) rmSync(lock, { force: true });
+    if (Date.now() - statSync(lock).mtimeMs > staleMs) rmSync(lock, { force: true });
   } catch {
     // The holder just released it.
   }
@@ -44,14 +43,16 @@ function breakStaleLock(lock: string): void {
 // Appends from several processes, one at a time. Each append reads the chain's end again, so no process holds a stale one.
 export class LockedLog implements Logger {
   private readonly options: ConstructorParameters<typeof Log>[0];
+  private readonly timing: LockTiming;
 
-  constructor(options: ConstructorParameters<typeof Log>[0]) {
+  constructor(options: ConstructorParameters<typeof Log>[0], timing: LockTiming = DEFAULT_TIMING) {
     this.options = options;
+    this.timing = timing;
   }
 
   append(event: LogEvent, message: string, fields: LogFields = {}): LogEntry {
     const lock = `${this.options.file}.lock`;
-    for (let attempt = 0; attempt < LOCK_TRIES; attempt++) {
+    for (let attempt = 0; attempt < this.timing.tries; attempt++) {
       if (tryLock(lock)) {
         try {
           return new Log(this.options).append(event, message, fields);
@@ -59,8 +60,8 @@ export class LockedLog implements Logger {
           rmSync(lock, { force: true });
         }
       }
-      breakStaleLock(lock);
-      pause(LOCK_WAIT_MS);
+      breakStaleLock(lock, this.timing.staleMs);
+      pause(this.timing.waitMs);
     }
     throw new Error(`could not lock the log ${this.options.file}`);
   }

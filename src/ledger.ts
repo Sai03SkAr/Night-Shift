@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { readJson, writeJsonAtomic } from "./lib/files.ts";
 import type { LogEntry } from "./lib/log.ts";
+import { isCaseId } from "./lib/paths.ts";
 import type { RunPaths } from "./lib/paths.ts";
 import type { CaseResult, DocketEntry, Ledger, Verdict } from "./types.ts";
 
@@ -51,7 +52,7 @@ export function readResults(paths: Pick<RunPaths, "run" | "result">): CaseResult
     return [];
   }
   const found: CaseResult[] = [];
-  for (const name of names) {
+  for (const name of names.filter(isCaseId)) {
     try {
       const result = readJson<CaseResult>(paths.result(name));
       if (result !== undefined) found.push(result);

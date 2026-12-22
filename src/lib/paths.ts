@@ -12,7 +12,21 @@ export function alibiHome(env: NodeJS.ProcessEnv = process.env): string {
   return resolve(configured);
 }
 
+const RUN_ID = /^[A-Za-z0-9][\w.-]{0,79}$/;
+const CASE_ID = /^pr-\d+(?:-x\d+)?$/;
+
+export function isCaseId(name: string): boolean {
+  return CASE_ID.test(name);
+}
+
+// Every run folder, in the repository and in the home, is named after this id, and it comes from the command line.
+export function checkRunId(runId: string): string {
+  if (!RUN_ID.test(runId)) throw new Error(`invalid run id ${JSON.stringify(runId)}: use 1 to 80 letters, digits, dots, dashes or underscores, starting with a letter or digit`);
+  return runId;
+}
+
 export function buildPaths(runId: string, env: NodeJS.ProcessEnv = process.env, root: string = repoRoot) {
+  checkRunId(runId);
   // ALIBI_RUNS_DIR moves the public run folders (the plug test keeps its run out of the repository this way).
   const runsDir = env["ALIBI_RUNS_DIR"] ? resolve(env["ALIBI_RUNS_DIR"]) : join(root, "runs");
   const run = join(runsDir, runId);

@@ -24,7 +24,7 @@ const PRS = [
   { number: 3, issue: 13, dir: "pr-3", at: "2026-12-20T12:00:00Z" },
 ];
 
-interface Check { name: string; expected: string; actual: string; ok: boolean }
+export interface Check { name: string; expected: string; actual: string; ok: boolean }
 
 function check(name: string, expected: string, actual: string, ok: boolean): Check {
   return { name, expected, actual, ok };
@@ -218,6 +218,15 @@ function printTable(checks: Check[]): void {
   for (const item of checks) console.log(`${item.ok ? "PASS" : "FAIL"}  ${item.name.padEnd(width)}  ${item.actual}${item.ok ? "" : `   (expected: ${item.expected})`}`);
 }
 
+// Prints the table and the verdict. The exit code is 0 only when every check passed.
+export function conclude(checks: Check[], output: string[]): number {
+  printTable(checks);
+  const failed = checks.filter((item) => !item.ok);
+  if (failed.length > 0) console.log(`\nThe night's output, last lines:\n${output.slice(-25).join("\n")}`);
+  console.log(failed.length === 0 ? "\nPlug test passed." : `\nPlug test FAILED: ${failed.length} check(s).`);
+  return failed.length === 0 ? 0 : 1;
+}
+
 function stopHelper(plan: Plan): void {
   const pid = Number(lines(join(plan.stateDir, "writer.pid"))[0] ?? "0");
   if (pid > 1 && isAlive(pid)) process.kill(pid, "SIGKILL");
@@ -259,12 +268,7 @@ export async function main(argv: string[]): Promise<number> {
     const exitCode = await exited;
     clearTimeout(timer);
     const facts: Facts = { entries: readLog(paths.logJsonl), ledger: readJson<Ledger>(paths.ledger), plan, killed, seconds: (Date.now() - started) / 1000, exitCode };
-    const checks = runChecks(facts);
-    printTable(checks);
-    const failed = checks.filter((item) => !item.ok);
-    if (failed.length > 0) console.log(`\nThe night's output, last lines:\n${output.slice(-25).join("\n")}`);
-    console.log(failed.length === 0 ? "\nPlug test passed." : `\nPlug test FAILED: ${failed.length} check(s).`);
-    return failed.length === 0 ? 0 : 1;
+    return conclude(runChecks(facts), output);
   } finally {
     stopHelper(plan);
     await sonar.close();
