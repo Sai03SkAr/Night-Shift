@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { killRecordedWorker, processStart, sweepByFolder } from "../src/lib/leftovers.ts";
 import type { WorkerRecord } from "../src/lib/leftovers.ts";
 import { Log } from "../src/lib/log.ts";
-import { runTirion } from "../src/lib/tirion.ts";
 import { runWrapper } from "../src/lib/tirion-wrapper.ts";
 import { FAKE_TIRION, harness, isAlive, tempDir, trackPid, waitFor } from "./helpers.ts";
 
@@ -28,12 +27,22 @@ describe("processStart", () => {
 });
 
 describe("sweep by working folder", () => {
+  // The real case: the shift was SIGKILLed, so Omega never cleaned up and the worker's child outlives the worker.
+  // The wrapper is started directly, without Omega, so nothing but the sweep can remove the child.
   it("kills a detached child that outlived its worker, found by its folder, and spares an unrelated process", async () => {
     const h = harness([{ do: "ok" }]);
     const pidFile = join(h.root, "child.pid");
-    writeFileSync(join(h.root, "plan.json"), JSON.stringify({ steps: [{ do: "detach", pidFile }] }));
-    const result = await runTirion(h.job("detach"), h.ctx);
-    expect(result.status).toBe("completed");
+    const plan = join(h.root, "plan.json");
+    writeFileSync(plan, JSON.stringify({ steps: [{ do: "detach", pidFile }] }));
+    const room = h.paths.room("pr-1", "prosecutor");
+    mkdirSync(room, { recursive: true });
+    const wrapper = spawn(process.execPath, [WRAPPER, "--worker-file", h.paths.workerJson, "--transcript", join(h.root, "t.jsonl"), "--cwd", room, "--", FAKE_TIRION, "--result-file", join(h.root, "result.json")], {
+      env: { ...process.env, ALIBI_FAKE_PLAN: plan },
+      stdio: "ignore",
+    });
+    trackPid(wrapper.pid);
+    const code = await new Promise<number | null>((resolve) => wrapper.once("exit", (exit) => resolve(exit)));
+    expect(code).toBe(0);
 
     const leftover = Number(readFileSync(pidFile, "utf8"));
     trackPid(leftover);

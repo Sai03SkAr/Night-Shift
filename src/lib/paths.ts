@@ -13,7 +13,9 @@ export function alibiHome(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 export function buildPaths(runId: string, env: NodeJS.ProcessEnv = process.env, root: string = repoRoot) {
-  const run = join(root, "runs", runId);
+  // ALIBI_RUNS_DIR moves the public run folders (the plug test keeps its run out of the repository this way).
+  const runsDir = env["ALIBI_RUNS_DIR"] ? resolve(env["ALIBI_RUNS_DIR"]) : join(root, "runs");
+  const run = join(runsDir, runId);
   const home = join(alibiHome(env), runId);
   const caseDir = (caseId: string) => join(run, "cases", caseId);
   return {

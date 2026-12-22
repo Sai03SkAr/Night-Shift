@@ -171,7 +171,8 @@ async function launch(job: TirionJob, ctx: TirionContext, resumeId: string | und
     return toAttempt(exitCode, readJson<ResultFile>(resultFile), finished.error ?? finished.result?.stderr ?? "");
   } finally {
     supervisor.dispose();
-    sandbox.dispose();
+    // Awaited, so nothing of a finished worker is still being killed after this returns.
+    await sandbox.dispose();
   }
 }
 

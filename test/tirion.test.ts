@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { classify, isQuota, modelFor, runTirion, workerEnv } from "../src/lib/tirion.ts";
-import { harness } from "./helpers.ts";
+import { harness, isAlive, trackPid } from "./helpers.ts";
 
 const MINUTE = 60_000;
 
@@ -130,6 +131,17 @@ describe("runTirion", () => {
     const failed = harness([{ do: "fail" }]);
     expect(await runTirion(failed.job("f"), failed.ctx)).toMatchObject({ status: "failed", exitCode: 1, text: "the worker failed" });
     expect(failed.calls()).toHaveLength(1);
+  });
+
+  it("leaves no detached child of a finished worker alive once it has returned", async () => {
+    const h = harness([{ do: "ok" }]);
+    const pidFile = join(h.root, "child.pid");
+    writeFileSync(join(h.root, "plan.json"), JSON.stringify({ steps: [{ do: "detach", pidFile }] }));
+    const result = await runTirion(h.job("detach"), h.ctx);
+    expect(result.status).toBe("completed");
+    const child = Number(readFileSync(pidFile, "utf8"));
+    trackPid(child);
+    expect(isAlive(child)).toBe(false);
   });
 
   it("runs jobs one at a time", async () => {
