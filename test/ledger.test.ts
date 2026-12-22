@@ -55,6 +55,13 @@ describe("readResults", () => {
     expect(readResults(paths).map((item) => item.caseId)).toEqual(["pr-1", "pr-2"]);
   });
 
+  it("ignores a folder whose name is not a case id", () => {
+    const { paths } = setup();
+    writeJsonAtomic(paths.result("pr-1"), result(1, 0, "proven"));
+    writeJsonAtomic(paths.result("notes"), result(9, 0, "broken"));
+    expect(readResults(paths).map((item) => item.caseId)).toEqual(["pr-1"]);
+  });
+
   it("is empty before any case has run", () => {
     expect(readResults(setup().paths)).toEqual([]);
   });

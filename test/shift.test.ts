@@ -39,6 +39,13 @@ describe("open cases", () => {
     expect(openCases(p)).toEqual(["pr-2"]);
     expect(openCases(paths(tempDir()))).toEqual([]);
   });
+
+  it("ignore a folder whose name is not a case id", () => {
+    const p = paths(tempDir());
+    writeJsonAtomic(p.checkpoint("notes"), {});
+    writeJsonAtomic(p.checkpoint("pr-5"), {});
+    expect(openCases(p)).toEqual(["pr-5"]);
+  });
 });
 
 describe("runShift", () => {

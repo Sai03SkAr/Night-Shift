@@ -62,6 +62,14 @@ describe("paths", () => {
     expect(paths.transcripts).toBe("/priv/r1/transcripts");
   });
 
+  it.each(["../../x", "/etc/x", ".hid", "", "a".repeat(81)])("refuses the run id %j", (runId) => {
+    expect(() => buildPaths(runId, {}, "/repo")).toThrow("invalid run id");
+  });
+
+  it.each(["run1", "2026-12-22_night.1", "a".repeat(80)])("accepts the run id %j", (runId) => {
+    expect(buildPaths(runId, { ALIBI_HOME: "/priv" }, "/repo").run).toBe(`/repo/runs/${runId}`);
+  });
+
   it("defaults the private home to ~/.alibi and expands a leading ~", () => {
     expect(alibiHome({})).toBe(join(homedir(), ".alibi"));
     expect(alibiHome({ ALIBI_HOME: "~/x" })).toBe(join(homedir(), "x"));
