@@ -21,6 +21,8 @@ import type { ClerkWords, Ledger } from "./types.ts";
 
 export const MAX_RESTARTS = 20;
 export const RESTART_DELAY_MS = 5000;
+const MAX_DELAY_FACTOR = 64;
+const STABLE_SHIFT_MS = 10 * 60_000;
 export const HEARTBEAT_MS = 5 * 60_000;
 const STOP_GRACE_MS = 20_000;
 const HOUR_MS = 3_600_000;
@@ -162,6 +164,7 @@ class Supervisor {
   private crashDue = false;
   private plannedDeath = false;
   private unexpectedDeaths = 0;
+  private deathsInARow = 0;
 
   constructor(deps: NightDeps, paths: RunPaths, log: Log) {
     this.deps = deps;
@@ -211,9 +214,19 @@ class Supervisor {
     return exited;
   }
 
+  // Grows while the shift keeps dying, so an outage does not use up the restarts in minutes.
+  private restartDelay(planned: boolean, livedMs: number): number {
+    if (livedMs >= STABLE_SHIFT_MS) this.deathsInARow = 0;
+    if (planned) return this.deps.restartDelayMs;
+    this.deathsInARow += 1;
+    return this.deps.restartDelayMs * Math.min(2 ** (this.deathsInARow - 1), MAX_DELAY_FACTOR);
+  }
+
   async run(): Promise<Outcome> {
     for (;;) {
+      const startedAt = this.deps.now().getTime();
       const exit = await this.launch();
+      const livedMs = this.deps.now().getTime() - startedAt;
       this.shift = null;
       if (this.stopping) return "stopped";
       if (exit.code === 0) return "finished";
@@ -223,7 +236,7 @@ class Supervisor {
       const how = planned ? "was killed on purpose" : "died unexpectedly";
       this.log.append("SHIFT_DIED", `the shift ${how} (code ${exit.code ?? "none"}, signal ${exit.signal ?? "none"})`, { data: { planned, code: exit.code, signal: exit.signal } });
       if (this.unexpectedDeaths > MAX_RESTARTS) return "gave_up";
-      await this.deps.sleep(this.deps.restartDelayMs);
+      await this.deps.sleep(this.restartDelay(planned, livedMs));
       if (this.stopping) return "stopped";
     }
   }

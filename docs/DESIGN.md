@@ -5,7 +5,7 @@ The contract every module follows. `IMPLEMENTATION_PLAN.md` explains why; this f
 ## Shape
 
 ```
-night.ts   parent process: lock, clock, restarts the shift if it dies, one declared SIGKILL
+night.ts   parent process: lock, clock, restarts the shift if it dies (waiting longer each time), one declared SIGKILL
   shift.ts   child process: cleans up leftovers, loads the frozen docket, works the queue
     case.ts    one Omega workflow per case, checkpointed after every step
       roles/*    one file per role
@@ -83,7 +83,9 @@ After the run, `checkLeaks` reads the JSONL event stream and reports a leak if a
 
 `lib/tirion.ts` is the only launcher. It uses Omega's `SubagentSupervisor` with a `FileSubagentSessionStore`, a fixed `supervisorId` and a profile whose timeout is above Tirion's own. The command is a wrapper, `lib/tirion-wrapper.ts`, which starts Tirion in its own process group, records `{pid, startedAt, cwd}` in `worker.json`, streams `--format jsonl` to a transcript file and forwards the exit code. The environment is an allowlist (PATH, HOME, USER, LANG, TMPDIR, TERM, `CLAUDE_CONFIG_DIR` and `ALIBI_*`): no GitHub or SonarQube token. `CLAUDE_CONFIG_DIR` is a folder path, not a token; without it a Claude login outside the default folder cannot be found. `GH_CONFIG_DIR` points at an empty folder.
 
-The answer is read from `--result-file`, never from terminal text. Results: `completed`, `failed`, `timeout` (143), `connection` (75; wait and resume the same session, at most 3 times) or `quota` (the provider's limit was reached). On `quota` it waits 5, 15, then 30 minutes and keeps retrying every 30 until the night ends, logging each wait. Waiting does not count against the case's 30 minutes.
+The answer is read from `--result-file`, never from terminal text. Results: `completed`, `failed`, `timeout` (143), `connection` (75; wait and resume the same session, at most 3 times) or `quota` (the provider's limit was reached, or its service did not take the request). On `quota` it waits 5, 15, then 30 minutes and keeps retrying every 30 until the night ends, logging each wait. An attempt that ends `failed`, or `connection` with no resumes left, with 0 output tokens never got an answer: it waits the same way, at most 12 times in a job. After any such wait the 3 resumes are available again. Waiting does not count against the case's 30 minutes.
+
+When the shift dies unexpectedly, `night.ts` starts it again after a delay that doubles with each death in a row, at most 64 times the first delay. A shift that lived 10 minutes starts the delay again. The planned crash always gets the first delay. After 20 restarts the next death ends the night.
 
 **Verified on this Mac:** killing Tirion's process group does not stop a shell command Tirion started, because that command gets its own group. So clean-up also finds processes whose working folder is inside the run's `rooms/` or `trees/` (`lsof -a -d cwd -Fpn`) and kills them.
 

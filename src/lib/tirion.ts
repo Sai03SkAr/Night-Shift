@@ -49,11 +49,15 @@ const MINUTE = 60_000;
 const QUOTA_WAITS_MS = [5 * MINUTE, 15 * MINUTE, 30 * MINUTE];
 const CONNECTION_WAIT_MS = 30_000;
 const MAX_RESUMES = 3;
+// An outage with no known message: stop waiting at some point, in case it is not an outage.
+const MAX_SILENT_WAITS = 12;
 const WRAPPER = fileURLToPath(new URL("./tirion-wrapper.ts", import.meta.url));
 // CLAUDE_CONFIG_DIR is a folder path, not a token: without it a Claude login outside the default folder cannot be found.
 const ENV_ALLOWED = ["PATH", "HOME", "USER", "LANG", "TMPDIR", "TERM", "CLAUDE_CONFIG_DIR"];
 const QUOTA_FIELD = /quota|rate.?limit/i;
 const QUOTA_WORDS = /limit reached|out of quota|quota (?:exceeded|exhausted|reached)|usage limit|limit exceeded/i;
+// Tirion's and Claude Code's own messages. Matched against `error` only: an answer may well talk about limits.
+const PROVIDER_WORDS = /limit is reached|hit your [\w-]{1,20} limit|Claude['’]s service didn['’]t take the request/i;
 // Seen for real: exit 1, classified as a failure, with only this text to tell a dropped connection apart.
 const CONNECTION_WORDS = /provider stream failed|stopped before it answered/i;
 const RESUME_PROMPT = "Continue where you stopped and finish the task. Any background command has ended: do not wait for it. Carry on, and keep every command under 90 seconds.";
@@ -69,7 +73,9 @@ interface ResultFile {
   usage?: { turn?: UsageBlock; session?: UsageBlock };
 }
 interface UsageBlock { estimated_usd_micros?: number; input_tokens?: number; output_tokens?: number }
-interface Attempt { status: TirionStatus; text: string; costUsd: number; sessionId: string | null; exitCode: number; inputTokens: number; outputTokens: number }
+interface Attempt { status: TirionStatus; text: string; costUsd: number; sessionId: string | null; exitCode: number; inputTokens: number; outputTokens: number; unanswered: boolean }
+interface Waits { resumes: number; quota: number; silent: number }
+interface Retry { ms: number; resumeId: string | undefined }
 
 // Only these variables reach the worker: no GitHub or SonarQube token can.
 export function workerEnv(env: NodeJS.ProcessEnv, ghConfigDir: string): Record<string, string> {
@@ -89,7 +95,7 @@ function outcomeStatus(result: ResultFile): string | undefined {
 
 export function isQuota(result: ResultFile): boolean {
   const structured = `${result.exit_classification ?? ""} ${JSON.stringify(result.outcome ?? "")}`;
-  return QUOTA_FIELD.test(structured) || QUOTA_WORDS.test(`${result.error ?? ""} ${result.final_text ?? ""}`);
+  return QUOTA_FIELD.test(structured) || QUOTA_WORDS.test(`${result.error ?? ""} ${result.final_text ?? ""}`) || PROVIDER_WORDS.test(result.error ?? "");
 }
 
 export function classify(exitCode: number, result: ResultFile | undefined): TirionStatus {
@@ -188,11 +194,39 @@ function toAttempt(exitCode: number, result: ResultFile | undefined, stderr: str
     exitCode,
     inputTokens: usage?.input_tokens ?? 0,
     outputTokens: usage?.output_tokens ?? 0,
+    // Without a usage block there is no telling, as with a broken command line.
+    unanswered: usage !== undefined && (usage.output_tokens ?? 0) === 0,
   };
 }
 
 export function runTirion(job: TirionJob, ctx: TirionContext): Promise<TirionResult> {
   return exclusive(() => runJob(job, ctx));
+}
+
+// A wait for the provider. The lost connections that led to it are forgotten.
+function providerWait(job: TirionJob, ctx: TirionContext, waits: Waits, reason: string): Retry {
+  const ms = QUOTA_WAITS_MS[Math.min(waits.quota, QUOTA_WAITS_MS.length - 1)] ?? 30 * MINUTE;
+  waits.quota += 1;
+  waits.resumes = 0;
+  ctx.onQuotaWait?.(ms);
+  ctx.log.append("QUOTA_WAIT", `${reason}; waiting ${ms / MINUTE} minutes`, { data: { job: job.id, minutes: ms / MINUTE, wait: waits.quota } });
+  return { ms, resumeId: undefined };
+}
+
+// How to try the job again after this attempt, or undefined when the attempt is the result.
+function retryAfter(attempt: Attempt, job: TirionJob, ctx: TirionContext, waits: Waits, sessionId: string | null): Retry | undefined {
+  if (attempt.status === "connection" && waits.resumes < MAX_RESUMES) {
+    waits.resumes += 1;
+    const ms = CONNECTION_WAIT_MS * waits.resumes;
+    ctx.log.append("STEP", `connection lost; resuming in ${ms / 1000}s`, { data: { job: job.id, resume: waits.resumes, sessionId } });
+    return { ms, resumeId: sessionId ?? undefined };
+  }
+  if (attempt.status === "quota") return ctx.nightOver?.() === true ? undefined : providerWait(job, ctx, waits, "provider limit reached");
+  const failed = attempt.status === "failed" || attempt.status === "connection";
+  // Only with a clock that says when to stop.
+  if (!failed || !attempt.unanswered || waits.silent >= MAX_SILENT_WAITS || ctx.nightOver?.() !== false) return undefined;
+  waits.silent += 1;
+  return providerWait(job, ctx, waits, "no answer from the provider");
 }
 
 async function runJob(job: TirionJob, ctx: TirionContext): Promise<TirionResult> {
@@ -201,31 +235,19 @@ async function runJob(job: TirionJob, ctx: TirionContext): Promise<TirionResult>
   const total = { costUsd: 0, inputTokens: 0, outputTokens: 0 };
   let sessionId: string | null = null;
   let resumeId: string | undefined;
-  let resumes = 0;
-  let quotaWaits = 0;
+  const waits: Waits = { resumes: 0, quota: 0, silent: 0 };
   for (;;) {
     const attempt = await launch(job, ctx, resumeId);
     total.costUsd += attempt.costUsd;
     total.inputTokens += attempt.inputTokens;
     total.outputTokens += attempt.outputTokens;
     sessionId = attempt.sessionId ?? sessionId;
-    resumeId = undefined;
-    let wait = 0;
-    if (attempt.status === "connection" && resumes < MAX_RESUMES) {
-      resumes += 1;
-      wait = CONNECTION_WAIT_MS * resumes;
-      resumeId = sessionId ?? undefined;
-      ctx.log.append("STEP", `connection lost; resuming in ${wait / 1000}s`, { data: { job: job.id, resume: resumes, sessionId } });
-    } else if (attempt.status === "quota" && ctx.nightOver?.() !== true) {
-      wait = QUOTA_WAITS_MS[Math.min(quotaWaits, QUOTA_WAITS_MS.length - 1)] ?? 30 * MINUTE;
-      quotaWaits += 1;
-      ctx.onQuotaWait?.(wait);
-      ctx.log.append("QUOTA_WAIT", `provider limit reached; waiting ${wait / MINUTE} minutes`, { data: { job: job.id, minutes: wait / MINUTE, wait: quotaWaits } });
-    }
-    if (wait === 0) {
+    const retry = retryAfter(attempt, job, ctx, waits, sessionId);
+    if (retry === undefined) {
       ctx.log.append("WORKER_END", `tirion job ${job.id} ${attempt.status}`, { data: { job: job.id, status: attempt.status, exitCode: attempt.exitCode, costUsd: total.costUsd } });
       return { ...total, status: attempt.status, text: attempt.text, sessionId, transcriptFile: join(ctx.paths.transcripts, `${job.id}.jsonl`), exitCode: attempt.exitCode };
     }
-    await sleep(wait);
+    resumeId = retry.resumeId;
+    await sleep(retry.ms);
   }
 }

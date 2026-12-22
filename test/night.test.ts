@@ -99,17 +99,34 @@ describe("a night whose shift finishes", () => {
 });
 
 describe("a shift that dies", () => {
-  it("is started again after the delay each time, and every death is logged as unplanned", async () => {
+  it("is started again after a delay each time, and every death is logged as unplanned", async () => {
     const t = setup(["die", "die", "exit0"]);
     expect(await runNight(ARGS, t.deps)).toBe(0);
-    expect(t.sleeps).toEqual([5000, 5000]);
+    expect(t.sleeps).toEqual([5000, 10_000]);
     expect(t.events().filter((event) => event === "SHIFT_DIED")).toHaveLength(2);
     expect(t.events().filter((event) => event === "SHIFT_START")).toHaveLength(3);
     const ledger = JSON.parse(readFileSync(t.paths.ledger, "utf8")) as { restarts: { planned: boolean }[] };
     expect(ledger.restarts.map((restart) => restart.planned)).toEqual([false, false]);
   });
 
-  it("stops after too many deaths in a row, and says so", async () => {
+  it("doubles the delay with each death in a row, up to 64 times", async () => {
+    const t = setup([...Array.from({ length: 8 }, () => "die"), "exit0"]);
+    expect(await runNight(ARGS, t.deps)).toBe(0);
+    expect(t.sleeps).toEqual([1, 2, 4, 8, 16, 32, 64, 64].map((factor) => factor * 5000));
+  }, 30_000);
+
+  it("starts the delay again after a shift that lived 10 minutes", async () => {
+    const t = setup(["die", "die", "die", "die", "exit0"]);
+    let later = 0;
+    const now = () => new Date(Date.now() + later);
+    const out = (line: string) => {
+      if (line.includes("stub shift 3 does")) later = 10 * 60_000;
+    };
+    expect(await runNight(ARGS, { ...t.deps, now, out })).toBe(0);
+    expect(t.sleeps).toEqual([5000, 10_000, 5000, 10_000]);
+  });
+
+  it("stops after too many deaths, and says so", async () => {
     const t = setup(["die"]);
     expect(await runNight(ARGS, t.deps)).toBe(1);
     expect(t.sleeps).toHaveLength(MAX_RESTARTS);
@@ -204,6 +221,12 @@ describe("the planned crash", () => {
     expect(died?.data).toMatchObject({ planned: true, signal: "SIGKILL" });
     expect(events.filter((event) => event === "SHIFT_START")).toHaveLength(2);
     expect(verifyLog(t.paths.logJsonl).ok).toBe(true);
+  });
+
+  it("keeps the plain delay, also after unexpected deaths", async () => {
+    const t = setup(["die", "die", "hang", "exit0"]);
+    expect(await runNight([...ARGS, "--crash-after", "0.05"], t.deps)).toBe(0);
+    expect(t.sleeps).toEqual([5000, 10_000, 5000]);
   });
 
   it("does not crash a second time when the night is continued with the same run id", async () => {

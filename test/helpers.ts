@@ -9,7 +9,7 @@ import type { TirionContext, TirionJob } from "../src/lib/tirion.ts";
 
 export const FAKE_TIRION = fileURLToPath(new URL("./fixtures/fake-tirion.ts", import.meta.url));
 
-export interface FakeStep { do: string; text?: string; costUsd?: number; style?: "field" | "words"; pidFile?: string }
+export interface FakeStep { do: string; text?: string; costUsd?: number; style?: "field" | "words"; pidFile?: string; code?: number; noUsage?: boolean }
 export interface FakeCall { call: number; argv: string[]; env: Record<string, string>; cwd: string; pid: number }
 
 const dirs: string[] = [];
