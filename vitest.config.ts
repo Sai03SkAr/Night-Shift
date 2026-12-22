@@ -8,6 +8,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**"],
+      // The default excludes drop every file ending in -test.ts, which would leave src/plug-test.ts out of the report.
+      exclude: [],
       reporter: ["text", "lcov"],
     },
   },
