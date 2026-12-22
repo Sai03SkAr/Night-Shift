@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -25,12 +25,21 @@ export function checkRunId(runId: string): string {
   return runId;
 }
 
+// Second guard after checkRunId: the folder must resolve to a place inside its base folder.
+export function folderInside(base: string, name: string): string {
+  const root = resolve(base);
+  const full = resolve(root, name);
+  const prefix = root.endsWith(sep) ? root : root + sep;
+  if (!full.startsWith(prefix)) throw new Error(`run folder ${JSON.stringify(name)} leaves ${root}`);
+  return full;
+}
+
 export function buildPaths(runId: string, env: NodeJS.ProcessEnv = process.env, root: string = repoRoot) {
   checkRunId(runId);
   // ALIBI_RUNS_DIR moves the public run folders (the plug test keeps its run out of the repository this way).
   const runsDir = env["ALIBI_RUNS_DIR"] ? resolve(env["ALIBI_RUNS_DIR"]) : join(root, "runs");
-  const run = join(runsDir, runId);
-  const home = join(alibiHome(env), runId);
+  const run = folderInside(runsDir, runId);
+  const home = folderInside(alibiHome(env), runId);
   const caseDir = (caseId: string) => join(run, "cases", caseId);
   return {
     runId,
