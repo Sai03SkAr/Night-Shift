@@ -6,7 +6,7 @@ Alibi is a night crew of AI agents that checks AI-written pull requests after th
 
 Built for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with [Tirion](https://www.tirioncode.com) and [Omega](https://github.com/future-agi/omega).
 
-> **Status, 22 December 2026:** the engine is finished and tested. A short practice run on three real shop pull requests is in [runs/practice](runs/practice). The overnight run has not happened yet. Its log and report will be added under `runs/`.
+> **Status, 22 December 2026:** the engine is finished and tested. A short practice run on three real shop pull requests is in [runs/practice](runs/practice). The overnight run starts tonight, on 24 merged shop pull requests. The list of bugs planted in them was sealed before the start; its SHA-256 is `f3c2bcb3d770aa83a2bbd240b197423224bb1c4eabd8f1c8e852da6476eed766`. Its log and report will be added under `runs/`.
 
 ## See it recover from a crash
 
