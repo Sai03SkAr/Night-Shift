@@ -1,6 +1,6 @@
 # Handoff: 23 December, morning
 
-**The night run is done and the code is finished.** What is left is the video, the feedback form and the submission. If you use Claude Code, tell it: **"Read HANDOFF.md and README.md, and continue."**
+**The night run is done and the code is finished.** What is left is uploading the video, the feedback form and the submission. If you use Claude Code, tell it: **"Read HANDOFF.md and README.md, and continue."**
 
 - [README.md](README.md): what Alibi is, the night's results, and what it missed
 - [docs/DESIGN.md](docs/DESIGN.md): how it works
@@ -20,7 +20,7 @@
 
 The deadline is 23 December, 23:59 IST. We aim for 17:00.
 
-1. **Video**, 3 minutes or less. It must show Tirion building the project, the agents at work, and the pull-the-plug test. Raw clips are in [demo/](demo/README.md).
+1. **Video**: made, 2:24, in [demo/alibi-demo.mp4](demo/alibi-demo.mp4). Watch it once with sound, then upload it.
 2. **Feedback form** on Tirion and Omega. Notes for it are below.
 3. **Submit** on the [WeMakeDevs project page](https://www.wemakedevs.org/hackathons/nightshift): the repo, the [SonarQube project](https://sonarcloud.io/project/overview?id=Sai03SkAr_Night-Shift), the video, the form, and the post links if we make posts.
 4. Optional, before the deadline: posts on X and LinkedIn, and a star for [Omega](https://github.com/future-agi/omega).
