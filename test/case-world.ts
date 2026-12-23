@@ -31,7 +31,7 @@ export const PASSING: TestOutcome[] = [
 
 export const MEANINGFUL: MeaningReport = { failsOnParent: 1, planted: 2, caught: 2, meaningful: true, reason: "a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught" };
 
-export interface FixerReply { ok: boolean; sha: string; branch: string; note: string; costUsd: number }
+export interface FixerReply { ok: boolean; sha: string; branch: string; note: string; costUsd: number; conflict?: boolean }
 
 export interface Script {
   tamper: string[];
@@ -150,7 +150,11 @@ export function makeWorld(root: string, scripted: Script, counters: { calls?: st
     },
     runFixer: async (_ctx, _file, _suites, _failed, round) => {
       await called(`fixer-${round}`);
-      return next(scripted.fixer, round - 1);
+      return { conflict: false, ...next(scripted.fixer, round - 1) };
+    },
+    openDraft: async () => {
+      await called("draft");
+      return { number: 12, url: "https://github.test/shop/pull/12", isDraft: true, headSha: "" };
     },
     lockedTests,
     runGatekeeper: async (_ctx, input) => {

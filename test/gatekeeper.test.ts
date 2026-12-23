@@ -7,7 +7,7 @@ import { sha256 } from "../src/lib/files.ts";
 import type { GitHub, OpenPr } from "../src/lib/github.ts";
 import type { Logger } from "../src/lib/log.ts";
 import type { Sonar } from "../src/lib/sonar.ts";
-import { runGatekeeper } from "../src/roles/gatekeeper.ts";
+import { openDraft, runGatekeeper } from "../src/roles/gatekeeper.ts";
 import type { GateIssue } from "../src/types.ts";
 import { tempDir } from "./helpers.ts";
 
@@ -71,7 +71,10 @@ function world(scenario: Scenario = {}) {
       if (state.pr !== null) state.pr = { ...state.pr, isDraft: false };
       return Promise.resolve();
     },
-    updateBody: () => Promise.resolve(),
+    updateBody: (_repo, number, body) => {
+      events.push(`body ${number} ${body}`);
+      return Promise.resolve();
+    },
     push: (_dir, _repo, branch) => {
       state.pushes += 1;
       events.push(`push ${branch}`);
@@ -112,6 +115,22 @@ async function input(code = TEST_CODE) {
   const { dir, sha } = await repo(code);
   return { branch: "alibi/fix-pr-7", dir, sha, title: "Fix PR 7", body: "body", lockedTests: { [TEST_PATH]: sha256(TEST_CODE) } };
 }
+
+describe("openDraft", () => {
+  it("pushes, reuses the open pull request with the new body, and neither asks SonarQube nor marks it ready", async () => {
+    const first = world();
+    const draft = await openDraft(first.ctx, await input());
+    expect(draft).toMatchObject({ number: 12, isDraft: true });
+    expect(first.state.created).toBe(1);
+
+    const again = world({ existingPr: draft });
+    await openDraft(again.ctx, { ...(await input()), body: "a person decides" });
+    expect(again.state.created).toBe(0);
+    expect(again.events.slice(0, 2)).toEqual(["push alibi/fix-pr-7", "body 12 a person decides"]);
+    expect(again.state.ready).toBe(0);
+    expect(again.calls).toEqual({ analysed: 0, gate: 0, issues: 0 });
+  });
+});
 
 describe("runGatekeeper", () => {
   it("waits through a stale commit, then reads the gate for the right one and marks the pull request ready", async () => {

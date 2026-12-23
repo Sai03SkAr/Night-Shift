@@ -18,6 +18,8 @@ export interface Board {
   meaning: MeaningReport | null;
   fix: CaseResult["fix"];
   commit: { sha: string; branch: string } | null;
+  // An earlier fix round found an existing test that expects the opposite of the locked tests.
+  conflicted: boolean;
   issues: GateIssue[];
   verdict: Verdict | null;
   reason: string;
@@ -43,6 +45,7 @@ export function newBoard(startedAt: string): Board {
     meaning: null,
     fix: { state: "none", rounds: 0, prUrl: null, gate: null, note: "" },
     commit: null,
+    conflicted: false,
     issues: [],
     verdict: null,
     reason: "",

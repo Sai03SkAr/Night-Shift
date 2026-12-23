@@ -42,7 +42,7 @@ A stand-in run prints `STAND-IN MODE` at the start, in the log and on the report
 | intruder | same, from SECURITY.md | promise and security promises | `BlindSuite` |
 | witness | tool step | suites | `WitnessReport` |
 | judge | Omega agent step | failed tests | `Ruling[]`; each quote must be in the promise, API.md or SECURITY.md |
-| fixer | tool step launching Tirion in a worktree | confirmed failures, gate issues | a commit touching only `src/` |
+| fixer | tool step launching Tirion in a worktree | confirmed failures, gate issues | a commit touching only `src/`, or a conflict |
 | gatekeeper | tool step | commit | `GateResult` |
 | clerk | Omega agent step + code | ledger | report page and Discord text |
 
@@ -57,14 +57,17 @@ docket -> tamper rules -> tamper agent -> prosecutor -> intruder -> witness
 witness: every test passes on the merge commit -> meaning -> verdict
 witness: something fails -> judge -> weigh
 weigh: a quoted "code_wrong" -> broken -> fixer <-> gatekeeper (at most 3 rounds) -> verdict
+                               fixer: conflict again -> draft pull request -> verdict
 weigh: otherwise a quoted "unclear" -> disputed -> verdict
 weigh: only "test_wrong" -> drop those tests -> meaning -> verdict
 ```
 
 - **Witness** runs the blind tests on the parent commit, the merge commit and today's main, three times each. Mixed results on one commit make a test `flaky`; it is dropped and logged.
 - **Meaning** decides whether a pass proves anything. It needs (a) at least one kept prosecutor test that fails on the parent, and (b) of the small bugs planted in the PR's changed `src/` lines (at most 6), at least one caught, when any could be planted. Otherwise the verdict is `unproven`.
+- **Judge** gives one ruling per failed test. If its first answer has no ruling for one or more of them, it is asked once more, with the missing tests named. A test with no ruling in the second answer is `unclear`.
 - **Broken on the merge commit but passing on main** means it was already fixed: verdict `broken`, fix state `already_fixed`, no Fixer.
-- **Fixer** works on `alibi/fix-pr-<n>` from today's main. The confirmed failing tests are committed as `tests/blind/pr-<n>.<role>.test.ts`. A fix is refused if it touches anything outside `src/`, changes a blind test's SHA-256, fails typecheck, or fails any existing or blind test.
+- **Fixer** works on `alibi/fix-pr-<n>` from today's main. The confirmed failing tests are committed as `tests/blind/pr-<n>.<role>.test.ts`. A fix is refused if it touches anything outside `src/`, changes a blind test's SHA-256, fails typecheck, or fails any existing or blind test. The tree is checked when Tirion ends `completed`, and also when it ends `failed` with a change under `src/`, because a failing `npm test` of its own ends it that way.
+- **Conflict**: everything passes except `npm test`, `npm test -- <locked files>` passes, and `src/` has changed. An existing test then expects the opposite of the locked tests. The first conflict gets another round, with the check output as the note, so an accidental break can be repaired; in round 1 nothing is committed. A conflict found again in a later round (or first found in round 3) is committed, pushed and put in a **draft** pull request, found or created the same way as the Gatekeeper's. The fix state is `needs_person`: the body and the report say that a person must decide which test is right. It is never marked ready and SonarQube is not waited for.
 - **Gatekeeper** pushes only if the remote commit differs, finds or creates one draft PR, waits until SonarQube has analysed exactly our commit (poll 15 s, limit 10 min), then reads the gate. Green: check hashes again, mark ready. Red: return the open issues. No answer: `no_answer`, never green. It never merges.
 - **Unproven** covers a blind-room leak, an unusable worker answer, 30 minutes of working time, or any error. The reason is always recorded.
 - **Quotes** are compared after collapsing whitespace. A `code_wrong` or `unclear` ruling with no matching quote counts as `unclear`. `test_wrong` needs no quote, because the usual reason is that the promise says nothing about it; the reason must name what the test assumed. A tamper flag with no matching quote is dropped and logged.
@@ -125,7 +128,7 @@ export interface Ruling { role: BlindRole; test: string; decision: "code_wrong" 
 export interface MeaningReport { failsOnParent: number; planted: number; caught: number; meaningful: boolean; reason: string }
 export interface GateIssue { rule: string; severity: string; message: string; file: string; line: number | null }
 export interface GateResult { status: "green" | "red" | "no_answer"; prNumber: number | null; url: string | null; sha: string; issues: GateIssue[]; conditions: string[] }
-export type FixState = "none" | "ready" | "already_fixed" | "failed";
+export type FixState = "none" | "ready" | "already_fixed" | "failed" | "needs_person";
 export interface CaseResult { caseId: string; pr: number; pass: number; title: string; issue: number | null; verdict: Verdict; security: boolean; reason: string; tamper: TamperFlag[]; rulings: Ruling[]; outcomes: TestOutcome[]; meaning: MeaningReport | null; fix: { state: FixState; rounds: number; prUrl: string | null; gate: GateResult["status"] | null; note: string }; rooms: { clean: number; total: number; deniedAttempts: number }; costUsd: number; startedAt: string; finishedAt: string }
 ```
 
@@ -186,7 +189,8 @@ export function checkMeaning(ctx: NightContext, file: CaseFile, suites: BlindSui
 export function tamperRules(file: CaseFile): TamperFlag[];                                              // roles/tamper.ts
 export function tamperAgent(model: string): AgentSpec;  export function tamperInput(file: CaseFile): string;  export function parseTamper(text: string, file: CaseFile): TamperFlag[];
 export function judgeAgent(model: string): AgentSpec;   export function judgeInput(file: CaseFile, suites: BlindSuite[], failed: TestOutcome[]): string;  export function parseRulings(text: string, file: CaseFile, failed: TestOutcome[]): Ruling[]; // roles/judge.ts
-export function runFixer(ctx: NightContext, file: CaseFile, suites: BlindSuite[], failed: TestOutcome[], round: number, issues: GateIssue[]): Promise<{ ok: boolean; sha: string; branch: string; note: string; costUsd: number }>; // roles/fixer.ts
+export function runFixer(ctx: NightContext, file: CaseFile, suites: BlindSuite[], failed: TestOutcome[], round: number, issues: GateIssue[], dropped?: string[]): Promise<{ ok: boolean; sha: string; branch: string; note: string; costUsd: number; conflict: boolean }>; // roles/fixer.ts
+export function openDraft(ctx: NightContext, input: { branch: string; dir: string; title: string; body: string }): Promise<OpenPr>; // roles/gatekeeper.ts
 export function runGatekeeper(ctx: NightContext, input: { branch: string; dir: string; sha: string; title: string; body: string; lockedTests: Record<string, string> }): Promise<GateResult>; // roles/gatekeeper.ts
 export function clerkAgent(model: string): AgentSpec;   export function clerkInput(ledger: Ledger): string;                      // roles/clerk.ts
 export function renderReport(ledger: Ledger, words: ClerkWords): string;                                // report/page.ts, one self-contained HTML file

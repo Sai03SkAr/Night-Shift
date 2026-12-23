@@ -71,6 +71,19 @@ describe("the page with the fixture ledger", () => {
     expect(needs).toContain("An exact value became a vague check.");
   });
 
+  it("shows a fix that needs a decision with its note and draft, and does not count it as ready", () => {
+    const data = ledger();
+    const ready = data.cases.find((item) => item.fix.state === "ready");
+    if (ready === undefined) throw new Error("fixture has no ready fix");
+    ready.fix = { ...ready.fix, state: "needs_person", gate: null, prUrl: "https://github.com/acme/shop/pull/99", note: "A person must decide which test is right." };
+    const needs = section(page(data), "needs");
+    expect(needs).toContain("Fix needs your decision");
+    expect(needs).toContain("A person must decide which test is right.");
+    expect(needs).toContain('href="https://github.com/acme/shop/pull/99"');
+    expect(needs).not.toContain("Broken, fix ready for review");
+    expect(fallbackWords(data).summary).toContain("Fixes ready for review: 0.");
+  });
+
   it("does not list proven, unproven or already fixed cases as needing the reader", () => {
     const needs = section(html, "needs");
     expect(needs).not.toContain("Free shipping over 50");

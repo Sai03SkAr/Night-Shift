@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { NightContext } from "../src/context.ts";
@@ -6,7 +7,7 @@ import { run } from "../src/lib/exec.ts";
 import { sha256 } from "../src/lib/files.ts";
 import { Log } from "../src/lib/log.ts";
 import { buildPaths } from "../src/lib/paths.ts";
-import { MESSAGE_LIMIT, SuiteLoadError, cleanMessage, runSuites, runWitness, usableSuites } from "../src/roles/witness.ts";
+import { MESSAGE_LIMIT, SuiteLoadError, cleanMessage, runSuites, runWitness, scrub, usableSuites } from "../src/roles/witness.ts";
 import type { BlindRole, BlindSuite, CaseFile } from "../src/types.ts";
 import { tempDir } from "./helpers.ts";
 
@@ -72,6 +73,14 @@ describe("cleanMessage", () => {
     const cleaned = cleanMessage(raw, tree);
     expect(cleaned).toBe("FAIL at /src/app.ts:3 and <path>, <path> and <path> token [redacted]");
     expect(cleanMessage("x".repeat(5000), tree)).toHaveLength(MESSAGE_LIMIT);
+  });
+});
+
+describe("scrub", () => {
+  it("keeps paths inside a tree under home readable, also once home was written as ~, and does not cut", () => {
+    const tree = join(homedir(), ".alibi", "run1", "trees", "pr-1-fix");
+    expect(scrub(`not ok at ${tree}/tests/price.test.ts:4 and ~/.alibi/run1/trees/pr-1-fix/src/app.ts`, tree)).toBe("not ok at /tests/price.test.ts:4 and /src/app.ts");
+    expect(scrub("x".repeat(5000), tree)).toHaveLength(5000);
   });
 });
 
