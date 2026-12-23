@@ -1,3 +1,4 @@
+import { mergeFlags } from "../case/board.ts";
 import { asText, isRecord, parseModelJson } from "../lib/model-json.ts";
 import type { CaseResult, Ledger, PlantedCase, TamperFlag, Verdict } from "../types.ts";
 
@@ -55,7 +56,7 @@ export function prViews(ledger: Ledger): PrView[] {
     .sort(([a], [b]) => a - b)
     .map(([pr, cases]) => {
       const main = strongest(cases);
-      return { pr, main, cases, tamper: cases.flatMap((item) => item.tamper), verdict: main.verdict };
+      return { pr, main, cases, tamper: mergeFlags([], cases.flatMap((item) => item.tamper)), verdict: main.verdict };
     });
 }
 

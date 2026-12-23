@@ -43,6 +43,10 @@ export async function runWrapper(argv: string[]): Promise<number> {
     process.stderr.write(`could not start ${program}: ${error.message}\n`);
     return 127;
   }
+  // Before any await: Node drops unread output of a child that has ended, and "close" is emitted only once.
+  const out = createWriteStream(transcript, { flags: "a" });
+  child.stdout.pipe(out);
+  const closed = once(child, "close") as Promise<[number | null, NodeJS.Signals | null]>;
   const record: WorkerRecord = { pid, startedAt: (await processStart(pid)) ?? "gone", cwd };
   writeJsonAtomic(workerFile, record);
   const forward = (signal: NodeJS.Signals) => () => {
@@ -54,9 +58,7 @@ export async function runWrapper(argv: string[]): Promise<number> {
   };
   process.once("SIGTERM", forward("SIGTERM"));
   process.once("SIGINT", forward("SIGINT"));
-  const out = createWriteStream(transcript, { flags: "a" });
-  child.stdout.pipe(out);
-  const [code, signal] = (await once(child, "close")) as [number | null, NodeJS.Signals | null];
+  const [code, signal] = await closed;
   await finished(out);
   return code ?? 128 + (signal === null ? 0 : (constants.signals[signal] ?? 0));
 }

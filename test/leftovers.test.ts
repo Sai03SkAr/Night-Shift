@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { killRecordedWorker, processStart, sweepByFolder } from "../src/lib/leftovers.ts";
@@ -154,6 +154,24 @@ describe("the wrapper", () => {
   it("rejects unknown or incomplete arguments", async () => {
     await expect(runWrapper(["--bogus", "1"])).rejects.toThrow("unexpected");
     await expect(runWrapper(["--worker-file", "a", "--transcript", "b", "--cwd", "c"])).rejects.toThrow("usage");
+  });
+
+  // A slow `ps` holds the start-time lookup open until after the worker has ended.
+  it("keeps the output and exit code of a worker that ends during the start-time lookup", async () => {
+    const root = tempDir();
+    writeFileSync(join(root, "ps"), '#!/bin/sh\nsleep 0.3\nexec /bin/ps "$@"\n', { mode: 0o755 });
+    const workerFile = join(root, "w.json");
+    const transcript = join(root, "t");
+    const worker = [process.execPath, "-e", "console.log('last words'); process.exitCode = 75"];
+    const wrapper = spawn(process.execPath, [WRAPPER, "--worker-file", workerFile, "--transcript", transcript, "--cwd", root, "--", ...worker], {
+      env: { ...process.env, PATH: `${root}${delimiter}${process.env["PATH"] ?? ""}` },
+      stdio: "ignore",
+    });
+    trackPid(wrapper.pid);
+    const code = await new Promise<number | null>((resolve) => wrapper.once("exit", (exit) => resolve(exit)));
+    expect(code).toBe(75);
+    expect(readFileSync(transcript, "utf8")).toBe("last words\n");
+    expect(JSON.parse(readFileSync(workerFile, "utf8"))).toMatchObject({ cwd: root });
   });
 
   it("reports 127 when the program cannot be started", async () => {
