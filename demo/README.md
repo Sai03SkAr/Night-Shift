@@ -1,6 +1,6 @@
 # Recordings
 
-**[alibi-demo.mp4](alibi-demo.mp4) is the demo video** (2 minutes 24 seconds). Its terminal scenes are cut from the recordings below, the pull request 36 scene replays the night's real log, and the voice is a computer's.
+**[alibi-demo.mp4](alibi-demo.mp4) is the demo video** (2 minutes 30 seconds). Its terminal scenes are cut from the recordings below, the pull request 36 scene replays the night's real log, and the voice is a computer's.
 
 ## The recordings behind it
 

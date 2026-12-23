@@ -20,7 +20,7 @@
 
 The deadline is 23 December, 23:59 IST. We aim for 17:00.
 
-1. **Video**: made, 2:24, in [demo/alibi-demo.mp4](demo/alibi-demo.mp4). Watch it once with sound, then upload it.
+1. **Video**: made, 2:30, in [demo/alibi-demo.mp4](demo/alibi-demo.mp4). Watch it once with sound, then upload it.
 2. **Feedback form** on Tirion and Omega. Notes for it are below.
 3. **Submit** on the [WeMakeDevs project page](https://www.wemakedevs.org/hackathons/nightshift): the repo, the [SonarQube project](https://sonarcloud.io/project/overview?id=Sai03SkAr_Night-Shift), the video, the form, and the post links if we make posts.
 4. Optional, before the deadline: posts on X and LinkedIn, and a star for [Omega](https://github.com/future-agi/omega).
