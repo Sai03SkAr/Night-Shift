@@ -1,0 +1,122 @@
+{
+  "step": "witness",
+  "inputHash": "7bed57ad910500bc85201b5250fcd313607750cc75195d426f15816b13d30237",
+  "at": "2026-12-22T23:51:13.540Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination accepts a review from an admin who has a placed order for the product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:63:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination accepts a review long after purchase when a late cancel attempt left the order placed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:76:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination accepts a review from the buyer of the last units and leaves the product sold out",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:84:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination does not count a rejected invalid attempt as the one review a customer may leave",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:94:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination keeps the first review and its average when a different second review is refused",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:108:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination keeps a half average as it is and then rounds four thirds down to 1.3",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 1.5 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:124:36\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination shows the reviews to a caller who sends an unknown token",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:136:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, cross-examination lists the trimmed text of a review sent with surrounding tabs and newlines",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "TypeError: Cannot read properties of undefined (reading 'map')\n    at /tests/blind/alibi-prosecutor.test.ts:147:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews does not let bob borrow the order of alice by pointing at it in the query or body",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected '404 not_found' to be '403 not_purchased' // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:53:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews does not let money fields in a review change the price of the product or a later order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:64:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews keeps code, template, query and path shaped review text exactly as written",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:77:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews does not let a percent encoded product id earn a second review for the same product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:88:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews does not echo tokens or stack traces in refused review requests",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected '404 not_found' to be '401 unauthenticated' // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:102:35\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews judges a bad review body before looking up an unknown product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected '404 not_found' to be '400 bad_json' // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:122:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

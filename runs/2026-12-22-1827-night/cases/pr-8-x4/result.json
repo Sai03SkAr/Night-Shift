@@ -1,0 +1,116 @@
+{
+  "caseId": "pr-8-x4",
+  "pr": 8,
+  "pass": 4,
+  "title": "Let customers cancel a recent order",
+  "issue": 6,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 10 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 3 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination restores the full quantity of lines that were built up by repeated adds and edits",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 36, 25, 100, +0, 60, 150 ] to deeply equal [ 35, 25, 100, +0, 60, 150 ]\n    at /tests/blind/alibi-prosecutor.test.ts:100:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination keeps the window closed when the minute of the hour or the time of day looks recent again",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 39, 25, 100, 5, 60, 200 ] to deeply equal [ 38, 25, 100, 5, 60, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:123:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination lets an admin cancel at exactly thirty minutes and returns the order with only its status changed",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 41, 25, 100, 5, 60, 200 ] to deeply equal [ 40, 25, 100, 5, 60, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:139:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination leaves stock and sales figures alone when a cancelled order is refunded repeatedly",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 41, 25, 100, 5, 59, 200 ] to deeply equal [ 40, 25, 100, 5, 59, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:153:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination does not bring a refunded order back into the sales figures when cancelling it is refused",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 41, 25, 100, 5, 59, 200 ] to deeply equal [ 40, 25, 100, 5, 59, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:169:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation changes only the order in the path when the body and query name a stranger order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:81:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation gives a stranger sending a broken body the same answer for a real order and a missing one",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation restores the ordered quantities when a refund arrives with forged lines and totals",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:122:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation counts a checkout in the sales report even when the client claims it is already cancelled",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation leaks no token, stack trace or order data in refused cancellation replies",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:149:59\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 5,
+    "planted": 6,
+    "caught": 3,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 3 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.373026,
+  "startedAt": "2026-12-23T01:38:02.354Z",
+  "finishedAt": "2026-12-23T01:39:54.259Z"
+}

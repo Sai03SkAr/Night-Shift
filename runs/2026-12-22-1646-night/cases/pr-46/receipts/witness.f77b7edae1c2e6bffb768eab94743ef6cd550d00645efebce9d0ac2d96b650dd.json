@@ -1,0 +1,130 @@
+{
+  "step": "witness",
+  "inputHash": "f77b7edae1c2e6bffb768eab94743ef6cd550d00645efebce9d0ac2d96b650dd",
+  "at": "2026-12-22T17:54:55.819Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "sales by category report sums units and revenue per category across customers and lists categories from A to Z",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:85:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:102:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report leaves stock and another customer cart as they were when the report is read",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ 41, 25, 100, 5, 60, 198 ] to deeply equal [ 40, 25, 100, 5, 60, 198 ]\n    at /tests/blind/alibi-prosecutor.test.ts:119:67\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report ignores refunded orders, cancelled orders and items still in a cart",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:85:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:132:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report returns an empty list before anything has been sold",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:85:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:140:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report lists only the one category that has a sale",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:85:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:147:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report reports revenue before coupon discounts while the sales report stays after discounts",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:85:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:155:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report keeps the line amount an order was placed at after the product price changes",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:85:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:170:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report refuses signed-in customers as forbidden",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-prosecutor.test.ts:91:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:177:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category report refuses a request without a token as unauthenticated",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-prosecutor.test.ts:91:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:183:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales by category report refuses a customer who asks for the category sales report",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at expectRefused (/tests/blind/alibi-intruder.test.ts:46:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:56:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales by category report refuses a customer who claims to be an admin in the query string",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at expectRefused (/tests/blind/alibi-intruder.test.ts:46:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:63:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales by category report refuses the category report without any token",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefused (/tests/blind/alibi-intruder.test.ts:46:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:70:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales by category report refuses the category report for malformed or unknown admin credentials",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefused (/tests/blind/alibi-intruder.test.ts:46:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:78:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales by category report reports category revenue from server prices despite client money fields",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:87:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales by category report does not crash on a huge or broken query string for the category report",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

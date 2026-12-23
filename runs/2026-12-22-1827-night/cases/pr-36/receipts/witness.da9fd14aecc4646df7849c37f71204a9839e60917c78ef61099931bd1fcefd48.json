@@ -1,0 +1,122 @@
+{
+  "step": "witness",
+  "inputHash": "da9fd14aecc4646df7849c37f71204a9839e60917c78ef61099931bd1fcefd48",
+  "at": "2026-12-22T19:04:19.974Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range includes products priced exactly at either end and changes neither stock nor the cart",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-book', 'p-lamp', 'p-pen', …(3) ] to deeply equal [ 'p-book', 'p-rice', 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:64:68\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range leaves out products priced one paise outside either end",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-book', 'p-lamp', 'p-pen', …(3) ] to deeply equal [ 'p-book' ]\n    at /tests/blind/alibi-prosecutor.test.ts:76:68\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range applies a minimum price on its own with no upper limit",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-book', 'p-lamp', 'p-pen', …(3) ] to deeply equal [ 'p-lamp', 'p-tea' ]\n    at /tests/blind/alibi-prosecutor.test.ts:82:54\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range applies a maximum price on its own with no lower limit",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-book', 'p-lamp', 'p-pen', …(3) ] to deeply equal [ 'p-pen', 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:89:53\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range accepts zero as either price limit",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-book', 'p-lamp', 'p-pen', …(3) ] to deeply equal []\n    at /tests/blind/alibi-prosecutor.test.ts:97:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range rejects a price limit that is not written as plain digits",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: minPaise=: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:52:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:106:9\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range rejects a minimum price that is above the maximum price",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: minPaise=18001&maxPaise=18000: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:52:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:114:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range returns only products at that exact price when both limits are equal",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: minPaise=18000&maxPaise=18000: expected 422 to be 200 // Object.is equality\n    at orderedIds (/tests/blind/alibi-prosecutor.test.ts:41:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async matchingIds (/tests/blind/alibi-prosecutor.test.ts:46:15)\n    at async /tests/blind/alibi-prosecutor.test.ts:121:12\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range requires a product to match the price range as well as the category and search text",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-lamp', 'p-soap' ] to deeply equal [ 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:128:83\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "GET /products price range sorts the products that are inside the price range",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-pen', 'p-soap', 'p-book', …(3) ] to deeply equal [ 'p-soap', 'p-book', 'p-rice', …(1) ]\n    at /tests/blind/alibi-prosecutor.test.ts:138:62\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the price range filter of GET /products refuses code, query and path text given as a price bound",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: minPaise=1%20OR%201%3D1: expected 200 to be 422 // Object.is equality\n    at expectAllInvalid (/tests/blind/alibi-intruder.test.ts:26:46)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:41:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the price range filter of GET /products refuses empty, signed, padded, oversized and badly encoded price bounds",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: minPaise=: expected 200 to be 422 // Object.is equality\n    at expectAllInvalid (/tests/blind/alibi-intruder.test.ts:26:46)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:48:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the price range filter of GET /products refuses an inverted range made of numbers too large to hold exactly",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: minPaise=99999999999999999999999999999999999999999999999999999999999999999999999: expected 200 to be 422 // Object.is equality\n    at expectAllInvalid (/tests/blind/alibi-intruder.test.ts:26:46)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:57:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the price range filter of GET /products ignores prices supplied by the client alongside a price range",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ …(6) ] to deeply equal [ Array(1) ]\n    at /tests/blind/alibi-intruder.test.ts:67:84\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

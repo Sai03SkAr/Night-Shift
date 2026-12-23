@@ -1,0 +1,159 @@
+{
+  "caseId": "pr-32",
+  "pr": 32,
+  "pass": 0,
+  "title": "Empty the cart in one call",
+  "issue": 31,
+  "verdict": "broken",
+  "security": false,
+  "reason": "\"emptying the cart in one call keeps stock unchanged when a cart holding all remaining lamps is emptied\" fails on the merge commit, and the promise says \"It changes only the caller's cart, and never changes stock.\": On a fresh app the only order is Bob's 2 lamps, so lamps should be 5 - 2 = 3 and tea should stay at its seed stock of 40 + 0 = 40. The code returned 41 for tea, a product the test nev…",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "emptying the cart in one call keeps stock unchanged when a cart holding all remaining lamps is emptied",
+      "decision": "code_wrong",
+      "quote": "It changes only the caller's cart, and never changes stock.",
+      "reason": "On a fresh app the only order is Bob's 2 lamps, so lamps should be 5 - 2 = 3 and tea should stay at its seed stock of 40 + 0 = 40. The code returned 41 for tea, a product the test never touched, so stock changed in a way the promise and the ordering rules do not allow.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call removes several lines and the percentage coupon and returns the empty cart",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectEmptied (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:90:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call does not bring a flat coupon back when the cart is refilled to its minimum",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectEmptied (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:99:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call removes a coupon from a cart that has no lines",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectEmptied (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:113:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call answers 200 for a never used cart and for a repeated call",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:119:48\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call leaves the carts of other users as they were",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectEmptied (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:135:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call leaves the orders and wishlist of the caller as they were",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectEmptied (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:150:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call empties no cart when the request carries no valid token",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call keeps stock unchanged when a cart holding all remaining lamps is emptied",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected [ 41, 25, 100, 3, 60, 200 ] to deeply equal [ 40, 25, 100, 3, 60, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:180:35\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "emptying the cart in one call removes just one line through the item route and answers 404 for a missing line",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on emptying the cart and removing cart lines does not let Bob empty the cart of Alice by naming her in the query or body",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:64:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on emptying the cart and removing cart lines refuses to empty a cart for a missing, malformed or unknown token",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected '404 not_found' to be '401 unauthenticated' // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:75:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on emptying the cart and removing cart lines does not let Bob remove a line from the cart of Alice",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on emptying the cart and removing cart lines ignores forged totals, discounts and prices sent while emptying the cart",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:98:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on emptying the cart and removing cart lines treats path-like, query-like and huge product ids as unknown when removing a line",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on emptying the cart and removing cart lines survives broken encoding and a large broken body on the cart delete routes",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ '200', '400 bad_json' ] to include '404 not_found'\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1794:15)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at /tests/blind/alibi-intruder.test.ts:131:37\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "needs_person",
+    "rounds": 2,
+    "prUrl": "https://github.com/Sai03SkAr/corner-shop/pull/53",
+    "gate": null,
+    "note": "An existing test expects the opposite of the locked tests, so the fix is in a draft pull request. A person must decide which test is right."
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.735013,
+  "startedAt": "2026-12-22T18:57:09.402Z",
+  "finishedAt": "2026-12-22T19:00:03.404Z"
+}

@@ -1,0 +1,132 @@
+{
+  "caseId": "pr-2-x1",
+  "pr": 2,
+  "pass": 1,
+  "title": "Filter products by category",
+  "issue": 1,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 12 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination keeps a sold out product in its category list at its seed position",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-soap', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:64:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination keeps seed order in a category list after an order is refunded",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-book', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:71:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination matches home when one of its letters is percent encoded",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-soap', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:79:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination treats a lone space or a single letter as an unknown category rather than an empty one",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:85:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination returns nothing for a list of categories, a product id or a product name",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:93:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination rejects a category parameter written without an equals sign as empty",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:101:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination lists every product when only differently named parameters are sent",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-tea', …(4) }, …(5) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:109:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "GET /products category filter, cross-examination lists the whole catalogue with a sold out product when no category is given after an order",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-tea', …(4) }, …(5) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:49:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:118:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter copes with the category parameter being sent many times over",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'home', 'grocery' ] to include 'stationery'\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1794:15)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at expectFilteredOrRefused (/tests/blind/alibi-intruder.test.ts:45:21)\n    at /tests/blind/alibi-intruder.test.ts:54:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter refuses a bare category parameter that has no equals sign",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:66:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter does not echo the caller token or a stack trace when refusing an empty category",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:73:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter does not read operator or bracket parameter names as a category filter",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 6,
+    "planted": 2,
+    "caught": 2,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.332857,
+  "startedAt": "2026-12-22T21:43:25.961Z",
+  "finishedAt": "2026-12-22T21:44:57.395Z"
+}

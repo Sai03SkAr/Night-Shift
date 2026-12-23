@@ -1,0 +1,114 @@
+{
+  "step": "witness",
+  "inputHash": "383ea45dff080bb8a563938f684ca2f01e348af257debbca467af407a71c0a09",
+  "at": "2026-12-22T23:57:44.271Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination sorts and sums all three categories when one order holds the whole catalogue in shuffled order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:80:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination keeps counting an order that another customer tried and failed to refund or cancel",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:95:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination removes an order refunded by the admin exactly once even when the refund is repeated",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:108:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination counts nothing for a checkout refused one millisecond after its coupon expired",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:121:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination brings a cancelled category back with only the figures of the new sale",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:130:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination reports only what was checked out after the cart was edited down before ordering",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:151:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination reports the whole 100000 paise when a flat coupon applies at exactly its minimum",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:162:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sales by category, cross-examination takes no share of a flat coupon out of either category in a mixed order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:57:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:176:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category sales report stops one customer from erasing the category sales of another by refunding or cancelling",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-intruder.test.ts:44:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:57:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category sales report keeps category revenue at the seeded price after a customer and a stranger try to reprice a product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-intruder.test.ts:44:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:69:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category sales report refuses a category report request carrying both a customer and an admin authorization header",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:38:24)\n    at /tests/blind/alibi-intruder.test.ts:88:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category sales report rejects a bearer token of several thousand characters that begins with the admin token",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:38:24)\n    at /tests/blind/alibi-intruder.test.ts:97:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category sales report lets no negative, fractional, textual or enormous quantity reach the category figures",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-intruder.test.ts:44:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:111:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

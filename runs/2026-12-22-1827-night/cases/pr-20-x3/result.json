@@ -1,0 +1,140 @@
+{
+  "caseId": "pr-20-x3",
+  "pr": 20,
+  "pass": 3,
+  "title": "Page through my orders",
+  "issue": 19,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 13 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries accepts an offset above the largest limit and reaches the orders beyond the fiftieth",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3', 'o-4', …(48) ] to deeply equal [ 'o-52' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:43:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:56:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries leaves nothing for a second page when there are exactly as many orders as the largest limit",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be 50 // Object.is equality\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:44:27)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:64:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries returns only the last order one step before the end and none at the end when no limit is given",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3' ] to deeply equal [ 'o-3' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:43:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:72:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries returns just what remains when the limit reaches beyond the last order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3', 'o-4' ] to deeply equal [ 'o-3', 'o-4' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:43:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:80:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries keeps the first page the same when a newer order is placed",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3' ] to deeply equal [ 'o-1', 'o-2' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:43:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:88:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries still counts and pages an order of the caller after an admin refunds it",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ [ 'o-1', 'refunded' ], …(1) ] to deeply equal [ [ 'o-1', 'refunded' ] ]\n    at /tests/blind/alibi-prosecutor.test.ts:101:71\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, further boundaries rejects bad paging values even for a customer who has no orders",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:110:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through orders ignores identity headers that claim the paged list belongs to another customer",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at expectPage (/tests/blind/alibi-intruder.test.ts:61:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:82:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through orders does not hand one customer the page just served to another for the same query",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2' ] to deeply equal [ 'o-1' ]\n    at expectPage (/tests/blind/alibi-intruder.test.ts:60:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:89:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through orders does not accept a token sent in a cookie in place of the header when paging",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through orders keeps another customer order hidden when its address carries paging values",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through orders keeps an order with a forged owner out of the other customer pages and count",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be 2 // Object.is equality\n    at expectPage (/tests/blind/alibi-intruder.test.ts:61:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:114:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through orders rejects foreign digits and invisible or null characters in paging values",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:66:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:124:9\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 7,
+    "planted": 6,
+    "caught": 6,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.335804,
+  "startedAt": "2026-12-23T00:41:47.851Z",
+  "finishedAt": "2026-12-23T00:43:27.976Z"
+}

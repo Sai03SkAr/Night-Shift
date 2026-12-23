@@ -1,0 +1,138 @@
+{
+  "step": "witness",
+  "inputHash": "3d0d7ffe6bace6b71de724a1596a06f013eb398a829dfe46355be1b48e529d2e",
+  "at": "2026-12-22T19:16:27.241Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "order the same things again puts the lines of a past order into the caller cart and leaves stock and other carts alone",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:107:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again adds the ordered quantity to a line already in the cart and keeps unrelated lines",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at reorderOnTopOf (/tests/blind/alibi-prosecutor.test.ts:87:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:113:23\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again adds a line that brings the cart line exactly up to the remaining stock",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at reorderOnTopOf (/tests/blind/alibi-prosecutor.test.ts:87:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:121:28\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again skips the whole line that would be one above the remaining stock and still adds the rest",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 409 to be 200 // Object.is equality\n    at reorderOnTopOf (/tests/blind/alibi-prosecutor.test.ts:87:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:131:28\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again adds a line that brings the cart line to exactly 50",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ 'p-pen' ] to deeply equal [ 'p-pen', 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:144:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again skips the whole line that would make the cart line 51 and still adds the rest",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ 'p-pen' ] to deeply equal [ 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:154:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again skips an ordered line of more than 50 even when the cart does not hold that product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at reorderOnTopOf (/tests/blind/alibi-prosecutor.test.ts:87:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:162:23\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again lists added and skipped products in the order of the past order lines",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at reorderOnTopOf (/tests/blind/alibi-prosecutor.test.ts:87:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:172:23\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again prices the reordered lines at the current price rather than the price paid",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:187:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "order the same things again answers another customer and an admin with not found and changes no cart or stock",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:209:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order does not let another customer copy the lines of an order into their cart",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order does not let an admin reorder an order placed by a customer",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order refuses to reorder for a missing or malformed token and leaves the owner cart alone",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:59:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:93:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order prices a reorder on the server even when the client sends its own prices and lines",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:111:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order treats order ids shaped like paths, queries or object keys as unknown orders",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order answers a reorder of a huge order id with a client error",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

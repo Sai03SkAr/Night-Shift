@@ -1,0 +1,138 @@
+{
+  "step": "witness",
+  "inputHash": "4149a9354c1d5681b5d59792fec25bed4432d0e2b61f70f083c51ebb0c33586e",
+  "at": "2026-12-22T17:35:47.850Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order puts every line of a past order into the caller cart and reports them as added",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:106:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order adds the ordered quantity on top of a line already in the cart",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:118:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order adds a line that brings the cart line to exactly the remaining stock",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:131:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order skips a whole line that would pass the remaining stock by one and still adds the next line",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 409 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:146:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order adds a line that brings the cart line to exactly 50",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:162:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order skips a whole line that would make the cart line 51 and still adds the next line",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ 'p-pen' ] to deeply equal [ 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:178:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order lists added and skipped products in the order the past order had them",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:191:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order prices the reordered line at the price set after the order was placed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:208:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order refuses another customer as not found and leaves both carts alone",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at expectReorderRefused (/tests/blind/alibi-prosecutor.test.ts:88:39)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:218:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "reordering a past order refuses an admin as not found and leaves both carts alone",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at expectReorderRefused (/tests/blind/alibi-prosecutor.test.ts:88:39)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:223:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order does not let one customer reorder the order of another customer",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order does not let an admin reorder the order of a customer",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order does not let a caller without a valid token fill the cart of the order owner",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:52:24)\n    at /tests/blind/alibi-intruder.test.ts:89:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order prices a reorder at the current price and ignores forged money fields and lines",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:107:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order treats order ids that look like paths, queries or object keys as unknown orders",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on reordering a past order survives a huge order id and a huge broken body on reorder without a server error",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

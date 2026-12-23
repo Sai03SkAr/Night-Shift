@@ -1,0 +1,90 @@
+{
+  "step": "witness",
+  "inputHash": "e0d37ffc0b231f52a42dbd17b233a7a63262b90bfcff20dcdc37aee4a783fb1e",
+  "at": "2026-12-22T23:37:15.716Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "blind cross-examination of the GST invoice splits a total that divides evenly by 118 without any rounding drift",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectSplit (/tests/blind/alibi-prosecutor.test.ts:75:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:85:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "blind cross-examination of the GST invoice first charges one paisa of GST when a tiny total goes from three paise to four",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectSplit (/tests/blind/alibi-prosecutor.test.ts:75:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:94:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "blind cross-examination of the GST invoice splits the full price when a flat coupon stopped applying before checkout",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectSplit (/tests/blind/alibi-prosecutor.test.ts:75:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:107:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "blind cross-examination of the GST invoice stops serving an invoice that was already read once the order is refunded",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:115:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "blind cross-examination of the GST invoice does not hand the number of a refunded order to the next invoice",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:131:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "blind cross-examination of the GST invoice hides the invoice of an order the admin placed from a customer but not from the admin",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:143:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order invoice still hides an invoice from another customer after the owner and an admin have read it",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:48:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order invoice does not confirm another customer’s invoice to a HEAD request",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order invoice does not let an encoded order id or a trailing slash get round invoice ownership",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order invoice does not accept built-in object property names as a token for an invoice",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:36:24)\n    at /tests/blind/alibi-intruder.test.ts:75:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "step": "witness",
+  "inputHash": "0e7e360c74e73bef9f6bbdf6c1bcdfbf95aaa7dcb914aff23a5d366fac77890a",
+  "at": "2026-12-23T01:32:57.159Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination keeps the FLAT200 discount after an order is rejected because another customer took the stock",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at accept (/tests/blind/alibi-prosecutor.test.ts:63:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:92:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination keeps the discounted amounts on a refunded FLAT200 order, restores stock and reports no revenue",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected 37 to be 36 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:113:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination refuses FLAT200 for a small cart without disturbing the FLAT200 discount of another customer",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at accept (/tests/blind/alibi-prosecutor.test.ts:63:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:127:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination places the order with the earlier WELCOME10 discount after FLAT200 was refused",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:147:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination uses up a dormant FLAT200 when the order is placed, so the next large cart gets no discount",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at accept (/tests/blind/alibi-prosecutor.test.ts:63:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:155:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination recomputes WELCOME10 on a very large cart, through emptying it and filling it again",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "prosecutor",
+        "name": "FLAT200 cross-examination still treats WELCOME10 as case-sensitive",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the FLAT200 coupon does not let forged line prices on item requests qualify a small cart for FLAT200",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:49:24)\n    at expectBelowMinimum (/tests/blind/alibi-intruder.test.ts:54:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:76:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the FLAT200 coupon does not add the carts of other users together to reach the FLAT200 minimum",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:49:24)\n    at expectBelowMinimum (/tests/blind/alibi-intruder.test.ts:54:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:88:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the FLAT200 coupon keeps a discounted FLAT200 order out of the order lists of everyone but its owner",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at lampCartWithFlat (/tests/blind/alibi-intruder.test.ts:66:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:96:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the FLAT200 coupon does not resolve path-like product ids against the line that earns the FLAT200 discount",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at lampCartWithFlat (/tests/blind/alibi-intruder.test.ts:66:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:109:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

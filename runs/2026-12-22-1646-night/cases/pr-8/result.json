@@ -1,0 +1,156 @@
+{
+  "caseId": "pr-8",
+  "pr": 8,
+  "pass": 0,
+  "title": "Let customers cancel a recent order",
+  "issue": 6,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order cancels a placed order, restores every line and leaves the cart and other orders alone",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:115:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order allows cancelling at exactly thirty minutes after creation",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:133:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order refuses to cancel one millisecond after the window and changes nothing",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:147:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order rejects a second cancel both inside and after the window without restoring stock twice",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 36 to be 35 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:165:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order rejects cancelling a refunded order whether it is fresh or old",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:179:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order hides another customer's order and unknown orders from a cancel request",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:191:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order lets an admin cancel a customer's order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:204:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order rejects refunding a cancelled order while a refunded one still says already refunded",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:220:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order drops a cancelled order from the sales report count and revenue",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:232:76\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on order cancellation does not let another customer cancel an order",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:69:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on order cancellation hides the state of an expired or cancelled order from another customer",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:79:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on order cancellation refuses to cancel an order for a missing, unknown or malformed token",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:97:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on order cancellation ignores forged money fields and quantities sent with a cancellation",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:114:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on order cancellation treats path, query and code shaped order ids as unknown on cancel",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on order cancellation keeps the sales report closed to customers and anonymous callers after a cancellation",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:143:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 8,
+    "planted": 6,
+    "caught": 6,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.333763,
+  "startedAt": "2026-12-22T16:50:38.195Z",
+  "finishedAt": "2026-12-22T16:52:18.978Z"
+}

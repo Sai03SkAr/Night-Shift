@@ -1,0 +1,12 @@
+{
+  "step": "meaning",
+  "inputHash": "10d10735ac82f27fb83ee7d6f5ff09eb453a7dc96a638f314e1bea16374c843d",
+  "at": "2026-12-22T16:49:00.771Z",
+  "output": {
+    "failsOnParent": 7,
+    "planted": 6,
+    "caught": 6,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+  }
+}

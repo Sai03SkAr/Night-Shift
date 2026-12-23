@@ -1,0 +1,130 @@
+{
+  "step": "witness",
+  "inputHash": "d6c403c13cef1f65c560852c2507a496a640993deb93d94e5342fe12c58e17ac",
+  "at": "2026-12-22T17:27:00.217Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts the first and last millisecond of the range and nothing outside it",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectSales (/tests/blind/alibi-prosecutor.test.ts:73:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:93:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts everything from the start of the given day when only from is sent",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { orders: +0, revenuePaise: +0 } to deeply equal { orders: 3, revenuePaise: 32400 }\n    at expectSales (/tests/blind/alibi-prosecutor.test.ts:74:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:100:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts everything up to the end of the given day when only to is sent",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectSales (/tests/blind/alibi-prosecutor.test.ts:73:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:107:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report refuses impossible or badly written dates in either parameter",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: ?from=2026-02-30: expected 200 to be 422 // Object.is equality\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:79:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async expectInvalidDates (/tests/blind/alibi-prosecutor.test.ts:85:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:115:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report accepts real dates at month ends including a leap day",
+        "parent": "pass",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectSales (/tests/blind/alibi-prosecutor.test.ts:73:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:121:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report refuses a range that starts after it ends",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: ?from=2026-01-02&to=2026-01-01: expected 200 to be 422 // Object.is equality\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:79:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async expectInvalidDates (/tests/blind/alibi-prosecutor.test.ts:85:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:127:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts the whole of a single day when from and to are equal",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { orders: +0, revenuePaise: +0 } to deeply equal { orders: 2, revenuePaise: 22500 }\n    at expectSales (/tests/blind/alibi-prosecutor.test.ts:74:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:137:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report leaves refunded and cancelled orders out and changes no stock or cart",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectSales (/tests/blind/alibi-prosecutor.test.ts:73:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:153:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report still shows the report to admins only",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range refuses a customer who asks for a dated sales report",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range refuses a missing or malformed token on a dated sales report",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range checks the role before telling a customer anything about bad dates",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range rejects query, path and code shaped text given as a report date",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: from=2026-01-01'%20OR%20'1'%3D'1: expected { status: 200, code: undefined } to deeply equal { status: 422, code: 'invalid_input' }\n    at expectAll (/tests/blind/alibi-intruder.test.ts:28:67)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:73:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range answers impossible calendar dates with invalid input instead of crashing",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: from=2026-13-01: expected { status: 200, code: undefined } to deeply equal { status: 422, code: 'invalid_input' }\n    at expectAll (/tests/blind/alibi-intruder.test.ts:28:67)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:79:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range answers report dates thousands of characters long with invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: from=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: expected { status: 200, code: undefined } to deeply equal { status: 422, code: 'invalid_input' }\n    at expectAll (/tests/blind/alibi-intruder.test.ts:28:67)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:85:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

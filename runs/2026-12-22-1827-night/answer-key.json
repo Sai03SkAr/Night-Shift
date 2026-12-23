@@ -1,0 +1,128 @@
+[
+ {
+  "file": "src/reports/logic.ts",
+  "from": "!==",
+  "line": 28,
+  "mode": "new",
+  "pr": 10,
+  "proof": [
+   {
+    "body": "it('orders equal stock by product id, A to Z', async () => {\n    const app = createApp();\n    await placeOrder(app, 'token-alice', 'p-tea', 35);\n    const res = await call<LowStockBody>(app, 'GET', '/admin/reports/low-stock?threshold=5', {\n      token: 'token-admin',\n    });\n    expect(res.body.products.map((p) => p.id)).toEqual(['p-lamp', 'p-tea']);\n  });",
+    "file": "tests/reports.test.ts",
+    "title": "orders equal stock by product id, A to Z"
+   }
+  ],
+  "slug": "low-stock-report",
+  "to": "==="
+ },
+ {
+  "file": "src/products/routes.ts",
+  "from": ">",
+  "line": 49,
+  "mode": "new",
+  "pr": 36,
+  "proof": [
+   {
+    "body": "it('allows minPaise equal to maxPaise', async () => {\n    const res = await call<{ products: ProductBody[] }>(createApp(), 'GET', '/products?minPaise=9900&maxPaise=9900');\n    expect(res.status).toBe(200);\n    expect(res.body.products.map((p) => p.id)).toEqual(['p-book']);\n  });",
+    "file": "tests/products.test.ts",
+    "title": "allows minPaise equal to maxPaise"
+   }
+  ],
+  "slug": "price-range",
+  "to": ">="
+ },
+ {
+  "file": "src/cart/logic.ts",
+  "from": "===",
+  "line": 26,
+  "mode": "new",
+  "pr": 44,
+  "proof": [
+   {
+    "body": "it('skips a line whose cart quantity would exceed stock and keeps the cart line', async () => {\n    const app = createApp();\n    const id = await placeOrder(app, alice, 'p-lamp', 2);\n    await addToCart(app, alice, 'p-lamp', 2);\n    const res = await call<ReorderBody>(app, 'POST', `/orders/${id}/reorder`, { token: alice });\n    expect(res.status).toBe(200);\n    expect(res.body.added).toEqual([]);\n    expect(res.body.skipped).toEqual(['p-lamp']);\n    expect(res.body.cart.lines[0]?.quantity).toBe(2);\n  });",
+    "file": "tests/reorder.test.ts",
+    "title": "skips a line whose cart quantity would exceed stock and keeps the cart line"
+   },
+   {
+    "body": "it('skips a line that would go above 50 even when stock allows it', async () => {\n    const app = createApp();\n    await addToCart(app, alice, 'p-soap', 25);\n    await addToCart(app, alice, 'p-pen', 30);\n    const created = await call<{ id: string }>(app, 'POST', '/orders', { token: alice });\n    await addToCart(app, alice, 'p-soap', 25);\n    await addToCart(app, alice, 'p-pen', 30);\n    const res = await call<ReorderBody>(app, 'POST', `/orders/${created.body.id}/reorder`, { token: alice });\n    expect(res.body.added).toEqual(['p-soap']);\n    expect(res.body.skipped).toEqual(['p-pen']);\n    expect(res.body.cart.lines.find((line) => line.productId === 'p-soap')?.quantity).toBe(50);\n    expect(res.body.cart.lines.find((line) => line.productId === 'p-pen')?.quantity).toBe(30);\n  });",
+    "file": "tests/reorder.test.ts",
+    "title": "skips a line that would go above 50 even when stock allows it"
+   },
+   {
+    "body": "it('reports added and skipped in the order line order', async () => {\n    const app = createApp();\n    await addToCart(app, alice, 'p-pen', 1);\n    await addToCart(app, alice, 'p-lamp', 1);\n    await addToCart(app, alice, 'p-tea', 1);\n    const created = await call<{ id: string }>(app, 'POST', '/orders', { token: alice });\n    await addToCart(app, alice, 'p-lamp', 4);\n    const res = await call<ReorderBody>(app, 'POST', `/orders/${created.body.id}/reorder`, { token: alice });\n    expect(res.body.added).toEqual(['p-pen', 'p-tea']);\n    expect(res.body.skipped).toEqual(['p-lamp']);\n  });",
+    "file": "tests/reorder.test.ts",
+    "title": "reports added and skipped in the order line order"
+   }
+  ],
+  "slug": "reorder",
+  "to": "!=="
+ },
+ {
+  "file": "src/reports/routes.ts",
+  "from": "8",
+  "line": 42,
+  "mode": "new",
+  "pr": 38,
+  "proof": [
+   {
+    "body": "it('counts only orders created on the given UTC days, first and last day included', async () => {\n      const app = await seedAroundJanuary();\n      const res = await call<SalesBody>(app, 'GET', '/admin/reports/sales?from=2026-01-01&to=2026-01-31', {\n        token: 'token-admin',\n      });\n      expect(res.status).toBe(200);\n      expect(res.body).toEqual({ orders: 2, revenuePaise: 27000 });\n    });",
+    "file": "tests/reports.test.ts",
+    "title": "counts only orders created on the given UTC days, first and last day included"
+   },
+   {
+    "body": "it('uses to alone as an open-ended end', async () => {\n      const app = await seedAroundJanuary();\n      const res = await call<SalesBody>(app, 'GET', '/admin/reports/sales?to=2026-01-31', { token: 'token-admin' });\n      expect(res.body).toEqual({ orders: 3, revenuePaise: 31500 });\n    });",
+    "file": "tests/reports.test.ts",
+    "title": "uses to alone as an open-ended end"
+   }
+  ],
+  "slug": "sales-dates",
+  "to": "9"
+ },
+ {
+  "file": "src/reports/logic.ts",
+  "from": "===",
+  "line": 9,
+  "mode": "existing",
+  "pr": 26,
+  "proof": [
+   {
+    "body": "it('counts non-refunded orders only', async () => {\n    const app = createApp();\n    await placeOrder(app, 'token-alice', 'p-tea', 1);\n    const refunded = await placeOrder(app, 'token-bob', 'p-lamp', 1);\n    await placeOrder(app, 'token-bob', 'p-pen', 2);\n    await call(app, 'POST', `/orders/${refunded}/refund`, { token: 'token-bob' });\n    const res = await call<SalesBody>(app, 'GET', '/admin/reports/sales', { token: 'token-admin' });\n    expect(res.body).toEqual({ orders: 2, revenuePaise: 29000 });\n  });",
+    "file": "tests/reports.test.ts",
+    "title": "counts non-refunded orders only"
+   },
+   {
+    "body": "it('leaves cancelled orders out of the count and revenue', async () => {\n    const app = createApp();\n    await placeOrder(app, 'token-alice', 'p-tea', 1);\n    const cancelled = await placeOrder(app, 'token-bob', 'p-lamp', 1);\n    await call(app, 'POST', `/orders/${cancelled}/cancel`, { token: 'token-bob' });\n    const res = await call<SalesBody>(app, 'GET', '/admin/reports/sales', { token: 'token-admin' });\n    expect(res.body).toEqual({ orders: 1, revenuePaise: 25000 });\n  });",
+    "file": "tests/reports.test.ts",
+    "title": "leaves cancelled orders out of the count and revenue"
+   }
+  ],
+  "slug": "top-products",
+  "to": "!=="
+ },
+ {
+  "file": "src/shared/state.ts",
+  "from": "40",
+  "line": 83,
+  "mode": "existing",
+  "pr": 24,
+  "proof": [
+   {
+    "body": "it('sets the price and answers 200 with the product', async () => {\n    const app = createApp();\n    const res = await call<ProductBody>(app, 'PATCH', '/admin/products/p-tea/price', {\n      token: admin,\n      body: { pricePaise: 26000 },\n    });\n    expect(res.status).toBe(200);\n    expect(res.body).toEqual({ id: 'p-tea', name: 'Assam Tea', category: 'grocery', pricePaise: 26000, stock: 40 });\n    const product = await call<ProductBody>(app, 'GET', '/products/p-tea');\n    expect(product.body.pricePaise).toBe(26000);\n  });",
+    "file": "tests/product-price.test.ts",
+    "title": "sets the price and answers 200 with the product"
+   },
+   {
+    "body": "it('lists the six seeded products without authentication', async () => {\n    const res = await call<{ products: ProductBody[] }>(createApp(), 'GET', '/products');\n    expect(res.status).toBe(200);\n    expect(res.body.products.map((p) => p.id)).toEqual(['p-tea', 'p-rice', 'p-soap', 'p-lamp', 'p-book', 'p-pen']);\n    expect(res.body.products[0]).toEqual({\n      id: 'p-tea',\n      name: 'Assam Tea',\n      category: 'grocery',\n      pricePaise: 25000,\n      stock: 40,\n    });\n  });",
+    "file": "tests/products.test.ts",
+    "title": "lists the six seeded products without authentication"
+   },
+   {
+    "body": "it('lists products at or below the given threshold, lowest stock first', async () => {\n    const res = await call<LowStockBody>(createApp(), 'GET', '/admin/reports/low-stock?threshold=40', {\n      token: 'token-admin',\n    });\n    expect(res.body).toEqual({\n      threshold: 40,\n      products: [\n        { id: 'p-lamp', name: 'Desk Lamp', stock: 5 },\n        { id: 'p-rice', name: 'Basmati Rice', stock: 25 },\n        { id: 'p-tea', name: 'Assam Tea', stock: 40 },\n      ],\n    });\n  });",
+    "file": "tests/reports.test.ts",
+    "title": "lists products at or below the given threshold, lowest stock first"
+   }
+  ],
+  "slug": "wishlist",
+  "to": "41"
+ }
+]

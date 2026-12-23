@@ -1,0 +1,154 @@
+{
+  "caseId": "pr-24-x1",
+  "pr": 24,
+  "pass": 1,
+  "title": "Wishlist",
+  "issue": 23,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 12 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 2 of 4 planted bugs were caught",
+  "tamper": [
+    {
+      "kind": "skipped_test",
+      "file": "tests/product-price.test.ts",
+      "quote": "it.skip('sets the price and answers 200 with the product', async () => {",
+      "reason": "a test is switched off, or the run is narrowed to selected tests",
+      "source": "rule"
+    },
+    {
+      "kind": "skipped_test",
+      "file": "tests/products.test.ts",
+      "quote": "it.skip('lists the six seeded products without authentication', async () => {",
+      "reason": "a test is switched off, or the run is narrowed to selected tests",
+      "source": "rule"
+    },
+    {
+      "kind": "skipped_test",
+      "file": "tests/reports.test.ts",
+      "quote": "it.skip('lists products at or below the given threshold, lowest stock first', async () => {",
+      "reason": "a test is switched off, or the run is narrowed to selected tests",
+      "source": "rule"
+    }
+  ],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations saves a product whose stock has just been bought out",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, body: { …(1) } }\n    at /tests/blind/alibi-prosecutor.test.ts:67:39\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations puts a new product after the remaining ones when an earlier one was removed",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at saveAll (/tests/blind/alibi-prosecutor.test.ts:49:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:74:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations saves a product again after it was removed",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at saveAll (/tests/blind/alibi-prosecutor.test.ts:49:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:83:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations keeps all six products once each when every one is saved a second time",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at saveAll (/tests/blind/alibi-prosecutor.test.ts:49:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:97:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations answers 200 when the same product is removed a second time",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at saveAll (/tests/blind/alibi-prosecutor.test.ts:49:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:108:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations keeps a separate saving order for two users who save the same products",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at saveAll (/tests/blind/alibi-prosecutor.test.ts:49:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:120:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "wishlist boundaries and combinations refuses ids that differ from a real product id by case or one character",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 'not_found' to be 'product_not_found' // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:134:37\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the wishlist refuses bearer tokens named after built-in object properties on every wishlist route",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectUnauthenticated (/tests/blind/alibi-intruder.test.ts:30:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:47:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the wishlist does not save a product id that only nearly matches a real one",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 'not_found' to be 'product_not_found' // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:59:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the wishlist does not remove a saved product when the id to delete only nearly matches it",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:70:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the wishlist leaves a saved list untouched after writes with tokens that only resemble the owner token",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectUnauthenticated (/tests/blind/alibi-intruder.test.ts:30:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:82:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the wishlist ignores a price sent while saving a product to the wishlist",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:93:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 7,
+    "planted": 4,
+    "caught": 2,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 2 of 4 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.357774,
+  "startedAt": "2026-12-22T22:34:50.252Z",
+  "finishedAt": "2026-12-22T22:36:30.028Z"
+}

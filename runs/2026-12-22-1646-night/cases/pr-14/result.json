@@ -1,0 +1,156 @@
+{
+  "caseId": "pr-14",
+  "pr": 14,
+  "pass": 0,
+  "title": "Sort products by price",
+  "issue": 13,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 4 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price lists every product from cheapest to most expensive for price_asc",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-pen', 'p-soap', 'p-book', …(3) ]\n    at /tests/blind/alibi-prosecutor.test.ts:78:51\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price lists every product from most expensive to cheapest for price_desc",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-lamp', 'p-tea', 'p-rice', …(3) ]\n    at /tests/blind/alibi-prosecutor.test.ts:85:51\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price leaves stock, carts and orders as they were when a sorted list is read",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 200, 98, 60, 25, 41, 5 ] to deeply equal [ 200, 98, 60, 25, 40, 5 ]\n    at /tests/blind/alibi-prosecutor.test.ts:99:55\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price rejects empty, misspelled and differently cased sort values",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { query: '?sort=', status: 200, …(1) } to deeply equal { query: '?sort=', status: 422, …(1) }\n    at expectInvalidInput (/tests/blind/alibi-prosecutor.test.ts:62:73)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:115:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price rejects a bad sort value even when a category filter is given",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { …(3) } to deeply equal { …(3) }\n    at expectInvalidInput (/tests/blind/alibi-prosecutor.test.ts:62:73)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:122:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price sorts only the products of the requested category",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice' ] to deeply equal [ 'p-rice', 'p-tea' ]\n    at /tests/blind/alibi-prosecutor.test.ts:129:68\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price returns an empty sorted list for a category that no product has",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price keeps seed order when no sort is given, with or without a category",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price still lists products in seed order after sorted requests on the same app",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ 41, 25, 100, 5, 60, 200 ] to deeply equal [ 40, 25, 100, 5, 60, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:158:54\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing rejects built-in object property names used as a sort order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: __proto__: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:33:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async expectAllInvalidSorts (/tests/blind/alibi-intruder.test.ts:40:5)\n    at async /tests/blind/alibi-intruder.test.ts:47:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing rejects sort values shaped like code, paths, queries or near misses",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:33:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async expectAllInvalidSorts (/tests/blind/alibi-intruder.test.ts:40:5)\n    at async /tests/blind/alibi-intruder.test.ts:52:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing answers a sort value of several thousand characters with invalid input",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: price_ascprice_ascprice_ascprice_ascpric: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:33:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:66:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing answers a broken percent escape in the sort value with invalid input",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: %E0%A4%A: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:33:47)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:72:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing keeps seeded prices when a sorted listing request carries client prices",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing matches no product when a sorted listing gets a category shaped like a path or property",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 6,
+    "planted": 6,
+    "caught": 4,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 4 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.323118,
+  "startedAt": "2026-12-22T16:55:31.020Z",
+  "finishedAt": "2026-12-22T16:57:15.723Z"
+}

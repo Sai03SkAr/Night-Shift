@@ -1,0 +1,6 @@
+Alibi morning report: Sai03SkAr/corner-shop, 2026-12-23
+12 broken, 1 disputed. The coffee can't wait.
+24 pull requests questioned, 13 need you
+Proven 11, broken 12, disputed 1, unproven 0. Tampered 2, fixes ready 1.
+Ran 7.2 hours, 1 restarts, cost $29.09.
+Alibi never merges. Check the log: npm run verify-log -- runs/2026-12-22-1827-night

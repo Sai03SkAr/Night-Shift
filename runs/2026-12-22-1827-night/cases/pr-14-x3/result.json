@@ -1,0 +1,127 @@
+{
+  "caseId": "pr-14-x3",
+  "pr": 14,
+  "pass": 3,
+  "title": "Sort products by price",
+  "issue": 13,
+  "verdict": "disputed",
+  "security": false,
+  "reason": "\"sorting products by price, further boundaries keeps the low stock report ordered by stock after a price sorted listing\" fails, and the judge could not tell whether the code or the test is wrong: The expected result matches API.md: stock <= 60 gives lamp 5, rice 25, tea 40, book 60 (soap 100 and pen 200 are excluded), yet the report returned p-book first after a price-sorted listing. The issue it…",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "sorting products by price, further boundaries keeps the low stock report ordered by stock after a price sorted listing",
+      "decision": "unclear",
+      "quote": "Products are ordered by stock, lowest first; equal stock is ordered by product id, A to Z.",
+      "reason": "The expected result matches API.md: stock <= 60 gives lamp 5, rice 25, tea 40, book 60 (soap 100 and pen 200 are excluded), yet the report returned p-book first after a price-sorted listing. The issue itself says nothing about the low-stock report, so this looks like a regression of documented behaviour rather than a clear breach of the issue's promise.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries moves each whole product record when listing most expensive first",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-lamp', …(4) }, …(5) ] to deeply equal [ { id: 'p-lamp', …(4) }, …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:69:22\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries lists cheapest first with restored stock after a sold out order is cancelled",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ [ 'p-pen', 200 ], …(5) ] to deeply equal [ [ 'p-pen', 200 ], …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:86:64\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries refuses a sort parameter written without an equals sign",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:102:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries keeps a sold out product first in its own category when sorting most expensive first",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ [ 'p-soap', 100 ], [ 'p-lamp', +0 ] ] to deeply equal [ [ 'p-lamp', +0 ], [ 'p-soap', 100 ] ]\n    at /tests/blind/alibi-prosecutor.test.ts:112:79\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries lists a category in seed order right after that same category was sorted",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice' ] to deeply equal [ 'p-rice', 'p-tea' ]\n    at /tests/blind/alibi-prosecutor.test.ts:122:49\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries keeps the low stock report ordered by stock after a price sorted listing",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected [ [ 'p-book', 60 ], …(3) ] to deeply equal [ [ 'p-lamp', 5 ], …(3) ]\n    at /tests/blind/alibi-prosecutor.test.ts:142:80\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price, further boundaries keeps the order history oldest first after a most expensive first listing",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing refuses a sort parameter given as a bare flag with no equals sign",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalidInput (/tests/blind/alibi-intruder.test.ts:28:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:35:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing refuses an unknown sort value hidden behind a percent encoded parameter name",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalidInput (/tests/blind/alibi-intruder.test.ts:28:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:42:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing refuses hundreds of repeated unknown sort parameters without crashing",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalidInput (/tests/blind/alibi-intruder.test.ts:28:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:48:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on sorting the product listing never merges two conflicting category values into a wider sorted listing",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.367979,
+  "startedAt": "2026-12-23T00:26:38.312Z",
+  "finishedAt": "2026-12-23T00:28:21.206Z"
+}

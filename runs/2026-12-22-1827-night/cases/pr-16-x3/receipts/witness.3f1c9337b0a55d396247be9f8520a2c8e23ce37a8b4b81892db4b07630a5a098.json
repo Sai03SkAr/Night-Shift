@@ -1,0 +1,90 @@
+{
+  "step": "witness",
+  "inputHash": "3f1c9337b0a55d396247be9f8520a2c8e23ce37a8b4b81892db4b07630a5a098",
+  "at": "2026-12-23T00:34:55.227Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "address book cross-examination saves only five addresses when six are sent at the same time",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 404, 404, 404, 404, 404, 404 ] to deeply equal [ 201, 201, 201, 201, 201, 409 ]\n    at /tests/blind/alibi-prosecutor.test.ts:60:22\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "address book cross-examination lets only one of two simultaneous deletes of the same address succeed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 404, 404 ] to deeply equal [ 204, 404 ]\n    at /tests/blind/alibi-prosecutor.test.ts:72:22\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "address book cross-examination keeps the address list the same after the customer places and cancels an order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at list (/tests/blind/alibi-prosecutor.test.ts:50:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:86:12\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "address book cross-examination continues the id count after every address of every user has been deleted",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 204 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:97:62\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "address book cross-examination rejects six character pincodes that only look like numbers",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: 1e5000: expected 404 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:110:37\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "address book attacks refuses lookalike and built-in-name credentials on every address route",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:63:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "address book attacks does not let Bob use up the address limit of Alice by naming her as owner",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:88:51\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "address book attacks answers a body that is not a JSON object with a client error and saves nothing",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:55:24)\n    at /tests/blind/alibi-intruder.test.ts:101:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "address book attacks rejects a pincode written with digits from another script",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:55:24)\n    at /tests/blind/alibi-intruder.test.ts:113:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "address book attacks treats a very long id that starts like a real one as unknown",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:121:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

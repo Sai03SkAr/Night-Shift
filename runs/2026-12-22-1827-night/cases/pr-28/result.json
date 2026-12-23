@@ -1,0 +1,159 @@
+{
+  "caseId": "pr-28",
+  "pr": 28,
+  "pass": 0,
+  "title": "Search products by name",
+  "issue": 27,
+  "verdict": "broken",
+  "security": false,
+  "reason": "\"search products by name finds a name containing the text whatever the letter case of either\" (and 1 more) fails on the merge commit, and the promise says \"Public. `200 { \"products\": [Product, ...] }` in seed order, with current stock.\": The expected product matches the seed data, and no order has run, so current stock is 40 - 0 = 40; only Assam Tea contains 'tea'. The failure message truncates t…",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "search products by name finds a name containing the text whatever the letter case of either",
+      "decision": "code_wrong",
+      "quote": "Public. `200 { \"products\": [Product, ...] }` in seed order, with current stock.",
+      "reason": "The expected product matches the seed data, and no order has run, so current stock is 40 - 0 = 40; only Assam Tea contains 'tea'. The failure message truncates the differing field, but the returned p-tea object does not match this required product.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "search products by name leaves the cart and the stock as they were after a search",
+      "decision": "code_wrong",
+      "quote": "Adding to a cart never changes product stock.",
+      "reason": "After adding 2 teas to the cart, stock is still 40 - 0 = 40 (cart total 2 × 25000 = 50000), but the search returned 41.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "search products by name finds a name containing the text whatever the letter case of either",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) } ] to deeply equal [ { id: 'p-tea', …(4) } ]\n    at /tests/blind/alibi-prosecutor.test.ts:52:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name lists several matches in seed order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-tea', 'p-rice', 'p-soap', …(1) ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:32:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:64:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name leaves the cart and the stock as they were after a search",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected [ 41 ] to deeply equal [ 40 ]\n    at /tests/blind/alibi-prosecutor.test.ts:78:65\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name trims surrounding spaces before matching and before counting the length",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-tea' ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:32:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:87:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name accepts search text of exactly one and exactly fifty characters",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-lamp', 'p-book' ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:32:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:95:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name rejects search text that is empty, blank or fifty-one characters long",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:102:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name treats a dot and an asterisk as ordinary characters",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal []\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:32:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:111:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name applies the name search together with the category and the sort",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-pen', 'p-soap', 'p-book', …(3) ] to deeply equal [ 'p-soap', 'p-rice', 'p-tea', …(1) ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:32:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:122:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "search products by name answers success with an empty list when nothing matches",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [] }\n    at /tests/blind/alibi-prosecutor.test.ts:132:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on product name search refuses a search text of several thousand characters",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectRejected (/tests/blind/alibi-intruder.test.ts:24:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:37:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on product name search refuses a search text that is blank or one character too long",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectRejected (/tests/blind/alibi-intruder.test.ts:24:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:42:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on product name search treats regular expression syntax in the search text as plain characters",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatch (/tests/blind/alibi-intruder.test.ts:31:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:49:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on product name search treats path, query and code shaped search text as plain characters",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatch (/tests/blind/alibi-intruder.test.ts:31:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:56:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on product name search survives broken percent encoding and repeated search parameters without a server error",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "needs_person",
+    "rounds": 2,
+    "prUrl": "https://github.com/Sai03SkAr/corner-shop/pull/51",
+    "gate": null,
+    "note": "An existing test expects the opposite of the locked tests, so the fix is in a draft pull request. A person must decide which test is right."
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.682743,
+  "startedAt": "2026-12-22T18:51:41.827Z",
+  "finishedAt": "2026-12-22T18:54:08.874Z"
+}

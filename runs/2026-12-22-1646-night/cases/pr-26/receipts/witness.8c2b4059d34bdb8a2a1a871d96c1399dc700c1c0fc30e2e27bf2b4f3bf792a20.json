@@ -1,0 +1,130 @@
+{
+  "step": "witness",
+  "inputHash": "8c2b4059d34bdb8a2a1a871d96c1399dc700c1c0fc30e2e27bf2b4f3bf792a20",
+  "at": "2026-12-22T17:07:15.258Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report lists products with their id, name and units, most units first",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:95:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report leaves stock, carts, orders and the sales report unchanged when the report is read",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ …(4) ] to match object [ { products: [ …(6) ] }, …(3) ]\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at /tests/blind/alibi-prosecutor.test.ts:107:20\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report adds up units across every placed order from every user and ignores carts",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:123:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report does not count the units of refunded or cancelled orders",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:134:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report orders products with equal units by product id from A to Z",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:142:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report leaves out products that have sold no units",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:149:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report returns only the top three products when no limit is given",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:159:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report accepts limits from 1 to 20 and returns no more than that many products",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:167:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report rejects a limit that is not an integer from 1 to 20",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ '0', 404, 'not_found' ] to deeply equal [ '0', 422, 'invalid_input' ]\n    at /tests/blind/alibi-prosecutor.test.ts:177:60\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "best-sellers report forbids customers from reading the report whatever limit they send",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 404, 'not_found' ] to deeply equal [ 403, 'forbidden' ]\n    at /tests/blind/alibi-prosecutor.test.ts:188:55\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the best-sellers report refuses signed-in customers who ask for the best-sellers report",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: token-alice: expected { status: 404, code: 'not_found' } to deeply equal { status: 403, code: 'forbidden' }\n    at /tests/blind/alibi-intruder.test.ts:42:79\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the best-sellers report refuses missing, malformed and unknown credentials on the best-sellers report",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: undefined: expected { status: 404, code: 'not_found' } to deeply equal { Object (status, code) }\n    at /tests/blind/alibi-intruder.test.ts:62:78\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the best-sellers report checks who is calling the report before it looks at a bad limit",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, code: 'not_found' } to deeply equal { status: 403, code: 'forbidden' }\n    at /tests/blind/alibi-intruder.test.ts:71:65\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the best-sellers report rejects out-of-range, non-integer and huge report limits",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, code: 'not_found' } to deeply equal { status: 422, code: 'invalid_input' }\n    at expectAdminRejects (/tests/blind/alibi-intruder.test.ts:32:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:78:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the best-sellers report treats a report limit that looks like code, a path or a query as invalid",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: 10+10: expected { status: 404, code: 'not_found' } to deeply equal { status: 422, code: 'invalid_input' }\n    at expectAdminRejects (/tests/blind/alibi-intruder.test.ts:32:41)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:83:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

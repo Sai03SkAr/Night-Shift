@@ -1,0 +1,159 @@
+{
+  "caseId": "pr-42",
+  "pr": 42,
+  "pass": 0,
+  "title": "Add the expiring coupon NEWYEAR25",
+  "issue": 41,
+  "verdict": "disputed",
+  "security": false,
+  "reason": "\"NEWYEAR25 expiring coupon rejects checkout with an expired coupon without creating an order or touching stock or carts\" fails, and the judge could not tell whether the code or the test is wrong: With no order, the documented stock is 40 - 0 = 40, but the code returned 41; all three failures being one unit high suggests a different starting stock rather than a change made by the rejected checkout…",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "NEWYEAR25 expiring coupon rejects checkout with an expired coupon without creating an order or touching stock or carts",
+      "decision": "unclear",
+      "quote": "`POST /orders` with an expired coupon on the cart gives `409 coupon_expired`; no order is created, stock is unchanged and the cart is kept.",
+      "reason": "With no order, the documented stock is 40 - 0 = 40, but the code returned 41; all three failures being one unit high suggests a different starting stock rather than a change made by the rejected checkout. The promise only says stock is unchanged, while API.md documents 40 and the promise does not alter it, so a fair reader could fault either the code or the test's fixed baseline.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "NEWYEAR25 expiring coupon lets the other coupons work as before once NEWYEAR25 has expired",
+      "decision": "unclear",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "The test's arithmetic matches API.md (4 × 25000 = 100000, 100000 - 20000 = 80000, stock 40 - 4 = 36), but the code left 37, consistent with a starting stock of 41. The promise says nothing about seed stock, yet it also does not change the documented 40, so fault could lie with the code or with the test's assumed baseline.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "attacks on the NEWYEAR25 coupon routes refuses to check out at the old discount after the coupon expired on the cart",
+      "decision": "unclear",
+      "quote": "`POST /orders` with an expired coupon on the cart gives `409 coupon_expired`; no order is created, stock is unchanged and the cart is kept.",
+      "reason": "With no order, the documented stock is 40 - 0 = 40, but the code returned 41, which is consistent with a different starting stock rather than the rejected checkout changing it. The promise only requires unchanged stock, while the absolute value 40 comes from API.md, so a fair reader could go either way.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon takes a quarter off the whole subtotal and rounds the discount down",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:103:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon still discounts the cart and the order at the very last valid millisecond",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:113:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon refuses to apply the coupon one millisecond too late and keeps the earlier coupon",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:130:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon keeps showing an expired coupon on the cart with no discount",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at aliceWithExpiredCoupon (/tests/blind/alibi-prosecutor.test.ts:88:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:139:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon rejects checkout with an expired coupon without creating an order or touching stock or carts",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:157:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon lets the other coupons work as before once NEWYEAR25 has expired",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 37 to be 36 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:179:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "NEWYEAR25 expiring coupon lets another coupon replace an expired one and then check out",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at aliceWithExpiredCoupon (/tests/blind/alibi-prosecutor.test.ts:88:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:184:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the NEWYEAR25 coupon routes ignores money fields sent with the new coupon at apply time and at checkout",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:68:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the NEWYEAR25 coupon routes refuses to apply an expired coupon when the client sends its own clock and expiry",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:87:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the NEWYEAR25 coupon routes refuses to check out at the old discount after the coupon expired on the cart",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:107:32\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the NEWYEAR25 coupon routes treats path, object-key and look-alike coupon codes as unknown coupons",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the NEWYEAR25 coupon routes rejects wrongly typed and oversized coupon codes without a server error",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the NEWYEAR25 coupon routes keeps one customer from reading, using or replacing the coupon cart of another",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at applyCoupon (/tests/blind/alibi-intruder.test.ts:52:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:140:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.560929,
+  "startedAt": "2026-12-22T17:31:38.278Z",
+  "finishedAt": "2026-12-22T17:33:50.967Z"
+}

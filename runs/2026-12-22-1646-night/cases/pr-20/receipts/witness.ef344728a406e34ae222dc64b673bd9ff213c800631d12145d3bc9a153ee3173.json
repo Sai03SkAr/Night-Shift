@@ -1,0 +1,122 @@
+{
+  "step": "witness",
+  "inputHash": "ef344728a406e34ae222dc64b673bd9ff213c800631d12145d3bc9a153ee3173",
+  "at": "2026-12-22T17:02:12.856Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders returns the requested slice of only the caller orders, oldest first",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, …(2) }\n    at /tests/blind/alibi-prosecutor.test.ts:76:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders counts every order of the caller in total and nobody else orders",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, ids: [ 'o-1' ], …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:86:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders keeps cancelled and refunded orders in the total",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, ids: [ 'o-3' ], …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:99:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders includes the total when no paging is asked for, even with no orders",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, …(2) }\n    at /tests/blind/alibi-prosecutor.test.ts:108:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders accepts the smallest and largest limit and an offset of zero",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, ids: [ 'o-1' ], …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:117:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders refuses a limit or offset outside the allowed integers",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { query: 'limit=0', …(2) }, …(9) ] to deeply equal [ { query: 'limit=0', …(2) }, …(9) ]\n    at /tests/blind/alibi-prosecutor.test.ts:144:21\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders returns all remaining orders without a limit and starts at the oldest without an offset",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, …(2) }\n    at /tests/blind/alibi-prosecutor.test.ts:152:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders gives an empty list and the full total for an offset past the end",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, ids: [ 'o-3' ], …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:162:42\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders leaves the cart, the stock and the orders unchanged when paging",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 200, …(2) } to deeply equal { status: 200, ids: [ 'o-2' ], …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:173:50\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders never pages another customer into my list or my total",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at expectBobPage (/tests/blind/alibi-intruder.test.ts:50:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:63:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders ignores query parameters that name another customer",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at expectBobPage (/tests/blind/alibi-intruder.test.ts:50:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:72:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders refuses to page orders without a valid token",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders rejects paging values that look like paths, queries or code",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-intruder.test.ts:55:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:91:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders rejects out-of-range, mistyped and oversized paging values",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-intruder.test.ts:55:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:100:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

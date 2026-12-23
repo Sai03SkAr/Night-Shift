@@ -1,0 +1,159 @@
+{
+  "caseId": "pr-48",
+  "pr": 48,
+  "pass": 0,
+  "title": "Remove a coupon from the cart",
+  "issue": 47,
+  "verdict": "broken",
+  "security": false,
+  "reason": "\"removing a coupon from the cart leaves another customer coupon and the product stock as they were\" fails on the merge commit, and the promise says \"It changes only the caller's cart.\": Product stock is not part of the caller's cart, so removing a coupon must not change it. p-tea is seeded at 40 and adding to a cart never changes stock (no order was placed), so 40 + 0 = 40, but the code returned …",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "removing a coupon from the cart leaves another customer coupon and the product stock as they were",
+      "decision": "code_wrong",
+      "quote": "It changes only the caller's cart.",
+      "reason": "Product stock is not part of the caller's cart, so removing a coupon must not change it. p-tea is seeded at 40 and adding to a cart never changes stock (no order was placed), so 40 + 0 = 40, but the code returned 41.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart removes a flat coupon from a cart sitting exactly on the coupon minimum",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectRemoved (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:88:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart removes a coupon that gives no discount because the cart fell below its minimum",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectRemoved (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:100:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart removes a coupon that expired while it was on the cart",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectRemoved (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:114:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart removes a coupon from a cart that has no lines",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectRemoved (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:122:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart refuses with no_coupon when a coupon was never applied, whether the cart is empty or not",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectNoCouponError (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:128:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart refuses a second removal with no_coupon",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectRemoved (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:139:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart keeps every cart line with the same order and quantity",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to deeply equal [ { productId: 'p-soap', …(4) }, …(1) ]\n    at /tests/blind/alibi-prosecutor.test.ts:157:32\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart lets the same or another coupon be applied after a removal",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectRemoved (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:166:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart leaves another customer coupon and the product stock as they were",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:190:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "removing a coupon from the cart does not remove another customer coupon when the caller has none",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectNoCouponError (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:199:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on removing a coupon from the cart removing a coupon leaves the coupon of another customer in place",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:54:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on removing a coupon from the cart naming another customer in the query and body does not remove their coupon",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:72:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on removing a coupon from the cart a missing or unknown token cannot remove the coupon of a customer",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:84:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on removing a coupon from the cart money fields sent while removing a coupon do not change the cart totals",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:99:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on removing a coupon from the cart broken or oversized bodies on coupon removal never cause a server error",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "failed",
+    "rounds": 3,
+    "prUrl": null,
+    "gate": null,
+    "note": "tirion did not finish the fix (failed): **I couldn't make the failing test pass within the rules, so I left the code unchanged.** Typecheck passes, but `npm test` still has that one failure (336 passed, 1 failed, 3 skipped).\n\n**Cause:** the failure isn't in coupon removal. The other assertions in that test pass, including Bob's cart being unchanged. It fails only because `p-tea` is seeded with stock 41 (`src/shared/state.ts:92`), and two tests disagree about that number on a freshly seeded app:\n\n| Source | Expected `p-tea` stock |\n| --- | --- |\n| `tests/blind/pr-48.prosecutor.test.ts:190` (locked) | 40 |\n| Seed table in `API.md` | 40 |\n| `tests/coupons.test.ts:250` (existing) | 41 |\n\nI tried changing the seed to 40: the blind test passed, but `tests/coupons.test.ts:250` then failed with `expected 40 to be 41`. I put it back to 41. Passing both would mean special-casing one of the tests, which the rules forbid.\n\n**What someone with permission to edit tests should do:**\n1. Change the seed at `src/shared/state.ts:92` to 40, as `API.md` says.\n2. Change the expectation at `tests/coupons.test.ts:250` from 41 to 40.\n3. Look at the three skipped tests in `products.test.ts`, `product-price.test.ts` and `reports.test.ts`. Each expects stock 40, so they may have been skipped to hide this mismatch. I haven't run them.\n\n**I made no code change, and the task isn't complete: one test still fails.** It was already failing before I started. I tried one temporary edit and reverted it.\n\n**Checks:** `npm run typecheck` passes. `npm test` shows 336 passed, 1 failed and 3 skipped.\n\n**Why it fails:** the failing test, `tests/blind/pr-48.prosecutor.test.ts:190`, expects a fresh app to have 40 of `p-tea`, but `src/shared/state.ts:92` seeds 41. `API.md` also says 40. However, the existing test `tests/coupons.test.ts:250` expects 41.\n\nWhen I set the seed to 40, the failing test passed and the existing one failed instead. I couldn't satisfy both without special-casing a test, which your rules forbid.\n\n**What you need to decide:** which stock figure is right. I recommend 40, to match `API.md`. That needs someone allowed to edit tests to:\n1. Set the seed at `src/shared/state.ts:92` to 40.\n2. Change the expected value at `tests/coupons.test.ts:250` to 40.\n3. Check the three skipped tests in `products.test.ts`, `product-price.test.ts` and `reports.test.ts`. They also expect 40, and I haven't run them."
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 1.032284,
+  "startedAt": "2026-12-22T17:55:26.745Z",
+  "finishedAt": "2026-12-22T17:58:58.364Z"
+}

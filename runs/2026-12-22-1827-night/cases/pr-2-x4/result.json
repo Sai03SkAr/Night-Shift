@@ -1,0 +1,108 @@
+{
+  "caseId": "pr-2-x4",
+  "pr": 2,
+  "pass": 4,
+  "title": "Filter products by category",
+  "issue": 1,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 9 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "category filter boundaries and combinations shows reduced stock in the grocery and stationery lists after one order spanning several categories",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { products: [ { …(5) }, { …(5) } ] } to deeply equal { products: [ { …(5) }, { …(5) } ] }\n    at expectList (/tests/blind/alibi-prosecutor.test.ts:67:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:82:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "category filter boundaries and combinations shows full stock in the home list while two carts hold home products",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [ { …(5) }, { …(5) } ] }\n    at expectList (/tests/blind/alibi-prosecutor.test.ts:67:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:97:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "category filter boundaries and combinations does not filter carts, orders or a single product when they carry a category parameter",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at /tests/blind/alibi-prosecutor.test.ts:131:22\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "category filter boundaries and combinations answers near misses of the grocery and stationery names with an empty list",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [] }\n    at expectList (/tests/blind/alibi-prosecutor.test.ts:67:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:139:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "category filter boundaries and combinations lists every product with current stock after an empty category has been refused",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [ { …(5) }, …(5) ] }\n    at expectList (/tests/blind/alibi-prosecutor.test.ts:67:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:151:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter ignores prototype shaped parameter names and leaves later listings unpolluted",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-soap', 'p-lamp' ]\n    at expectList (/tests/blind/alibi-intruder.test.ts:30:24)\n    at /tests/blind/alibi-intruder.test.ts:45:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter never combines two conflicting category values into a wider listing",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 3 to be less than or equal to 1\n    at /tests/blind/alibi-intruder.test.ts:60:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter survives broken percent encoding in parameter names next to a real category",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-soap', 'p-lamp' ]\n    at expectList (/tests/blind/alibi-intruder.test.ts:30:24)\n    at /tests/blind/alibi-intruder.test.ts:70:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the category filter refuses an empty category even when the parameter name is percent encoded",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:78:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 4,
+    "planted": 2,
+    "caught": 2,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 2 of 2 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.312551,
+  "startedAt": "2026-12-23T01:17:16.100Z",
+  "finishedAt": "2026-12-23T01:18:55.063Z"
+}

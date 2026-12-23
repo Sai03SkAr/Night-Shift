@@ -1,0 +1,148 @@
+{
+  "caseId": "pr-7-x1",
+  "pr": 7,
+  "pass": 1,
+  "title": "Add the FLAT200 coupon",
+  "issue": 5,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 14 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 5 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination takes only 20000 paise off when FLAT200 follows WELCOME10 and is entered twice",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:85:12\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination counts a FLAT200 order at its discounted total in the admin sales report",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async appWithFlatAtMinimum (/tests/blind/alibi-prosecutor.test.ts:75:3)\n    at async /tests/blind/alibi-prosecutor.test.ts:91:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination refuses to reapply FLAT200 to a shrunken cart and leaves the earlier FLAT200 on it",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async appWithFlatAtMinimum (/tests/blind/alibi-prosecutor.test.ts:75:3)\n    at async /tests/blind/alibi-prosecutor.test.ts:101:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination does not remember a refused FLAT200 once the cart later reaches the minimum",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:59:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:111:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination keeps FLAT200 on a completely emptied cart with a zero total rather than a negative one",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async appWithFlatAtMinimum (/tests/blind/alibi-prosecutor.test.ts:75:3)\n    at async /tests/blind/alibi-prosecutor.test.ts:117:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination brings the FLAT200 discount back after each of two separate falls below the minimum",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:126:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination charges the discounted price when ordering a cart that fell and then rose again",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async appWithFlatAtMinimum (/tests/blind/alibi-prosecutor.test.ts:75:3)\n    at async /tests/blind/alibi-prosecutor.test.ts:135:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "FLAT200 cross-examination lets WELCOME10 replace a dormant FLAT200 and stay at ten percent when the cart rises",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at cartCall (/tests/blind/alibi-prosecutor.test.ts:37:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async appWithFlatAtMinimum (/tests/blind/alibi-prosecutor.test.ts:75:3)\n    at async /tests/blind/alibi-prosecutor.test.ts:145:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the FLAT200 coupon does not apply FLAT200 to a cart for a caller with a missing or malformed token",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the FLAT200 coupon answers broken and non-object coupon bodies with a client error",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the FLAT200 coupon does not accept look-alike spellings of FLAT200",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the FLAT200 coupon does not arm a refused FLAT200 to apply itself once the cart grows",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:56:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:123:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the FLAT200 coupon does not stack FLAT200 with itself or with an earlier WELCOME10",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at applyCoupon (/tests/blind/alibi-intruder.test.ts:51:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:134:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the FLAT200 coupon does not carry a used FLAT200 into the next cart even after the order is refunded",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at applyCoupon (/tests/blind/alibi-intruder.test.ts:51:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:144:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 8,
+    "planted": 6,
+    "caught": 5,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 5 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.370529,
+  "startedAt": "2026-12-22T21:51:45.400Z",
+  "finishedAt": "2026-12-22T21:53:31.374Z"
+}

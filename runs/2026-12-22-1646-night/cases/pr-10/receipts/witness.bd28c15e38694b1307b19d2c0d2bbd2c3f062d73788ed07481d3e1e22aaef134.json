@@ -1,0 +1,114 @@
+{
+  "step": "witness",
+  "inputHash": "bd28c15e38694b1307b19d2c0d2bbd2c3f062d73788ed07481d3e1e22aaef134",
+  "at": "2026-12-22T16:53:49.354Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "low-stock report returns the threshold and only id, name and stock, leaving stock and carts as they were",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 41, 25, 100, 5, 60, 200 ] to deeply equal [ 40, 25, 100, 5, 60, 200 ]\n    at /tests/blind/alibi-prosecutor.test.ts:75:69\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report includes a product whose stock equals the threshold and leaves it out one below",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at listedIds (/tests/blind/alibi-prosecutor.test.ts:60:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:84:12\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report uses a threshold of 10 when none is given, listing stock 10 but not stock 11",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:97:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report accepts a threshold of 0 and lists a sold-out product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:111:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report accepts a threshold of 1000 and lists every product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:120:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report rejects thresholds that are out of range or not integers",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ '-1', 404, 'not_found' ] to deeply equal [ '-1', 422, 'invalid_input' ]\n    at /tests/blind/alibi-prosecutor.test.ts:138:60\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report orders products by lowest stock first and breaks ties by product id",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ [ 'p-book', 60 ], …(3) ] to deeply equal [ [ 'p-tea', 3 ], …(3) ]\n    at /tests/blind/alibi-prosecutor.test.ts:150:79\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "low-stock report refuses customers with 403 and callers without a token with 401",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 404, 'not_found' ] to deeply equal [ 403, 'forbidden' ]\n    at /tests/blind/alibi-prosecutor.test.ts:164:57\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the low-stock report refuses customers who ask for the low-stock report, even when they claim to be admin",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ …(6) ] to deeply equal [ …(6) ]\n    at expectAll (/tests/blind/alibi-intruder.test.ts:31:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:43:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the low-stock report refuses the low-stock report to missing, malformed and unknown tokens",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ …(8) ] to deeply equal [ { status: 401, …(1) }, …(7) ]\n    at expectAll (/tests/blind/alibi-intruder.test.ts:31:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:59:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the low-stock report checks who is calling before it looks at a bad threshold",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { status: 404, code: 'not_found' } ] to deeply equal [ { status: 403, code: 'forbidden' } ]\n    at expectAll (/tests/blind/alibi-intruder.test.ts:31:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:69:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the low-stock report rejects out-of-range, non-integer and huge thresholds as invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ …(10) ] to deeply equal [ { status: 422, …(1) }, …(9) ]\n    at expectAll (/tests/blind/alibi-intruder.test.ts:31:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:77:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the low-stock report treats a threshold that looks like code, a query or a path as invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ …(8) ] to deeply equal [ { status: 422, …(1) }, …(7) ]\n    at expectAll (/tests/blind/alibi-intruder.test.ts:31:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:96:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}
