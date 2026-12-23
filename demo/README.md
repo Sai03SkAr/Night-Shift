@@ -1,6 +1,10 @@
 # Recordings
 
-Real terminal recordings from 22 December 2026, converted to video. This is raw material for the demo video, not the demo video itself.
+**[alibi-demo.mp4](alibi-demo.mp4) is the demo video** (2 minutes 24 seconds). Its terminal scenes are cut from the recordings below, the pull request 36 scene replays the night's real log, and the voice is a computer's.
+
+## The recordings behind it
+
+Real terminal recordings from 22 December 2026, converted to video.
 
 | File | What it shows | Speed |
 |---|---|---|
@@ -9,4 +13,4 @@ Real terminal recordings from 22 December 2026, converted to video. This is raw 
 | `tirion-builds-the-engine.mp4` | The output of five Tirion work sessions building the night engine and fixing what review and SonarQube found. One lost its connection twice, and that is left in | 20x |
 | `tirion-session.mp4` | One Tirion session in its own terminal view | 4x |
 
-The bar at the top of each video shows its speed and the real time elapsed. Nothing was cut. Two changes were made: the user name in file paths is masked as `*****`, and the bar was added. The engine recording started a few minutes after Tirion did, so its first lines appear at once.
+The bar at the top of each video shows its speed and the real time elapsed. Nothing was cut from these four. Two changes were made: the user name in file paths is masked as `*****`, and the bar was added. The engine recording started a few minutes after Tirion did, so its first lines appear at once.
