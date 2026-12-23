@@ -1,0 +1,138 @@
+{
+  "step": "witness",
+  "inputHash": "ee716b5c754f8e95ca65e219e07a0006f1ef43edad156805fd6e228f212bbe21",
+  "at": "2026-12-22T16:55:27.917Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "changing the display name returns 200 with the caller account carrying the new name",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:78:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name removes surrounding whitespace before storing the name",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectAccepted (/tests/blind/alibi-prosecutor.test.ts:61:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:84:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name accepts trimmed names of exactly 1 and exactly 60 characters",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectAccepted (/tests/blind/alibi-prosecutor.test.ts:61:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:90:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name rejects a name of 61 characters and keeps the old name",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectRejected (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:99:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name rejects an empty or blank name and keeps the old name",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectRejected (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:105:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name rejects a missing or non-text name and keeps the old name",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectRejected (/tests/blind/alibi-prosecutor.test.ts:69:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:112:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name ignores id, role and email sent along with a new name",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:122:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name leaves the cart and the product stock as they were",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:136:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name shows the latest name on later reads of the account",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { id: 'alice', role: 'customer', …(2) } to deeply equal { id: 'alice', role: 'customer', …(2) }\n    at /tests/blind/alibi-prosecutor.test.ts:148:36\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "changing the display name leaves every other user unchanged when one user is renamed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:157:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the display name does not let a customer rename another customer by naming them in the body or query",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:53:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the display name does not expose another account through an id in the rename path",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the display name refuses to rename anyone when the token is missing, malformed or unknown",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:78:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the display name does not turn a customer into an admin through extra fields in a rename",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:90:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the display name answers wrongly typed, empty or overlong display names with invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectRefusedRename (/tests/blind/alibi-intruder.test.ts:43:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:102:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the display name answers broken, non-object or oversized rename bodies with a client error",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 400 // Object.is equality\n    at expectRefusedRename (/tests/blind/alibi-intruder.test.ts:43:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:110:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

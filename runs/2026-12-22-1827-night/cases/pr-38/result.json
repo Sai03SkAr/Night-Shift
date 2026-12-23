@@ -1,0 +1,215 @@
+{
+  "caseId": "pr-38",
+  "pr": 38,
+  "pass": 0,
+  "title": "Date range for the sales report",
+  "issue": 37,
+  "verdict": "broken",
+  "security": true,
+  "reason": "\"date range for the sales report counts the first and last instants of the range and nothing a millisecond outside it\" (and 6 more) fails on the merge commit, and the promise says \"`GET /admin/reports/sales?from=2026-01-01&to=2026-01-31` counts only orders created on those days, in UTC, including both the first and the last day in full.\": The code answered 422 to a valid range that the promise re…",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "date range for the sales report counts the first and last instants of the range and nothing a millisecond outside it",
+      "decision": "code_wrong",
+      "quote": "`GET /admin/reports/sales?from=2026-01-01&to=2026-01-31` counts only orders created on those days, in UTC, including both the first and the last day in full.",
+      "reason": "The code answered 422 to a valid range that the promise requires to be counted. The expected 2 orders and 4500 + 9900 = 14400 match seed prices, assuming the unshown helper places those orders at the two ends of the range.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "date range for the sales report only counts orders and leaves stock, carts and order history as they were",
+      "decision": "code_wrong",
+      "quote": "`GET /admin/reports/sales?from=2026-01-01&to=2026-01-31` counts only orders created on those days, in UTC, including both the first and the last day in full.",
+      "reason": "The report for a valid range answered 422 instead of 200. The cart total is 3 × 2000 = 6000, and stocks of 200 − 1 = 199 and 40 − 1 = 39 are consistent with one pen and one tea ordered by the unshown helper.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "date range for the sales report counts everything up to the end of the given day when only to is sent",
+      "decision": "code_wrong",
+      "quote": "Either may be used alone.",
+      "reason": "The code answered 422 to `to` on its own with a valid date. The expected 3 orders and 2000 + 4500 + 9900 = 16400 are consistent with seed prices, assuming the unshown helper places one pen order before January.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "date range for the sales report accepts the twenty-ninth of February in a leap year",
+      "decision": "code_wrong",
+      "quote": "Dates must be real calendar dates in the form `YYYY-MM-DD`; `2026-02-30` or `2026-1-5` gives `422 invalid_input`.",
+      "reason": "2028 is divisible by 4 and is not a century year, so 2028-02-29 is a real date and must be accepted. A fresh app has no orders, so 0 orders and 0 paise is correct.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "date range for the sales report reports the whole of a single day when from and to are equal",
+      "decision": "code_wrong",
+      "quote": "The same day is allowed.",
+      "reason": "The code answered 422 when `from` equals `to`. One order of 4500 on 1 January and one of 9900 on 31 January add up to the range total of 4500 + 9900 = 14400.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "date range for the sales report also leaves cancelled and refunded orders out of a date range",
+      "decision": "code_wrong",
+      "quote": "Without dates the report is unchanged, and refunded and cancelled orders are still left out.",
+      "reason": "The code answered 422 to a valid date range instead of reporting the remaining placed orders. The expected 2 orders and 4500 + 9900 = 14400 are consistent with seed prices, assuming the unshown helper withdraws only the other orders.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "attacks on the sales report date range ignores client supplied totals sent along with the report date range",
+      "decision": "code_wrong",
+      "quote": "The server computes all prices, totals and discounts; any money field sent by a client is ignored.",
+      "reason": "The report must count the in-range order, 3 × 2000 = 6000, and ignore client money values. The same date range already returns 422 without any extra parameters (failed test 1), so the failure does not depend on how unknown parameters such as `orders` are treated.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report counts the first and last instants of the range and nothing a millisecond outside it",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:95:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report only counts orders and leaves stock, carts and order history as they were",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:102:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report counts everything from the start of the given day when only from is sent",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { orders: +0, revenuePaise: +0 } to deeply equal { orders: 3, revenuePaise: 39400 }\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:77:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:114:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report counts everything up to the end of the given day when only to is sent",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:120:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report rejects impossible or wrongly written dates in either parameter",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: ?from=2026-02-30: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:82:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:128:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report accepts the twenty-ninth of February in a leap year",
+      "parent": "pass",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:135:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report rejects a range whose start is after its end, even by one day",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: ?from=2026-01-02&to=2026-01-01: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:82:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:141:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report reports the whole of a single day when from and to are equal",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:149:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report counts every placed order but no cancelled or refunded one when no dates are sent",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { orders: 2, revenuePaise: 43000 } to deeply equal { orders: 4, revenuePaise: 41400 }\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:77:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:155:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "date range for the sales report also leaves cancelled and refunded orders out of a date range",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:161:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the sales report date range refuses a customer asking for a dated sales report, whether or not the dates are valid",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the sales report date range refuses a missing or malformed token on a dated sales report",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the sales report date range rejects impossible or badly formed report dates as invalid input",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { query: '?from=2026-02-30', …(2) } to deeply equal { query: '?from=2026-02-30', …(2) }\n    at expectAllRefused (/tests/blind/alibi-intruder.test.ts:33:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:83:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the sales report date range rejects a report date that is thousands of characters long",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { …(3) } to deeply equal { …(3) }\n    at expectAllRefused (/tests/blind/alibi-intruder.test.ts:33:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:89:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the sales report date range rejects report dates that look like paths, queries or code",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { …(3) } to deeply equal { …(3) }\n    at expectAllRefused (/tests/blind/alibi-intruder.test.ts:33:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:103:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the sales report date range ignores client supplied totals sent along with the report date range",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:115:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "needs_person",
+    "rounds": 2,
+    "prUrl": "https://github.com/Sai03SkAr/corner-shop/pull/56",
+    "gate": null,
+    "note": "An existing test expects the opposite of the locked tests, so the fix is in a draft pull request. A person must decide which test is right."
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.88262,
+  "startedAt": "2026-12-22T19:06:07.560Z",
+  "finishedAt": "2026-12-22T19:09:40.595Z"
+}

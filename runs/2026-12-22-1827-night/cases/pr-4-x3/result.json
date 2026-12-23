@@ -1,0 +1,148 @@
+{
+  "caseId": "pr-4-x3",
+  "pr": 4,
+  "pass": 3,
+  "title": "Change the quantity of a cart line",
+  "issue": 3,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 14 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity allows fifty when exactly fifty are left and refuses it once only forty nine are left",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:87:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity refuses even a quantity of one for a sold out product and keeps the old line",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:102:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity does not treat the lines of a refunded order as being in the cart again",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity calls fifty one lamps invalid input rather than out of stock and keeps the line",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:75:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:126:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity starts a line afresh when a product is added again after being set to zero",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:135:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity counts later additions on top of the newly set quantity",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:148:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity changes a line that is in stock even when another line now exceeds its stock",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:167:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity recomputes the discount on the remaining line when a couponed line is set to zero",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:180:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "blind cross-examination of changing a cart line quantity sets a re-added line without rewriting the earlier order or its stock",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:195:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on changing a cart line quantity ignores identity headers and cookies that name alice when bob changes a quantity",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on changing a cart line quantity does not accept the token of alice from a cookie, the query string or the body",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:39:24)\n    at /tests/blind/alibi-intruder.test.ts:70:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on changing a cart line quantity checks who is calling before it looks at an oversized or broken quantity body",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:39:24)\n    at /tests/blind/alibi-intruder.test.ts:80:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on changing a cart line quantity validates the quantity that wins when the body repeats the quantity key",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:39:24)\n    at /tests/blind/alibi-intruder.test.ts:90:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on changing a cart line quantity does not echo tokens or stack traces when a quantity change is refused",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:39:24)\n    at /tests/blind/alibi-intruder.test.ts:99:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 8,
+    "planted": 6,
+    "caught": 6,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.393834,
+  "startedAt": "2026-12-23T00:04:35.088Z",
+  "finishedAt": "2026-12-23T00:06:35.870Z"
+}

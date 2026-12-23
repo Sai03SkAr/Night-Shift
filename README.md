@@ -6,7 +6,7 @@ Alibi is a night crew of AI agents that checks AI-written pull requests after th
 
 Built for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with [Tirion](https://www.tirioncode.com) and [Omega](https://github.com/future-agi/omega).
 
-> **Status, 22 December 2026:** the engine is finished and tested. A short practice run on three real shop pull requests is in [runs/practice](runs/practice). The overnight run starts tonight, on 24 merged shop pull requests. The list of bugs planted in them was sealed before the start; its SHA-256 is `f3c2bcb3d770aa83a2bbd240b197423224bb1c4eabd8f1c8e852da6476eed766`. Its log and report will be added under `runs/`.
+> **It has worked a full night.** On 22–23 December 2026 it ran for 7.2 hours on 24 real pull requests with nobody touching it. [What happened](#the-night) is below, misses included.
 
 ## See it recover from a crash
 
@@ -27,6 +27,37 @@ In under a minute this runs a small night on a throwaway shop, kills the program
 - the log's hash chain is intact
 
 This test replaces Tirion, GitHub and SonarQube with stand-ins and prints `STAND-IN MODE`. Everything else is the code a real night runs. With Tirion installed and signed in, `npm run plug-test -- --real` does the same with the real Tirion. It takes about 5 minutes and uses your model plan.
+
+## The night
+
+Alibi ran on [corner-shop](https://github.com/Sai03SkAr/corner-shop), a sample shop whose 24 pull requests were written by an AI and merged. A script had hidden bugs in 6 of them. The list was sealed, and its fingerprint was [published](https://github.com/Sai03SkAr/Night-Shift/commits/main/README.md) before the start.
+
+| | |
+|---|---|
+| Untouched run | 7.2 hours, 23:57 to 07:11 IST |
+| Checks | 68 cases: every pull request once, then second looks at the ones without a finding |
+| Final verdicts | 12 broken, 11 proven, 1 disputed |
+| Pull requests with a planted bug | 6 of 6 flagged. 5 of the 6 bugs were pinned down by a test |
+| Fixes | 1 passed SonarQube and is [ready for review](https://github.com/Sai03SkAr/corner-shop/pull/55). 11 wait as drafts for a person's decision |
+| Crash | 1, planned. It restarted by itself |
+| Blind rooms | 136 of 136 clean |
+| Cost, as Tirion estimates it | $29.09, on a Claude Pro plan |
+
+Read the [log](runs/2026-12-22-1827-night/log.md), or check it with `npm run verify-log -- runs/2026-12-22-1827-night`. The Morning Report is `runs/2026-12-22-1827-night/report/index.html`; download it and open it in a browser. The revealed bug list is [answer-key.json](runs/2026-12-22-1827-night/answer-key.json). In the morning we built the report page again to add that list and tidy the layout. Its figures come from the night's ledger, and the words at the top are the Clerk's own.
+
+**What those numbers do not show:**
+
+- **12 broken is not 12 bugs.** One planted bug, a wrong stock number in pull request 24, was still there in every later one. Six of the broken verdicts (28, 30, 32, 34, 42, 48) are that same bug seen again. Alibi says the promise is broken. It cannot yet say which pull request broke it.
+- **Pull request 24 itself was first called proven.** Only its fourth look found the bug. The first look did flag the three tests it had switched off.
+- **Pull request 26 was called broken for the wrong bug,** the same stock number. No test found its own planted bug, a wrong count in the sales report. Alibi flagged the two tests that had been switched off to hide it.
+- **Why 11 fixes are only drafts:** a later pull request had added a test that expects the wrong stock number. No honest fix can pass both that test and the documentation, so Alibi asks a person instead of editing the test.
+- **One finding was not planted.** The wishlist route accepts a body above the documented size limit.
+
+### This was the second run
+
+The [first run](runs/2026-12-22-1646-night) started at 22:16 on the same pull requests. It waited out a real plan limit, and its planned crash hit in the middle of a fix, which it resumed. But not one of its fixes got through: a test the Judge had ruled wrong was not deleted, and Alibi had no answer to a test that contradicts the documentation. We repaired both ([pull request 3](https://github.com/Sai03SkAr/Night-Shift/pull/3)), started the second run, and stopped the first about ten minutes later.
+
+So the second run is not a first look: we had seen the first run's verdicts, but not the sealed list. The repair changed how fixes and rulings work. It names no bug and no pull request. In the second run the planned crash hit during a wait, not during work.
 
 ## How it works
 
@@ -121,7 +152,7 @@ GitHub Actions runs these checks and the SonarQube scan on every pull request. A
 ## Said openly
 
 - **Who wrote what.** Tirion wrote `src/`, `test/`, `scripts/standin/` and the shop. Claude Code (Claude Opus 5.6) wrote the design, the plan, the briefs in `prompts/build/`, this README, `scripts/day-shift/` and small CI edits, and reviewed and tested the work. Tirion ran on Claude models.
-- **Bugs are planted on purpose.** A script hides small bugs in some of the shop's pull requests, to measure what Alibi catches and misses. The list stays sealed until the night ends. Its fingerprint goes into the run's records first.
+- **Bugs are planted on purpose.** A script hides small bugs in some of the shop's pull requests, to measure what Alibi catches and misses. The list stayed sealed until the night ended. Its fingerprint went into this README and the run's records first.
 - **One crash is planned.** The overnight run is started with `--crash-after 60`. The log marks that kill as `PLANNED_CRASH`.
 - **What it cannot do.** It checks only what the issue and docs promise, so a vague issue gives a weak check. It works on TypeScript apps shaped like the sample shop. A verdict is evidence, not proof that the code has no bugs.
 

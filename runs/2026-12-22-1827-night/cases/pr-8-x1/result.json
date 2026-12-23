@@ -1,0 +1,140 @@
+{
+  "caseId": "pr-8-x1",
+  "pr": 8,
+  "pass": 1,
+  "title": "Let customers cancel a recent order",
+  "issue": 6,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 13 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 5 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination returns the discounted order as cancelled and brings a sold-out product back into stock",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:110:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination measures the thirty minute window separately from the creation time of each order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:134:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination holds an admin to the same window when cancelling a customer order",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-prosecutor.test.ts:97:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:143:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination keeps a day-old order sold and still refundable after a refused cancellation",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectRefusal (/tests/blind/alibi-prosecutor.test.ts:97:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:155:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination calls an old cancelled order not cancellable rather than out of its window",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:170:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination refuses an admin refund of a cancelled order long after the window without restocking again",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 34 to be 33 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:191:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination subtracts the discounted totals of cancelled orders alongside refunded ones",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:202:68\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "cancelling a recent order, cross-examination hides an admin order from a customer while the admin can cancel it",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:222:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation does not reveal to another customer that an order has outlived its cancel window",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:48:24)\n    at /tests/blind/alibi-intruder.test.ts:69:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation ignores a forged identity or role sent with a cancel or refund of a stranger order",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation does not normalise near miss order ids into a real order on cancel or refund",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation answers broken ids and junk bodies on refund with a client error and keeps the order cancelled",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:109:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on order cancellation keeps discounted sales revenue server computed when forged figures follow a cancellation",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:129:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 8,
+    "planted": 6,
+    "caught": 5,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 5 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.379403,
+  "startedAt": "2026-12-22T21:58:33.421Z",
+  "finishedAt": "2026-12-22T22:00:27.068Z"
+}

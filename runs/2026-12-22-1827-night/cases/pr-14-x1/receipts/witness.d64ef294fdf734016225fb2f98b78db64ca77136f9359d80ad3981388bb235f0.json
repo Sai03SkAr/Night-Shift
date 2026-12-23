@@ -1,0 +1,114 @@
+{
+  "step": "witness",
+  "inputHash": "d64ef294fdf734016225fb2f98b78db64ca77136f9359d80ad3981388bb235f0",
+  "at": "2026-12-22T22:08:07.884Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination filters by category and then sorts when sort comes before category in the query",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-soap', 'p-lamp' ] to deeply equal [ 'p-lamp', 'p-soap' ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:31:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:48:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination still refuses an empty category when a supported sort value is given",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination keeps a sold out product in its price position in both sorted listings",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-pen', 'p-soap', 'p-book', …(3) ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:31:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:64:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination gives the right order each time the sort direction is switched back and forth",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-lamp', 'p-tea', 'p-rice', …(3) ]\n    at expectIds (/tests/blind/alibi-prosecutor.test.ts:31:60)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:74:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination moves each product record as a whole when listing cheapest first",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ { id: 'p-pen', …(4) }, …(5) ] to deeply equal [ { id: 'p-pen', …(4) }, …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:83:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination keeps the seed order for query names that only resemble sort",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination keeps the seed order on the next plain request after a refused sort value",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:105:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on sorting the product list refuses an empty category even when a valid sort comes with it",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on sorting the product list lists nothing for categories named after built-in object properties when sorting",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on sorting the product list keeps the requested sort when extra parameters try to pollute object prototypes",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-pen', 'p-soap', 'p-book', …(3) ]\n    at /tests/blind/alibi-intruder.test.ts:56:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on sorting the product list survives a sort parameter repeated with conflicting values",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on sorting the product list survives a several thousand character category combined with a sort",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on sorting the product list survives a category with broken percent encoding combined with a sort",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

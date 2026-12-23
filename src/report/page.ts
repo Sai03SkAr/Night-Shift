@@ -60,11 +60,20 @@ function rulingsOf(view: PrView): Ruling[] {
   return view.cases.flatMap((item) => item.rulings);
 }
 
+// Both need a location after "at", so that the word in an ordinary sentence is left alone.
+const CALL_FRAME = /(?<!\S)at (?:async )?(?:new )?[\w$.<>]+(?: \[as [\w$]+\])? \((?:file:|node:|<path>|<anonymous>|native\)|index \d|eval at |[/~]|[\w./-]+:\d+:\d)/;
+const PATH_FRAME = /(?<!\S)at (?:async )?(?:file:\/\/|node:)?(?:<path>|(?=[^\s:()]*[./])[^\s:()]+):\d+:\d+/;
+
+function withoutStack(message: string): string {
+  const frames = [CALL_FRAME, PATH_FRAME].map((frame) => message.search(frame)).filter((index) => index >= 0);
+  return message.slice(0, Math.min(message.length, ...frames)).trimEnd();
+}
+
 function failedMessage(view: PrView, ruling: Ruling | undefined): string {
   const outcomes = view.cases.flatMap((item) => item.outcomes);
   const match = outcomes.find((outcome) => outcome.name === ruling?.test && outcome.role === ruling.role);
   const failed = match ?? outcomes.find((outcome) => outcome.merge === "fail");
-  return failed === undefined ? view.main.reason : failed.message;
+  return failed === undefined ? view.main.reason : withoutStack(failed.message);
 }
 
 function quotedRuling(view: PrView, decision: Ruling["decision"]): Ruling | undefined {
@@ -149,7 +158,8 @@ function needsSection(figures: Figures, ledger: Ledger): string {
 
 function outcomeRow(outcome: TestOutcome): string {
   const cell = (status: string) => `<td class="${esc(status)}">${esc(status)}</td>`;
-  return `<tr><td>${esc(clip(outcome.name, 160))}</td><td>${esc(outcome.role)}</td>${cell(outcome.parent)}${cell(outcome.merge)}${cell(outcome.main)}</tr>`;
+  const message = outcome.message === "" ? "" : `<pre>${esc(outcome.message)}</pre>`;
+  return `<tr><td>${esc(clip(outcome.name, 160))}${message}</td><td>${esc(outcome.role)}</td>${cell(outcome.parent)}${cell(outcome.merge)}${cell(outcome.main)}</tr>`;
 }
 
 function testsTable(outcomes: TestOutcome[]): string {

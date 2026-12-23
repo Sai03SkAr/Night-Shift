@@ -1,0 +1,148 @@
+{
+  "caseId": "pr-18",
+  "pr": 18,
+  "pass": 0,
+  "title": "Admins can change a product's price",
+  "issue": 17,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 14 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 1 of 1 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price sets the new price, returns the product and leaves every other product alone",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at /tests/blind/alibi-prosecutor.test.ts:108:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price accepts the lowest price of 1 and the highest price of 10000000",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at /tests/blind/alibi-prosecutor.test.ts:120:47\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price refuses whole numbers just outside the price range and keeps the old price",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at expectTeaRefused (/tests/blind/alibi-prosecutor.test.ts:98:43)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:128:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price refuses a price that is missing or not an integer and keeps the old price",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at expectTeaRefused (/tests/blind/alibi-prosecutor.test.ts:98:43)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:136:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price answers not found for an unknown product and changes no product",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price forbids a customer from changing a price and leaves the price and cart as they were",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at /tests/blind/alibi-prosecutor.test.ts:157:45\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price reprices the changed line in every cart straight away without touching other lines or stock",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at changePrice (/tests/blind/alibi-prosecutor.test.ts:68:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:167:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price recomputes a coupon discount from the new price across the coupon minimum",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at changePrice (/tests/blind/alibi-prosecutor.test.ts:68:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:188:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admins can change a product price keeps a placed order and the sales revenue at the old price after a price change",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:212:53\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the admin price route refuses a customer who tries to reprice a product, whatever the body or id",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { …(5) } to deeply equal { …(5) }\n    at expectPatchRefused (/tests/blind/alibi-intruder.test.ts:54:93)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:74:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the admin price route refuses a price change with a missing or malformed token",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { …(5) } to deeply equal { …(5) }\n    at expectPatchRefused (/tests/blind/alibi-intruder.test.ts:54:93)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:98:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the admin price route rejects bad and oversized price bodies without changing the price",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { …(5) } to deeply equal { …(5) }\n    at expectPatchRefused (/tests/blind/alibi-intruder.test.ts:54:93)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:117:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the admin price route treats path-like, query-like and prototype-like product ids as unknown",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the admin price route charges the server price after a change even when the customer sends cheaper figures",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:158:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 8,
+    "planted": 1,
+    "caught": 1,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 1 of 1 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.333841,
+  "startedAt": "2026-12-22T16:58:55.946Z",
+  "finishedAt": "2026-12-22T17:00:37.209Z"
+}

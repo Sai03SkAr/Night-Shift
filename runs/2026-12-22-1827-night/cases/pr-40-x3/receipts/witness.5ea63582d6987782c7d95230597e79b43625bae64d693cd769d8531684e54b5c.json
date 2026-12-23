@@ -1,0 +1,98 @@
+{
+  "step": "witness",
+  "inputHash": "5ea63582d6987782c7d95230597e79b43625bae64d693cd769d8531684e54b5c",
+  "at": "2026-12-23T01:10:18.939Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "product reviews, blind cross-examination accepts a review once a new order is placed after earlier ones were cancelled and refunded",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:75:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, blind cross-examination refuses a buyer whose order was refunded by the admin while another buyer can still review",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:89:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, blind cross-examination does not grant a fresh review after the reviewed order is refunded and the product bought again",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:106:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, blind cross-examination leaves the reviewed order as it was and still cancellable with its stock returned",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:120:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews, blind cross-examination recalculates the average on every read as each new review arrives",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be null\n    at /tests/blind/alibi-prosecutor.test.ts:137:66\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews does not let another caller overwrite or delete the review of alice with other methods",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceReview (/tests/blind/alibi-intruder.test.ts:43:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:61:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews does not grant a second review by renaming the author or recasing the bearer scheme",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceReview (/tests/blind/alibi-intruder.test.ts:43:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:75:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews computes the average rating itself whatever totals the client sends",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceReview (/tests/blind/alibi-intruder.test.ts:43:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:85:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews rejects overflowing or huge review values from repeat reviewers and non buyers",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceReview (/tests/blind/alibi-intruder.test.ts:43:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:95:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews asks for a valid token before reading a broken review body",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceReview (/tests/blind/alibi-intruder.test.ts:43:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:112:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on product reviews answers very long product ids as unknown on both review routes",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

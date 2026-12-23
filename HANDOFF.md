@@ -1,95 +1,39 @@
-# Handoff: 22 December, 21:50 IST
+# Handoff: 23 December, morning
 
-The engine, the README and the demo clips are finished. Pull request 2 (branch `sai/provider-waits`) contains pull request 1 and two later changes. **Continue at "What to do next".** If you use Claude Code, tell it: **"Read HANDOFF.md, then docs/DESIGN.md, and continue."**
+**The night run is done and the code is finished.** What is left is the video, the feedback form and the submission. If you use Claude Code, tell it: **"Read HANDOFF.md and README.md, and continue."**
 
-## What we are building
-
-**Alibi** checks pull requests that AI wrote and that were already merged. For each one it:
-
-1. writes tests from the promise (the issue) without seeing the code, in a "blind room"
-2. runs them against the merged code
-3. lets a Judge decide whether a failing test or the code is wrong
-4. has Tirion fix real bugs on a draft PR, which is marked ready only when SonarQube is green
-
-It never merges. It runs overnight on our sample shop, [corner-shop](https://github.com/Sai03SkAr/corner-shop), survives being killed, and writes a Morning Report.
-
-- [docs/DESIGN.md](docs/DESIGN.md): how it works. **The code must follow this.**
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): the full plan. Section 15 has the decisions. The design is newer where they differ.
-- [PARTNER_GUIDE.md](PARTNER_GUIDE.md): laptop setup and the hackathon rules.
+- [README.md](README.md): what Alibi is, the night's results, and what it missed
+- [docs/DESIGN.md](docs/DESIGN.md): how it works
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): the full plan. Section 14 is the video, section 17 the checklist
 
 ## Where it stands
 
-On the Mac: `npm run typecheck` is clean, **482 of 482 tests pass**, and `npm run plug-test` passes, also with `--real` (313 s, 22 December, 21:43). On GitHub: CI and the SonarQube gate on pull request 2 are green, 91.9% coverage on new code.
-
 | Part | State |
 |---|---|
-| Foundation, roles, Morning Report, one case from start to end | Done, tested with the real Tirion on a throwaway shop |
-| Queue, night run, restart, ledger, plug-test | Done, tested the same way |
-| Kill and restart | Passes for the shift (`npm run plug-test`). Also checked by hand for the whole program: SIGHUP and SIGKILL during the fixer, then `npm run night -- --run-id <id>` |
-| Shop pull requests | 11 of 24 merged at 21:40, still running |
-| Practice run on corner-shop | Done: pull requests 2, 4 and 7, all `proven`, in [runs/practice](runs/practice) |
-| Plan limit or outage | Alibi waits and tries again. Tested with a stand-in, not with a real used-up plan |
-| Demo clips | In [demo/](demo/README.md): Tirion building, and the kill-and-restart test. The final video is not made |
-| README | Written. Add the night's results when they exist |
+| Night run | Done: `runs/2026-12-22-1827-night`, 7.23 untouched hours, log chain intact |
+| First run | Stopped on purpose, kept in `runs/2026-12-22-1646-night`. The README says why |
+| Planted bugs | Revealed. 6 of 6 pull requests flagged, 5 of 6 bugs pinned down by a test |
+| Fixes on corner-shop | [Pull request 55](https://github.com/Sai03SkAr/corner-shop/pull/55) passed SonarQube. 11 drafts wait for a decision. **Leave them open:** they are evidence |
+| Tests | 505 of 505 pass on the Mac |
 
-**With the real Tirion** (`npm run plug-test -- --real`, 22 December, 17:45, throwaway shop, stand-in GitHub and SonarQube): every check passed in 4 min 12 s. The shift was killed 10 seconds into a real fix and resumed at the fixer. The broken pull request was found and fixed with one changed line, and the two good ones were `proven`. An earlier run at 17:37 ended with 2 `unproven` and 1 `disputed`, because the throwaway shop's issues did not name their routes. They do now. **Vague issues give weak verdicts**, so expect the same on corner-shop where an issue is vague.
+## What is left
 
-About 1.4 minutes and $0.30 per case, by Tirion's own estimate. Real shop cases will probably take longer.
+The deadline is 23 December, 23:59 IST. We aim for 17:00.
 
-On corner-shop (practice run, before the two later changes): 79 to 112 seconds and about $0.32 per case.
+1. **Video**, 3 minutes or less. It must show Tirion building the project, the agents at work, and the pull-the-plug test. Raw clips are in [demo/](demo/README.md).
+2. **Feedback form** on Tirion and Omega. Notes for it are below.
+3. **Submit** on the [WeMakeDevs project page](https://www.wemakedevs.org/hackathons/nightshift): the repo, the [SonarQube project](https://sonarcloud.io/project/overview?id=Sai03SkAr_Night-Shift), the video, the form, and the post links if we make posts.
+4. Optional, before the deadline: posts on X and LinkedIn, and a star for [Omega](https://github.com/future-agi/omega).
 
-**The budget lasts the night.** Second looks at a pull request (cross-examinations) wait while the share of the budget spent is ahead of the share of the night that has passed. First looks are never held back. On a subscription the dollar figure is an estimate, not a bill, but check that extra usage is off.
+## Notes for the feedback form
 
-**Not tested yet:** a broken case on corner-shop, so also no real fix pull request or real SonarQube gate on one.
+**Tirion, good:** headless runs with a result file and an output schema made it easy to use as a worker. It refused to edit tests it was told not to touch, and said plainly when a job could not be done.
 
-**The leftovers test** failed because `runTirion` did not wait for Omega's `sandbox.dispose()`, which kills detached children about 10 ms later. Fixed.
+**Tirion, trouble:** a shell command that takes over about 2 minutes, or touches a `.env*` file, becomes a background task, and the headless session ends with "Claude Code stopped before it answered". The messages for a used-up plan are worded in several ways, so a script has to match text. The sandbox cannot run `npm install`.
 
-## What to do next, in order
+**Omega, good:** checkpoints after each step made it simple to resume a killed case at the right step.
 
-All of this is on Sai's Mac.
-
-**1. Merge pull request 2.** It contains pull request 1. Then check that CI **and** the SonarQube gate are green on `main`. A green CI check does not mean a green gate.
-
-**2. Test on the Mac.** Done, see above.
-
-**3. Finish the shop's pull requests.** From the Night Shift folder:
-
-```bash
-rm ~/.alibi-key/pause && nohup python3 scripts/day-shift/run.py shift > ~/.alibi-key/day.log 2>&1 &
-```
-
-When all are merged, this prints the code for `--canary-hash`:
-
-```bash
-python3 scripts/day-shift/run.py seal
-```
-
-The plan's minimum is 16 pull requests. If time runs short, run `touch ~/.alibi-key/pause`, wait until the current one is merged, then seal. The list then holds only the bugs merged so far, so don't merge more shop pull requests after sealing.
-
-**4. Practice run.** Done.
-
-**5. Budget.** `ALIBI_MAX_USD=30`, all roles on Sonnet. This is a choice, not a measurement: it should leave part of the plan's weekly limit for the morning.
-
-**6. Start the night when the list is sealed, before 02:00.** Mac plugged in, lid open, updates paused, `git status` clean.
-
-```bash
-ALIBI_MAX_USD=30 caffeinate -dimsu npm run night -- --target Sai03SkAr/corner-shop --hours 8.5 --crash-after 60 --canary-hash <from step 3>
-```
-
-Then nobody touches anything until it ends, 8.5 hours later: no pushes, merges or comments in either repo, and no use of the Claude account it runs on. If the whole program stops, `npm run night -- --run-id <id>` continues it, but the untouched hours start again.
-
-**7. In the morning,** read the log before changing anything.
-
-- `npm run verify-log -- runs/<id>`, and check that the report shows 6 or more untouched hours.
-- Publish the list of planted bugs (`~/.alibi-key/answer-key.json`, unchanged, so that its SHA-256 still matches), and build the report again with `npm run report -- runs/<id> --key ~/.alibi-key/answer-key.json`.
-- Commit `runs/<id>/`, and replace the status note at the top of the README with the results.
-- Bad run: fix it and start again by 10:00. A 6-hour run started after 17:59 cannot finish in time.
-- Make the video (3 minutes or less), send the feedback form, and submit by 17:00. The deadline is 23:59.
-
-## What must stay on Sai's Mac
-
-- **The shop pull requests.** The sealed list of planted bugs and the progress file are only there. Don't run `scripts/day-shift/run.py` elsewhere: it would create every issue again.
-- **The night run.** Only Sai has write access to `corner-shop`.
+**Omega, trouble:** a worker started before a `kill -9` keeps running, so we had to find and kill it on restart. `sandbox.dispose()` has to be awaited, or detached children live on for about 10 ms.
 
 ## Setting up another laptop
 

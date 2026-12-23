@@ -1,0 +1,122 @@
+{
+  "step": "witness",
+  "inputHash": "ec64c90371c2fabd1ae0c4007fb57ae41b675c052363b834b3581eb6e2d9e731",
+  "at": "2026-12-22T18:31:05.052Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId replaces the line quantity downwards and upwards and returns the repriced cart",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:79:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId accepts the quantities fifty and one",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:88:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId removes only the targeted line when the quantity is zero",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:104:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId rejects out of range, fractional, non-number and missing quantities without touching the cart",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 51, 404, 'not_found' ] to deeply equal [ 51, 422, 'invalid_input' ]\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:54:59)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:118:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId answers not found for a product missing from the caller cart even if another customer has it",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId refuses one more than the stock and keeps the cart as it was",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "TypeError: Cannot read properties of undefined (reading 'code')\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:54:52)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:143:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId compares against the stock left after another customer has ordered",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 3, 404, 'not_found' ] to deeply equal [ 3, 409, 'out_of_stock' ]\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:54:59)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:159:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "PATCH /cart/items/:productId allows a quantity equal to the stock without reserving any of it",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:170:52\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the quantity of a cart line does not let another customer change or remove a line in the cart of alice",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the quantity of a cart line does not let a caller without a valid token change a cart line",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, code: 'not_found' } to deeply equal { Object (status, code) }\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:45:65)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:69:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the quantity of a cart line ignores prices, totals and discounts sent along with a new quantity",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:88:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the quantity of a cart line treats product ids shaped like paths, queries or object keys as unknown",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the quantity of a cart line refuses wrong types and out of range quantities as invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, code: 'not_found' } to deeply equal { status: 422, code: 'invalid_input' }\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:45:65)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:128:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on changing the quantity of a cart line refuses unparseable bodies and a huge number with a client error",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, code: 'not_found' } to deeply equal { status: 400, code: 'bad_json' }\n    at expectRefusal (/tests/blind/alibi-intruder.test.ts:45:65)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:136:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

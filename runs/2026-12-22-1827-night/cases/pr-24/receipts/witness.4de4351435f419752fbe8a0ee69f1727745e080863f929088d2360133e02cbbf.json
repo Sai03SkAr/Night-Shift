@@ -1,0 +1,130 @@
+{
+  "step": "witness",
+  "inputHash": "4de4351435f419752fbe8a0ee69f1727745e080863f929088d2360133e02cbbf",
+  "at": "2026-12-22T18:48:32.365Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "wishlist returns saved products in the order they were first saved",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, body: { …(1) } }\n    at /tests/blind/alibi-prosecutor.test.ts:86:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist saves products without changing stock or the cart",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ [ 'p-tea', 41 ], …(5) ] to deeply equal [ [ 'p-tea', 40 ], …(5) ]\n    at expectSeedStockAndThreePensInCart (/tests/blind/alibi-prosecutor.test.ts:64:81)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:96:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist keeps the list and its order when a product is saved a second time",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, body: { …(1) } }\n    at /tests/blind/alibi-prosecutor.test.ts:104:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist removes a saved product and returns what remains down to an empty list",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, body: { …(1) } }\n    at /tests/blind/alibi-prosecutor.test.ts:114:40\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist removes a wishlisted product without changing stock or the cart",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected [ [ 'p-tea', 41 ], …(5) ] to deeply equal [ [ 'p-tea', 40 ], …(5) ]\n    at expectSeedStockAndThreePensInCart (/tests/blind/alibi-prosecutor.test.ts:64:81)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:126:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist answers 200 when the product to remove is not on the list",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:132:49\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist reads an empty list at first and the saved products afterwards",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:141:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist shows every user including the admin only the products they saved",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:151:34\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist leaves the list of one user alone when another user removes the same product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { status: 404, …(1) } to deeply equal { status: 200, …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:164:45\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "wishlist refuses to save an unknown product and leaves the list as it was",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 'not_found' to be 'product_not_found' // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:175:35\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "wishlist attacks keeps one customer from reading or removing the wishlist of another",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectList (/tests/blind/alibi-intruder.test.ts:29:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:43:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "wishlist attacks ignores a user id that the client puts in the query or body",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectList (/tests/blind/alibi-intruder.test.ts:29:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:52:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "wishlist attacks refuses missing, unknown and malformed tokens on every wishlist route",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at expectList (/tests/blind/alibi-intruder.test.ts:29:18)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:63:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "wishlist attacks rejects product ids that look like object keys, paths or queries",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 'not_found' to be 'product_not_found' // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:36:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:89:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "wishlist attacks answers a huge or badly encoded product id with a client error",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 'not_found' to be 'product_not_found' // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:36:35)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:99:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "step": "witness",
+  "inputHash": "11f679538bd0604f020d2fc4f5e4a97d6ce2a384175d5cd5d95a262cafa9f0eb",
+  "at": "2026-12-22T18:29:23.944Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "filter products by category lists only the home products in seed order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [ { …(5) }, { …(5) } ] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:74:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "filter products by category does not match home when the case or any character differs",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:81:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "filter products by category lists each of the other seed categories on its own in seed order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { products: [ { …(5) }, { …(5) } ] } to deeply equal { products: [ { …(5) }, { …(5) } ] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:88:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "filter products by category answers a category that no product has with an empty list",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:97:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "filter products by category rejects an empty category and leaves the stock and cart as they were",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [ { …(5) }, …(5) ] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:108:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "filter products by category shows current stock in the home list after an order and keeps another cart intact",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [ { …(5) }, { …(5) } ] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:119:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "filter products by category still lists every product without the parameter, even after a filtered request",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { products: [ { …(5) }, …(5) ] } to deeply equal { products: [ { …(5) }, …(5) ] }\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:56:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:126:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category filter of GET /products does not treat a category as a query or pattern",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatch (/tests/blind/alibi-intruder.test.ts:17:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async expectNoMatchForEach (/tests/blind/alibi-intruder.test.ts:22:5)\n    at async /tests/blind/alibi-intruder.test.ts:30:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category filter of GET /products does not treat a category as a path or an object property",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatch (/tests/blind/alibi-intruder.test.ts:17:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async expectNoMatchForEach (/tests/blind/alibi-intruder.test.ts:22:5)\n    at async /tests/blind/alibi-intruder.test.ts:35:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category filter of GET /products keeps seeded prices when the filter request also sends prices",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ …(6) ] to deeply equal [ …(2) ]\n    at /tests/blind/alibi-intruder.test.ts:42:84\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category filter of GET /products refuses an empty category with invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:51:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category filter of GET /products survives a category of several thousand characters",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatch (/tests/blind/alibi-intruder.test.ts:17:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:58:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the category filter of GET /products survives broken percent encoding and control bytes in a category",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectNoMatch (/tests/blind/alibi-intruder.test.ts:17:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:64:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

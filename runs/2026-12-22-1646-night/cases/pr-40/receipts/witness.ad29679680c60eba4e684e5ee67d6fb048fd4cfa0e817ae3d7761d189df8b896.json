@@ -1,0 +1,138 @@
+{
+  "step": "witness",
+  "inputHash": "ad29679680c60eba4e684e5ee67d6fb048fd4cfa0e817ae3d7761d189df8b896",
+  "at": "2026-12-22T17:31:21.816Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers returns the new review to a buyer and leaves stock and cart alone",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:89:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers accepts the lowest rating of 1 and the highest rating of 5",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:107:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers trims the text and accepts exactly 1 and exactly 500 characters",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:121:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers rejects a rating or text outside the rules and stores nothing",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-prosecutor.test.ts:72:24)\n    at /tests/blind/alibi-prosecutor.test.ts:148:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers refuses a review from anyone without a placed order for that product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at expectError (/tests/blind/alibi-prosecutor.test.ts:72:24)\n    at /tests/blind/alibi-prosecutor.test.ts:169:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers refuses a second review of a product but not other customers or other products",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:182:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers lists only the reviews of that product, oldest first, without a token",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at buyAndReview (/tests/blind/alibi-prosecutor.test.ts:68:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:197:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers rounds the average rating to one decimal place, both down and up",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at buyAndReview (/tests/blind/alibi-prosecutor.test.ts:68:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:215:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers gives a null average and an empty list for a product nobody has reviewed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:231:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "product reviews from real buyers answers not found when posting to or reading an unknown product",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on product reviews does not let bob review a product by pointing at the order alice placed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:41:24)\n    at /tests/blind/alibi-intruder.test.ts:56:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on product reviews records a review under the signed-in buyer even when the body names another customer",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:65:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on product reviews refuses a review sent with a missing or malformed token for a real buyer",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 401 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:41:24)\n    at /tests/blind/alibi-intruder.test.ts:76:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on product reviews answers not found for review product ids shaped like paths, queries or object keys",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on product reviews rejects review fields of the wrong type or out of range without saving them",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:41:24)\n    at /tests/blind/alibi-intruder.test.ts:108:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on product reviews rejects oversized review text and broken JSON with a client error",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:41:24)\n    at /tests/blind/alibi-intruder.test.ts:118:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

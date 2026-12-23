@@ -1,0 +1,114 @@
+{
+  "step": "witness",
+  "inputHash": "217205694addaf5011ef4ce212a2e88dbed8702419daf920c2d4faa3271c4b54",
+  "at": "2026-12-22T22:23:02.554Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination returns more than fifty orders at once when no limit is given, skipping only the offset",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 52 // Object.is equality\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:67:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:81:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination fills the largest page with the fifty oldest orders and leaves the other two for the next page",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3', 'o-4', …(48) ] to deeply equal [ 'o-1', 'o-2', 'o-3', 'o-4', …(46) ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:66:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:89:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination gives the last order just inside the end and nothing just past it when a limit is also given",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3', 'o-4', 'o-5' ] to deeply equal [ 'o-5' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:66:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:97:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination treats an offset too large for thirty-two bits as past the end",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3' ] to deeply equal []\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:66:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:106:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination keeps cancelled and refunded orders in their place on a page and in the total",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'o-1', …(7) }, …(3) ] to deeply equal [ { id: 'o-2', …(7) }, …(1) ]\n    at /tests/blind/alibi-prosecutor.test.ts:120:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination pages an admin through only their own orders without counting customer orders",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'o-3', 'o-4' ] to deeply equal [ 'o-4' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:66:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:130:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination rejects one bad paging value even when the other is valid or the offset is past the end",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:72:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:138:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "paging through my orders, cross-examination leaves stock, the cart, the sales report and the orders unchanged after paged reads",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3' ] to deeply equal [ 'o-2' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:66:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:149:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders gives an admin who pages only the admin orders and count, not every customer order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 2 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:55:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders keeps to the caller orders when paging parameters are repeated with conflicting values",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:74:32\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders ignores totals and prices smuggled into the query of a paged order list",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'o-1', 'o-2' ] to deeply equal [ 'o-2' ]\n    at /tests/blind/alibi-intruder.test.ts:92:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders does not wrap a huge offset just past 32 bits back to the first orders",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'o-1', …(7) }, …(1) ] to deeply equal []\n    at /tests/blind/alibi-intruder.test.ts:107:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on paging through my orders rejects broken percent encoding in paging values without crashing",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:119:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

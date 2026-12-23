@@ -1,0 +1,122 @@
+{
+  "step": "witness",
+  "inputHash": "69562b626881ea8ded6c289f264535ff203489de4c15ba35dc32eea4ba429018",
+  "at": "2026-12-22T18:55:47.836Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders places an ordinary order when the body carries a note",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 39 to be 38 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:116:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders stores the note without surrounding whitespace and keeps inner spacing",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 'Leave at gate,  ring twice' // Object.is equality\n    at expectStoredNote (/tests/blind/alibi-prosecutor.test.ts:75:27)\n    at /tests/blind/alibi-prosecutor.test.ts:128:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders refuses a 201 character note and leaves stock, cart and orders untouched",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 201 to be 422 // Object.is equality\n    at expectInvalidAndNoOrder (/tests/blind/alibi-prosecutor.test.ts:89:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:138:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders accepts a note of exactly 200 characters once its padding is trimmed",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…' // Object.is equality\n    at expectStoredNote (/tests/blind/alibi-prosecutor.test.ts:75:27)\n    at /tests/blind/alibi-prosecutor.test.ts:159:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders stores a null note when there is no body or the body has no note",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be null // Object.is equality\n    at expectStoredNote (/tests/blind/alibi-prosecutor.test.ts:75:27)\n    at expectNullNoteFor (/tests/blind/alibi-prosecutor.test.ts:84:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:164:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders stores a null note when the note is empty or only whitespace",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be null // Object.is equality\n    at expectStoredNote (/tests/blind/alibi-prosecutor.test.ts:75:27)\n    at expectNullNoteFor (/tests/blind/alibi-prosecutor.test.ts:84:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:170:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders refuses a note that is a number, boolean, null, array or object",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 201 to be 422 // Object.is equality\n    at expectInvalidAndNoOrder (/tests/blind/alibi-prosecutor.test.ts:89:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:178:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "delivery note on orders returns each order with its own note when placed, listed and fetched",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ undefined, undefined ] to deeply equal [ 'Alice gate', 'Bob porch' ]\n    at /tests/blind/alibi-prosecutor.test.ts:188:49\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order delivery note keeps another customer from reading an order and its delivery note",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order delivery note ignores a customer id smuggled beside the note to order from another cart",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order delivery note recomputes order money when forged prices travel with the note",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order delivery note treats code-like notes as plain text and path-like order ids as unknown",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected undefined to be '../../admin\\'; DROP TABLE orders; -- …' // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:122:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order delivery note refuses a huge or wrongly typed note without placing an order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 201 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:56:24)\n    at /tests/blind/alibi-intruder.test.ts:137:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the order delivery note refuses broken or non-object order bodies with a client error",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 201 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:56:24)\n    at /tests/blind/alibi-intruder.test.ts:147:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

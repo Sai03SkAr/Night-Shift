@@ -1,0 +1,116 @@
+{
+  "caseId": "pr-20-x2",
+  "pr": 20,
+  "pass": 2,
+  "title": "Page through my orders",
+  "issue": 19,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 10 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 4 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, boundaries and combinations walks through consecutive pages showing every order once, with a shorter last page",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3', 'o-4', 'o-5' ] to deeply equal [ 'o-1', 'o-2' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:64:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:73:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, boundaries and combinations keeps age order on a page that runs from the ninth order into the double digit ids",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2', 'o-3', 'o-4', …(8) ] to deeply equal [ 'o-9', 'o-10', 'o-11' ]\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:64:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:82:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, boundaries and combinations returns a paged order with the amounts it was placed at, even after a price change",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ { id: 'o-1', …(7) }, …(1) ] to deeply equal [ { id: 'o-2', …(7) } ]\n    at /tests/blind/alibi-prosecutor.test.ts:99:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, boundaries and combinations raises the total and fills a formerly empty page once another order is placed",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ 'o-1', 'o-2' ] to deeply equal []\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:64:53)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:108:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, boundaries and combinations does not count an order attempt that was refused for lack of stock",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:65:27)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:125:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "paging through my orders, boundaries and combinations gives a customer without orders an empty page and a zero total while others have orders",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be +0 // Object.is equality\n    at expectPage (/tests/blind/alibi-prosecutor.test.ts:65:27)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:132:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through my orders refuses a paging number that carries a smuggled query or path after its digits",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: limit=5%00: expected 200 to be 422 // Object.is equality\n    at expectInvalidPaging (/tests/blind/alibi-intruder.test.ts:51:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:69:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through my orders keeps another customer hidden when the paging query uses object prototype and filter operator keys",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:91:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through my orders lists server computed money on a page for an order that was placed with forged totals",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected undefined to be 1 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:108:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on paging through my orders rejects a bad paging value without leaking the token or a stack trace",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:121:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 6,
+    "planted": 6,
+    "caught": 4,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 4 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.339352,
+  "startedAt": "2026-12-22T23:34:10.182Z",
+  "finishedAt": "2026-12-22T23:35:50.966Z"
+}

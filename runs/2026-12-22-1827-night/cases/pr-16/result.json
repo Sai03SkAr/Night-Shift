@@ -1,0 +1,156 @@
+{
+  "caseId": "pr-16",
+  "pr": 16,
+  "pass": 0,
+  "title": "Address book",
+  "issue": 15,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 15 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "address book lists only the caller addresses with the oldest first",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at list (/tests/blind/alibi-prosecutor.test.ts:62:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:92:12\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book returns each saved address with an id counted across all users and changes nothing else",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at add (/tests/blind/alibi-prosecutor.test.ts:48:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:106:12\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book accepts text fields at their shortest and longest lengths measured after trimming",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:123:55\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book rejects text fields that are empty or too long after trimming and saves nothing",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-prosecutor.test.ts:71:24)\n    at expectAllInvalid (/tests/blind/alibi-prosecutor.test.ts:77:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:130:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book accepts only a six digit pincode string that does not start with zero",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-prosecutor.test.ts:71:24)\n    at expectAllInvalid (/tests/blind/alibi-prosecutor.test.ts:77:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:146:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book refuses a sixth address for one user while another user can still add",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at add (/tests/blind/alibi-prosecutor.test.ts:48:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async addMany (/tests/blind/alibi-prosecutor.test.ts:55:15)\n    at async /tests/blind/alibi-prosecutor.test.ts:163:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book deletes one address with an empty 204 reply and leaves the rest alone",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at add (/tests/blind/alibi-prosecutor.test.ts:48:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async addMany (/tests/blind/alibi-prosecutor.test.ts:55:15)\n    at async /tests/blind/alibi-prosecutor.test.ts:172:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book answers not found when deleting an unknown id or an address of another user",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at add (/tests/blind/alibi-prosecutor.test.ts:48:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:185:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "address book gives a fresh id after a deletion frees a place in a full address book",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at add (/tests/blind/alibi-prosecutor.test.ts:48:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async addMany (/tests/blind/alibi-prosecutor.test.ts:55:15)\n    at async /tests/blind/alibi-prosecutor.test.ts:195:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "address book attacks does not let another user see or delete the address of Alice",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceAddress (/tests/blind/alibi-intruder.test.ts:44:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:63:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "address book attacks ignores owner and id fields that Bob puts in a new address",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceAddress (/tests/blind/alibi-intruder.test.ts:44:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:73:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "address book attacks refuses to read or change addresses without a valid bearer token",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceAddress (/tests/blind/alibi-intruder.test.ts:44:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:85:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "address book attacks treats path-like and query-like address ids as unknown",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 201 // Object.is equality\n    at appWithAliceAddress (/tests/blind/alibi-intruder.test.ts:44:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:102:17\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "address book attacks rejects wrongly typed address bodies with invalid_input",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:56:24)\n    at /tests/blind/alibi-intruder.test.ts:128:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "address book attacks rejects huge address fields and broken JSON with a client error",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:56:24)\n    at /tests/blind/alibi-intruder.test.ts:139:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 9,
+    "planted": 6,
+    "caught": 6,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 6 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.340515,
+  "startedAt": "2026-12-22T18:40:11.793Z",
+  "finishedAt": "2026-12-22T18:41:47.877Z"
+}

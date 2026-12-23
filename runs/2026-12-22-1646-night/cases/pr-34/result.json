@@ -1,0 +1,199 @@
+{
+  "caseId": "pr-34",
+  "pr": 34,
+  "pass": 0,
+  "title": "Admins can restock a product",
+  "issue": 33,
+  "verdict": "broken",
+  "security": true,
+  "reason": "\"admin restock adds the quantity to the named product only and returns that product\" (and 7 more) fails on the merge commit, and the promise says \"| `p-tea` | Assam Tea | grocery | 25000 | 40 |\": 40 + 7 = 47, and the promise requires the restocked product to be returned without changing the seed stock. The message does not show which field differed, but the same fresh-app product reads 41 instead…",
+  "tamper": [],
+  "rulings": [
+    {
+      "role": "prosecutor",
+      "test": "admin restock adds the quantity to the named product only and returns that product",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "40 + 7 = 47, and the promise requires the restocked product to be returned without changing the seed stock. The message does not show which field differed, but the same fresh-app product reads 41 instead of 40 in the other failures.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "admin restock rejects a quantity that is out of range, not an integer or missing and keeps the stock",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 7 refused requests the stock should be 40 + 0 = 40, but it was 41. The test did not read the stock beforehand, so it cannot tell a changed starting stock from a refused request adding a unit; neither is allowed by the promise and API.md.",
+      "quoteFound": true
+    },
+    {
+      "role": "prosecutor",
+      "test": "admin restock forbids customers from restocking and keeps the stock",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 2 forbidden requests the stock should be 40 + 0 = 40, but it was 41. The promise does not change the documented seed stock.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "blind attacks on the admin restock route refuses customers who try to restock, whatever body or product they send",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 2 forbidden requests the stock should be 40 + 0 = 40, but it was 41. The promise does not change the documented seed stock.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "blind attacks on the admin restock route refuses restock calls with a missing, malformed or unknown token",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 9 unauthenticated requests the stock should be 40 + 0 = 40, but it was 41. The promise does not change the documented seed stock.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "blind attacks on the admin restock route treats path-like, query-like and prototype product ids as unknown on restock",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 9 requests for unknown ids the stock should be 40 + 0 = 40, but it was 41. The promise does not change the documented seed stock.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "blind attacks on the admin restock route rejects wrong-typed and out-of-range restock quantities without changing stock",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 13 refused bodies (12 quantities plus {}) the stock should be 40 + 0 = 40, but it was 41. The promise requires rejected quantities to leave the stock unchanged.",
+      "quoteFound": true
+    },
+    {
+      "role": "intruder",
+      "test": "blind attacks on the admin restock route answers broken, non-object and oversized restock bodies with a client error",
+      "decision": "code_wrong",
+      "quote": "| `p-tea` | Assam Tea | grocery | 25000 | 40 |",
+      "reason": "After 5 refused requests the stock should be 40 + 0 = 40, but it was 41. The promise does not change the documented seed stock.",
+      "quoteFound": true
+    }
+  ],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "admin restock adds the quantity to the named product only and returns that product",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at /tests/blind/alibi-prosecutor.test.ts:76:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admin restock accepts the smallest and largest allowed quantities",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:85:29\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admin restock rejects a quantity that is out of range, not an integer or missing and keeps the stock",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:107:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admin restock allows a restock that brings the stock to exactly ten thousand",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:114:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admin restock refuses a restock that would pass ten thousand and changes neither stock nor carts",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 409 // Object.is equality\n    at expectRefused (/tests/blind/alibi-prosecutor.test.ts:65:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:126:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "admin restock answers not found when the product does not exist",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "admin restock forbids customers from restocking and keeps the stock",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:146:41\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the admin restock route refuses customers who try to restock, whatever body or product they send",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at expectTeaUntouched (/tests/blind/alibi-intruder.test.ts:37:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:49:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the admin restock route refuses restock calls with a missing, malformed or unknown token",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at expectTeaUntouched (/tests/blind/alibi-intruder.test.ts:37:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:70:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the admin restock route ignores a price smuggled into a restock request",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:78:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the admin restock route treats path-like, query-like and prototype product ids as unknown on restock",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at expectTeaUntouched (/tests/blind/alibi-intruder.test.ts:37:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:102:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the admin restock route rejects wrong-typed and out-of-range restock quantities without changing stock",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at expectTeaUntouched (/tests/blind/alibi-intruder.test.ts:37:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:127:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "blind attacks on the admin restock route answers broken, non-object and oversized restock bodies with a client error",
+      "parent": "fail",
+      "merge": "fail",
+      "main": "fail",
+      "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at expectTeaUntouched (/tests/blind/alibi-intruder.test.ts:37:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:144:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ],
+  "meaning": null,
+  "fix": {
+    "state": "failed",
+    "rounds": 3,
+    "prUrl": null,
+    "gate": null,
+    "note": "tirion did not finish the fix (failed): I made no code changes. The suite still has one failing test, and I don't think it can be fixed correctly from `src/`.\n\n**Results on the current code:**\n- `npm run typecheck` passes.\n- `npm test`: 339 passed, 1 failed, 3 skipped.\n- All the blind tests pass, including the ones listed as failing in the brief. The restock failures you reported no longer reproduce.\n\n**The remaining failure** is `tests/coupons.test.ts:250`, \"answers 409 coupon_expired at checkout… keeping cart and stock\". It expects `p-tea` to have 41 in stock, but gets 40.\n\nThat expectation conflicts with everything else I checked:\n- The seed data in `src/shared/state.ts` and `API.md` says 40.\n- The blind tests and other existing tests, such as `products.test.ts` and `reports.test.ts`, expect 40.\n- The test itself says a refused checkout keeps stock unchanged, and nothing in it adds a unit.\n\nMaking it pass would mean breaking those tests or special-casing this flow. The likely fix is to change `41` to `40` on that line, which the rules don't let me do. I didn't check git history, since the brief rules out git, so I can't say where the `41` came from.\n\n**Two other possible bugs I noticed and left alone:**\n- `canAddToLine` in `src/cart/logic.ts` looks up a line with `!==` where it should use `===`. Reordering can therefore check the stock and line limits against another product's quantity.\n- `parsePriceRange` in `src/products/routes.ts` rejects `minPaise` equal to `maxPaise`, although its error message says only a minimum *above* the maximum is invalid.\n\nI made no code changes, so the coupons test failure was not caused by this turn. The task's condition that both checks pass is **not met**.\n\n- **`npm run typecheck`:** passes.\n- **`npm test`:** 339 passed, 1 failed, 3 skipped. All the blind tests pass, so the restock failures in the brief no longer reproduce.\n- **Failing test:** `tests/coupons.test.ts:250` expects `p-tea` stock to be 41 after a refused checkout, but it is 40. The seed data, `API.md`, the blind tests and the other existing tests all say 40. A refused checkout should not change stock.\n\n**What you need to do:** change `41` to `40` on line 250 of `tests/coupons.test.ts`, or tell me that 41 is intended. I can't edit tests under the brief's rules, and forcing 41 from `src/` would break the blind tests or require special-casing this flow."
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 1.230558,
+  "startedAt": "2026-12-22T17:16:29.183Z",
+  "finishedAt": "2026-12-22T17:20:37.364Z"
+}

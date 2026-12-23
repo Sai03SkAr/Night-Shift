@@ -1,0 +1,130 @@
+{
+  "step": "witness",
+  "inputHash": "9fe994913dca302d2a42ae2bd294cdfba01615ecb69e933be8c77efb45b79149",
+  "at": "2026-12-22T22:16:22.055Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination drops and restores the flat coupon as a new price moves a cart across its minimum",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { subtotalPaise: 129900, …(3) } to deeply equal { subtotalPaise: 99999, …(3) }\n    at /tests/blind/alibi-prosecutor.test.ts:95:49\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination recomputes the percentage coupon from the new price and rounds it down",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { subtotalPaise: 6000, …(3) } to deeply equal { subtotalPaise: 999, …(3) }\n    at /tests/blind/alibi-prosecutor.test.ts:107:49\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination uses the new price when cart lines are added to or resized after the change",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { productId: 'p-pen', …(4) } ] to match object [ { productId: 'p-pen', …(3) } ]\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at /tests/blind/alibi-prosecutor.test.ts:117:30\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination charges the new price when a cart filled before the change is ordered after it",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:132:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination returns a sold-out product with its new price and its stock still at zero",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:145:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination lets the latest of two price changes decide the catalogue price and sort order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 2000 to be 200000 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:156:33\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination keeps the placed price in sales revenue and through a later cancel and refund",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination keeps a different price on each order placed between successive changes",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 9000, 9000 ] to deeply equal [ 9000, 10000 ]\n    at /tests/blind/alibi-prosecutor.test.ts:189:63\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination forbids a customer even when the product is unknown or the price is out of range",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:199:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "admin price change, cross-examination leaves a filled cart at the old total after prices just outside the limits are refused",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:210:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the admin price route checks who is calling before looking at a broken, oversized or misaddressed price change",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 403 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:72:31\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the admin price route drops the flat discount at checkout once a price cut takes the cart below the coupon minimum",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at reprice (/tests/blind/alibi-intruder.test.ts:57:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:85:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the admin price route charges the raised price and a freshly rounded discount when checkout sends the old price",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at reprice (/tests/blind/alibi-intruder.test.ts:57:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:100:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the admin price route rejects an oversized or unparseable price change from an admin and keeps the price",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 413 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:117:25\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the admin price route rejects an overflowing number or a price hidden under a prototype key",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:131:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

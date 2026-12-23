@@ -1,0 +1,82 @@
+{
+  "step": "witness",
+  "inputHash": "1710b1eaf2108e2e4ad62939a7df7bd4b038777b256672092c68493542675526",
+  "at": "2026-12-23T00:04:32.223Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "category filter cross-examination treats words and digits that look like no value as ordinary unknown categories",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:58:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:77:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "category filter cross-examination treats extra equals signs as part of an unknown category",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal []\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:58:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:85:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "category filter cross-examination lists the whole catalogue for a bare question mark or a value with no parameter name",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-tea', …(4) }, …(5) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:58:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:93:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "category filter cross-examination shows the remaining home stock and keeps the cart after an order is refused for lack of stock",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-soap', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:58:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:108:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "category filter cross-examination lists home products at full price while a coupon stays on the cart",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-soap', …(4) }, …(1) ]\n    at expectProducts (/tests/blind/alibi-prosecutor.test.ts:58:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:124:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "category filter cross-examination applies the empty category rule to the product list only and not to other routes",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { Object (id, name, ...) } to deeply equal { Object (id, name, ...) }\n    at expectOk (/tests/blind/alibi-prosecutor.test.ts:69:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:135:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the product category filter does not let category text in the path reach the filter or a product",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the product category filter refuses to write products through the filtered catalogue address",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ [ 'p-tea', 25000, 40 ], …(5) ] to deeply equal [ [ 'p-soap', 4500, 100 ], …(1) ]\n    at /tests/blind/alibi-intruder.test.ts:62:94\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "blind attacks on the product category filter charges the full seeded total after a filter request that asks for a discount and a coupon",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

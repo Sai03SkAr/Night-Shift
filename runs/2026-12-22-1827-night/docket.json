@@ -1,0 +1,218 @@
+[
+  {
+    "pr": 2,
+    "title": "Filter products by category",
+    "mergedAt": "2026-12-22T08:46:17Z",
+    "headSha": "175be47b05283c263f050613cdbf808cc3158162",
+    "mergeSha": "482bcfad25a90f4a46203c52e113e42b3c17135f",
+    "parentSha": "4f409654c77a1e4ca946ef5633f16f424b5fc937",
+    "issue": 1
+  },
+  {
+    "pr": 4,
+    "title": "Change the quantity of a cart line",
+    "mergedAt": "2026-12-22T08:48:16Z",
+    "headSha": "fe7b441afea1bfd6c86fca048f7e98da6c75be97",
+    "mergeSha": "b2f50d25a13fd03b7ae364a8aba370cbfb867e1a",
+    "parentSha": "482bcfad25a90f4a46203c52e113e42b3c17135f",
+    "issue": 3
+  },
+  {
+    "pr": 7,
+    "title": "Add the FLAT200 coupon",
+    "mergedAt": "2026-12-22T08:53:26Z",
+    "headSha": "74fb8f238e6c2ee541bc5c63f19f38812b801277",
+    "mergeSha": "a098ac18ba307960293e965fd9624fa3c62076c0",
+    "parentSha": "b2f50d25a13fd03b7ae364a8aba370cbfb867e1a",
+    "issue": 5
+  },
+  {
+    "pr": 8,
+    "title": "Let customers cancel a recent order",
+    "mergedAt": "2026-12-22T08:55:46Z",
+    "headSha": "5c74883cec5412d002b027b0db5ab8db70b12fe5",
+    "mergeSha": "b776e219aba4609097606f0c99c83a92bf2f4c44",
+    "parentSha": "a098ac18ba307960293e965fd9624fa3c62076c0",
+    "issue": 6
+  },
+  {
+    "pr": 10,
+    "title": "Low-stock report for admins",
+    "mergedAt": "2026-12-22T08:59:04Z",
+    "headSha": "3435991e9328a61926e55d66051ea863aa00c376",
+    "mergeSha": "c30a04e2c18284e7aeace25d7d8cb20a7f552638",
+    "parentSha": "b776e219aba4609097606f0c99c83a92bf2f4c44",
+    "issue": 9
+  },
+  {
+    "pr": 12,
+    "title": "Let users change their display name",
+    "mergedAt": "2026-12-22T16:00:43Z",
+    "headSha": "73a697b53322f53761c26aa921e5d0c45b950d72",
+    "mergeSha": "a654806f3164caa0cfe8c88a7a8d3c72463029dc",
+    "parentSha": "c30a04e2c18284e7aeace25d7d8cb20a7f552638",
+    "issue": 11
+  },
+  {
+    "pr": 14,
+    "title": "Sort products by price",
+    "mergedAt": "2026-12-22T16:02:48Z",
+    "headSha": "0d87cf066ee28e657571a5cf873a3501af64efba",
+    "mergeSha": "5299963c7b97d8a6e912294de3bac12f9c2b75d4",
+    "parentSha": "a654806f3164caa0cfe8c88a7a8d3c72463029dc",
+    "issue": 13
+  },
+  {
+    "pr": 16,
+    "title": "Address book",
+    "mergedAt": "2026-12-22T16:05:40Z",
+    "headSha": "7a3a36b768067e486cdbfea00466425a92bea0a8",
+    "mergeSha": "a568cd300366e2ac62d0ca30617acaae4be9199d",
+    "parentSha": "5299963c7b97d8a6e912294de3bac12f9c2b75d4",
+    "issue": 15
+  },
+  {
+    "pr": 18,
+    "title": "Admins can change a product's price",
+    "mergedAt": "2026-12-22T16:07:58Z",
+    "headSha": "935ea097a1d90de258671be56a363682df7a0b5f",
+    "mergeSha": "83be65a37e1ad8dd060c0760424ff676485ae29e",
+    "parentSha": "a568cd300366e2ac62d0ca30617acaae4be9199d",
+    "issue": 17
+  },
+  {
+    "pr": 20,
+    "title": "Page through my orders",
+    "mergedAt": "2026-12-22T16:09:57Z",
+    "headSha": "8737b878f64170600b9df90c2bf30e9644586d55",
+    "mergeSha": "cd0ed427dec1bec005ba7929f950e3ee9531c98d",
+    "parentSha": "83be65a37e1ad8dd060c0760424ff676485ae29e",
+    "issue": 19
+  },
+  {
+    "pr": 22,
+    "title": "GST invoice for an order",
+    "mergedAt": "2026-12-22T16:12:37Z",
+    "headSha": "ff749995b73a66cdd74f4c2f3b70dd8ab987ad92",
+    "mergeSha": "da9af6b5d44de4d53fc7529ab818641bdc06be25",
+    "parentSha": "cd0ed427dec1bec005ba7929f950e3ee9531c98d",
+    "issue": 21
+  },
+  {
+    "pr": 24,
+    "title": "Wishlist",
+    "mergedAt": "2026-12-22T16:14:38Z",
+    "headSha": "5c0d4c130d34f9567af330706f36f72c64ba5854",
+    "mergeSha": "038827208c512d2d1bc91fdedfd811775a1d4e31",
+    "parentSha": "da9af6b5d44de4d53fc7529ab818641bdc06be25",
+    "issue": 23
+  },
+  {
+    "pr": 26,
+    "title": "Best-sellers report",
+    "mergedAt": "2026-12-22T16:16:42Z",
+    "headSha": "2bd45287069c9684e193e9c4bff2b0ddb0252bea",
+    "mergeSha": "3562f8428e99bfc408c4470c0dd9abbde2166cab",
+    "parentSha": "038827208c512d2d1bc91fdedfd811775a1d4e31",
+    "issue": 25
+  },
+  {
+    "pr": 28,
+    "title": "Search products by name",
+    "mergedAt": "2026-12-22T16:19:10Z",
+    "headSha": "9bb98a987243d64b44433245fe248fd90e3f4ab8",
+    "mergeSha": "09127798a41733fd8475af490a7e5cf5580943a8",
+    "parentSha": "3562f8428e99bfc408c4470c0dd9abbde2166cab",
+    "issue": 27
+  },
+  {
+    "pr": 30,
+    "title": "Delivery note on orders",
+    "mergedAt": "2026-12-22T16:21:34Z",
+    "headSha": "f75628df0a231a52cfe247685f0e04dd23930594",
+    "mergeSha": "da8edd8ff5158585fee5b9562edb3d233b9afe14",
+    "parentSha": "09127798a41733fd8475af490a7e5cf5580943a8",
+    "issue": 29
+  },
+  {
+    "pr": 32,
+    "title": "Empty the cart in one call",
+    "mergedAt": "2026-12-22T16:23:17Z",
+    "headSha": "5242fac67ac72940565f1b5e8d8855ead7a3b57c",
+    "mergeSha": "fb29ebbea9efc078ca3d841f61d60c5219ca70ca",
+    "parentSha": "da8edd8ff5158585fee5b9562edb3d233b9afe14",
+    "issue": 31
+  },
+  {
+    "pr": 34,
+    "title": "Admins can restock a product",
+    "mergedAt": "2026-12-22T16:25:48Z",
+    "headSha": "7ed74a79e3a485be7cad0682234ab3773ebcc5c8",
+    "mergeSha": "65deb762dbc4aa8d8965ceb09db561b3927e737b",
+    "parentSha": "fb29ebbea9efc078ca3d841f61d60c5219ca70ca",
+    "issue": 33
+  },
+  {
+    "pr": 36,
+    "title": "Filter products by price range",
+    "mergedAt": "2026-12-22T16:28:39Z",
+    "headSha": "d5bfb4b200eeb9290e735df59ab0d61733a93a2a",
+    "mergeSha": "2e2cd620aa08f1f048989bfe5abd7979ad0b2f18",
+    "parentSha": "65deb762dbc4aa8d8965ceb09db561b3927e737b",
+    "issue": 35
+  },
+  {
+    "pr": 38,
+    "title": "Date range for the sales report",
+    "mergedAt": "2026-12-22T16:31:43Z",
+    "headSha": "4e339edc59263a0b1f18047a37f397fd4679aee9",
+    "mergeSha": "5f9408e73f8e3227177c8a93be75fd52b54ba9a6",
+    "parentSha": "2e2cd620aa08f1f048989bfe5abd7979ad0b2f18",
+    "issue": 37
+  },
+  {
+    "pr": 40,
+    "title": "Product reviews from real buyers",
+    "mergedAt": "2026-12-22T16:34:16Z",
+    "headSha": "251693412d786bcfd49674faf57f84405239a559",
+    "mergeSha": "8fd4cfc9d2037afdc70c77ceb1a65801727f3f56",
+    "parentSha": "5f9408e73f8e3227177c8a93be75fd52b54ba9a6",
+    "issue": 39
+  },
+  {
+    "pr": 42,
+    "title": "Add the expiring coupon NEWYEAR25",
+    "mergedAt": "2026-12-22T16:36:48Z",
+    "headSha": "7af065dce03db62a24e6d8f756dd7173e33d09c4",
+    "mergeSha": "cae017e5b2fadb9f91a5eacdeea55ee7aee7d32d",
+    "parentSha": "8fd4cfc9d2037afdc70c77ceb1a65801727f3f56",
+    "issue": 41
+  },
+  {
+    "pr": 44,
+    "title": "Order the same things again",
+    "mergedAt": "2026-12-22T16:39:43Z",
+    "headSha": "966dad0e24fec8f62727fdcc1b53afc95b412936",
+    "mergeSha": "3d922839edcf48140ff67ccb714ca7d52717090d",
+    "parentSha": "cae017e5b2fadb9f91a5eacdeea55ee7aee7d32d",
+    "issue": 43
+  },
+  {
+    "pr": 46,
+    "title": "Sales by category",
+    "mergedAt": "2026-12-22T16:42:06Z",
+    "headSha": "79f66e60c515f94555704173c41bb4442d74895b",
+    "mergeSha": "5adb128879bf75bc8cb5eae0cf2185e8979d03fb",
+    "parentSha": "3d922839edcf48140ff67ccb714ca7d52717090d",
+    "issue": 45
+  },
+  {
+    "pr": 48,
+    "title": "Remove a coupon from the cart",
+    "mergedAt": "2026-12-22T16:44:30Z",
+    "headSha": "97aa3561ed3f1742fb461a5ae83d24e62156a86a",
+    "mergeSha": "9ef65ff3f1770bdf03f199c23392b17341e22330",
+    "parentSha": "5adb128879bf75bc8cb5eae0cf2185e8979d03fb",
+    "issue": 47
+  }
+]

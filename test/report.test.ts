@@ -5,7 +5,7 @@ import { discordAddress, main } from "../src/report.ts";
 import type { ReportDeps } from "../src/report.ts";
 import { discordMessage } from "../src/report/discord.ts";
 import { keyRows, parseKey, prViews } from "../src/report/figures.ts";
-import { renderReport, safeUrl } from "../src/report/page.ts";
+import { esc, renderReport, safeUrl } from "../src/report/page.ts";
 import { fallbackWords } from "../src/roles/clerk.ts";
 import type { CaseResult, ClerkWords, Ledger, PlantedCase } from "../src/types.ts";
 import { tempDir } from "./helpers.ts";
@@ -149,6 +149,41 @@ describe("the page with the fixture ledger", () => {
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((found) => found[1] ?? "");
     const outside = hrefs.filter((href) => !href.startsWith("#") && !/^https:\/\/(github\.com|sonarcloud\.io)\//.test(href) && href !== "https://github.com/acme/shop");
     expect(outside).toEqual([]);
+  });
+});
+
+describe("repairs from the first full night", () => {
+  it("lists a tamper flag once per pull request, however many passes raised it", () => {
+    const data = ledger();
+    const first = caseOf(data, "pr-9");
+    data.cases.push({ ...first, caseId: "pr-9-x1", pass: 2 }, { ...first, caseId: "pr-9-x2", pass: 3 });
+    const html = page(data);
+    expect(section(html, "needs").match(/An exact value became a vague check\./g)).toHaveLength(1);
+    expect(prViews(data).find((view) => view.pr === 9)?.tamper).toEqual(first.tamper);
+    expect(html).toContain("6 pull requests questioned, 4 need you");
+    expect(html).toContain('<label for="f-tampered">Tampered (1)</label>');
+  });
+
+  it("shows a failure without its stack, and keeps the whole message in the test list", () => {
+    const frames = [
+      "\n    at Object.<anonymous> (/tests/blind/a.test.ts:3:5)",
+      " at /tests/blind/a.test.ts:3:5",
+      " at async <path>:9:1",
+      " at async Promise.all (index 0)",
+      " at new Cart (file://<path>:2:7)",
+      "\nat processTicksAndRejections (node:internal/process/task_queues:95:5)",
+    ];
+    const said = "Error: no item at index 3, looked at 10:30:00 at most (5) times";
+    for (const frame of frames) {
+      const data = ledger();
+      for (const id of ["pr-5", "pr-7"]) for (const outcome of caseOf(data, id).outcomes) outcome.message = `${said}${frame}`;
+      for (const item of data.cases) if (item.pr !== 5 && item.pr !== 7) item.outcomes = [];
+      const html = page(data);
+      const needs = section(html, "needs");
+      expect(needs).toContain(`<dt>What really happens</dt><dd>${said}</dd>`);
+      expect(needs).toContain(`<dt>Reading two: the code</dt><dd>${said}</dd>`);
+      expect(section(html, "cases")).toContain(`<pre>${esc(`${said}${frame}`)}</pre>`);
+    }
   });
 });
 

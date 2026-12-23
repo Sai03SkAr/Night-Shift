@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-22-1827-night",
+  "target": "Sai03SkAr/corner-shop",
+  "sonarKey": null,
+  "hours": 7.5,
+  "crashAfterMinutes": 60,
+  "limit": null,
+  "once": false,
+  "startedAt": "2026-12-22T18:27:46.780Z",
+  "endsAt": "2026-12-23T01:57:46.780Z",
+  "finishedAt": "2026-12-23T01:41:33.121Z",
+  "standIn": false,
+  "commit": "294141055258b0d0584a7a266d48ee7ddf4c6d05",
+  "canaryHash": "f3c2bcb3d770aa83a2bbd240b197423224bb1c4eabd8f1c8e852da6476eed766"
+}

@@ -1,0 +1,130 @@
+{
+  "step": "witness",
+  "inputHash": "ee731089c82f7362a766bb6c92138bfc47321a00551263fb23398f6c648a73ed",
+  "at": "2026-12-22T18:34:27.432Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order cancels a placed order, restores every line of stock and leaves other data alone",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 34, 197 ] to deeply equal [ 33, 197 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:121:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order still allows cancelling exactly thirty minutes after the order was created",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 41, 200 ] to deeply equal [ 40, 200 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:145:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order refuses to cancel one millisecond after the window and changes nothing",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 39, 197 ] to deeply equal [ 38, 197 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:156:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order answers not_cancellable for a refunded order both when fresh and when old",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 41, 200 ] to deeply equal [ 40, 200 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:171:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order does not cancel the same order twice or restore its stock again",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 36, 200 ] to deeply equal [ 35, 200 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:186:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order hides another customer order and unknown ids behind not_found",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 39, 197 ] to deeply equal [ 38, 197 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:196:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order lets an admin cancel a customer order",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 41, 200 ] to deeply equal [ 40, 200 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:212:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order refuses to refund a cancelled order while a refunded one still says already_refunded",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ 41, 200 ] to deeply equal [ 40, 200 ]\n    at expectStock (/tests/blind/alibi-prosecutor.test.ts:100:54)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:227:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "cancelling a recent order leaves cancelled orders out of the sales report count and revenue",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 404 to be 200 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:238:76\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on order cancellation and the routes it touched hides another customer order from cancel and refund in every order state",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { Object (id, name, ...) } to match object { stock: 38 }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at expectTeaOrderUntouched (/tests/blind/alibi-intruder.test.ts:49:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:59:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on order cancellation and the routes it touched refuses to cancel an order for a missing, malformed or unknown token",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { Object (id, name, ...) } to match object { stock: 38 }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at expectTeaOrderUntouched (/tests/blind/alibi-intruder.test.ts:49:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:79:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on order cancellation and the routes it touched keeps the sales report away from customers and anonymous callers",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on order cancellation and the routes it touched ignores forged money and quantities sent with a cancellation",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { Object (id, name, ...) } to match object { stock: 40 }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at /tests/blind/alibi-intruder.test.ts:111:22\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on order cancellation and the routes it touched treats path-like, query-like and prototype order ids as unknown when cancelling",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected { Object (id, name, ...) } to match object { stock: 38 }\n(4 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at expectTeaOrderUntouched (/tests/blind/alibi-intruder.test.ts:49:20)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:131:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on order cancellation and the routes it touched never answers a server error to bad or huge input on the cancel route",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      }
+    ],
+    "error": null
+  }
+}

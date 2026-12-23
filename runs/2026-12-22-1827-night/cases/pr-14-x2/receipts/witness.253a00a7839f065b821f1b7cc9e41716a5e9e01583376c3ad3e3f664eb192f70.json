@@ -1,0 +1,114 @@
+{
+  "step": "witness",
+  "inputHash": "253a00a7839f065b821f1b7cc9e41716a5e9e01583376c3ad3e3f664eb192f70",
+  "at": "2026-12-22T23:15:19.330Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination keeps cheapest first and shows fresh stock when an order is placed between two sorted requests",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ [ 'p-pen', 197 ], …(5) ] to deeply equal [ [ 'p-pen', 197 ], …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:75:62\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination sorts most expensive first when the underscore of the sort value is percent encoded",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-lamp', 'p-tea', 'p-rice', …(3) ]\n    at /tests/blind/alibi-prosecutor.test.ts:88:17\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination refuses an unsupported sort value even when the category matches no product",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalidInput (/tests/blind/alibi-prosecutor.test.ts:63:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:94:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination leaves a signed-in customer cart, coupon and stock alone when it refuses a sort value",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected 41 to be 40 // Object.is equality\n    at /tests/blind/alibi-prosecutor.test.ts:115:28\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination returns nothing when a sorted request spells the category with a capital letter",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination sorts the whole catalogue again after a request that was filtered to one category",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-soap', 'p-lamp' ] to deeply equal [ 'p-lamp', 'p-soap' ]\n    at /tests/blind/alibi-prosecutor.test.ts:127:75\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "sort products by price: cross-examination keeps the seed order on a plain request after a sorted request and a sell out",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "fail",
+        "message": "AssertionError: expected [ [ 'p-tea', 41 ], …(5) ] to deeply equal [ [ 'p-tea', 40 ], …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:144:47\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sorted product listing matches no product for categories that almost name a real one while sorting",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sorted product listing does not let a sort query turn a path shaped product id into a match",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sorted product listing keeps the bearer token and stack trace out of a refused sort answer",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectError (/tests/blind/alibi-intruder.test.ts:57:24)\n    at /tests/blind/alibi-intruder.test.ts:86:5\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sorted product listing serves the public sorted listing to callers with broken or huge credentials",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-pen', 'p-soap', 'p-book', …(3) ]\n    at /tests/blind/alibi-intruder.test.ts:99:64\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sorted product listing refuses to write prices through the sorted listing address",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected [ 'p-tea', 'p-rice', 'p-soap', …(3) ] to deeply equal [ 'p-pen', 'p-soap', 'p-book', …(3) ]\n    at /tests/blind/alibi-intruder.test.ts:112:64\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sorted product listing charges seeded prices for a discounted order placed between sorted listings",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { Object (id, name, ...) } to match object { id: 'p-lamp', …(2) }\n(2 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1767:10)\n    at Proxy.<anonymous> (file:///node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///node_modules/chai/index.js:1737:25)\n    at /tests/blind/alibi-intruder.test.ts:129:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}

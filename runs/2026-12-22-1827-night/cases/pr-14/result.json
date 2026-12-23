@@ -1,0 +1,148 @@
+{
+  "caseId": "pr-14",
+  "pr": 14,
+  "pass": 0,
+  "title": "Sort products by price",
+  "issue": 13,
+  "verdict": "proven",
+  "security": false,
+  "reason": "all 14 kept blind tests pass on the merge commit, and a kept prosecutor test fails on the parent; 4 of 6 planted bugs were caught",
+  "tamper": [],
+  "rulings": [],
+  "outcomes": [
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price lists every product from cheapest to most expensive for price_asc",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-pen', …(4) }, …(5) ] to deeply equal [ { id: 'p-pen', …(4) }, …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:48:67\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price lists every product from most expensive to cheapest for price_desc",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-lamp', …(4) }, …(5) ] to deeply equal [ { id: 'p-lamp', …(4) }, …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:53:68\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price refuses every sort value other than the two supported ones, with or without a category",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected { query: 'sort=', status: 200, …(1) } to deeply equal { query: 'sort=', status: 422, …(1) }\n    at /tests/blind/alibi-prosecutor.test.ts:72:77\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price sorts only the products of the chosen category from cheapest to most expensive",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-rice', …(4) }, …(1) ] to deeply equal [ { id: 'p-rice', …(4) }, …(1) ]\n    at /tests/blind/alibi-prosecutor.test.ts:83:76\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price sorts only the products of the chosen category from most expensive to cheapest",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(1) ] to deeply equal [ { id: 'p-tea', …(4) }, …(1) ]\n    at /tests/blind/alibi-prosecutor.test.ts:91:77\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price returns an empty list when sorting a category that no product has",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price keeps the seed order when no sort is given, with or without a category",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-tea', …(4) }, …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:104:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "prosecutor",
+      "name": "sorting products by price leaves the seed order, stock and cart untouched after sorted requests",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "fail",
+      "message": "AssertionError: expected [ { id: 'p-tea', …(4) }, …(5) ] to deeply equal [ { id: 'p-tea', …(4) }, …(5) ]\n    at /tests/blind/alibi-prosecutor.test.ts:122:44\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the product listing sort parameter rejects sort values named after built-in object properties",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: __proto__: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:25:46)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:33:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the product listing sort parameter rejects sort values that look like queries, paths or near matches",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: pricePaise: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:25:46)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:38:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the product listing sort parameter rejects an empty or several thousand character sort value without crashing",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at expectInvalidSort (/tests/blind/alibi-intruder.test.ts:25:46)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:51:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the product listing sort parameter rejects a sort value with broken percent encoding without crashing",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected 200 to be 422 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:57:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the product listing sort parameter ignores client supplied prices when sorting by price",
+      "parent": "fail",
+      "merge": "pass",
+      "main": "pass",
+      "message": "AssertionError: expected [ [ 'p-tea', 25000 ], …(5) ] to deeply equal [ [ 'p-pen', 2000 ], …(5) ]\n    at /tests/blind/alibi-intruder.test.ts:65:85\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "role": "intruder",
+      "name": "attacks on the product listing sort parameter matches no product for a query shaped category combined with a sort",
+      "parent": "pass",
+      "merge": "pass",
+      "main": "pass",
+      "message": ""
+    }
+  ],
+  "meaning": {
+    "failsOnParent": 5,
+    "planted": 6,
+    "caught": 4,
+    "meaningful": true,
+    "reason": "a kept prosecutor test fails on the parent; 4 of 6 planted bugs were caught"
+  },
+  "fix": {
+    "state": "none",
+    "rounds": 0,
+    "prUrl": null,
+    "gate": null,
+    "note": ""
+  },
+  "rooms": {
+    "clean": 2,
+    "total": 2,
+    "deniedAttempts": 0
+  },
+  "costUsd": 0.272748,
+  "startedAt": "2026-12-22T18:38:50.374Z",
+  "finishedAt": "2026-12-22T18:40:11.766Z"
+}

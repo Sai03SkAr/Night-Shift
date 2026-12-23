@@ -1,0 +1,12 @@
+{
+  "step": "meaning",
+  "inputHash": "2158ac84f62b370be75a1c37711539994fd5c761e86c4255e74440282abaeaae",
+  "at": "2026-12-22T22:16:23.614Z",
+  "output": {
+    "failsOnParent": 9,
+    "planted": 1,
+    "caught": 0,
+    "meaningful": false,
+    "reason": "none of the 1 planted bugs was caught, so the kept tests could not tell a broken change from a working one"
+  }
+}

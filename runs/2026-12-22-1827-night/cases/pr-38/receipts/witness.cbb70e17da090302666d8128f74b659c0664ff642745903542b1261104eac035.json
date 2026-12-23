@@ -1,0 +1,138 @@
+{
+  "step": "witness",
+  "inputHash": "cbb70e17da090302666d8128f74b659c0664ff642745903542b1261104eac035",
+  "at": "2026-12-22T19:08:03.341Z",
+  "output": {
+    "outcomes": [
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts the first and last instants of the range and nothing a millisecond outside it",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:95:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report only counts orders and leaves stock, carts and order history as they were",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:102:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts everything from the start of the given day when only from is sent",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { orders: +0, revenuePaise: +0 } to deeply equal { orders: 3, revenuePaise: 39400 }\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:77:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:114:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts everything up to the end of the given day when only to is sent",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:120:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report rejects impossible or wrongly written dates in either parameter",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: ?from=2026-02-30: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:82:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:128:7\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report accepts the twenty-ninth of February in a leap year",
+        "parent": "pass",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:135:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report rejects a range whose start is after its end, even by one day",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: ?from=2026-01-02&to=2026-01-01: expected 200 to be 422 // Object.is equality\n    at expectInvalid (/tests/blind/alibi-prosecutor.test.ts:82:31)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:141:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report reports the whole of a single day when from and to are equal",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:149:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report counts every placed order but no cancelled or refunded one when no dates are sent",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { orders: 2, revenuePaise: 43000 } to deeply equal { orders: 4, revenuePaise: 41400 }\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:77:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:155:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "prosecutor",
+        "name": "date range for the sales report also leaves cancelled and refunded orders out of a date range",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at expectReport (/tests/blind/alibi-prosecutor.test.ts:76:24)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-prosecutor.test.ts:161:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range refuses a customer asking for a dated sales report, whether or not the dates are valid",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range refuses a missing or malformed token on a dated sales report",
+        "parent": "pass",
+        "merge": "pass",
+        "main": "pass",
+        "message": ""
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range rejects impossible or badly formed report dates as invalid input",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { query: '?from=2026-02-30', …(2) } to deeply equal { query: '?from=2026-02-30', …(2) }\n    at expectAllRefused (/tests/blind/alibi-intruder.test.ts:33:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:83:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range rejects a report date that is thousands of characters long",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { …(3) } to deeply equal { …(3) }\n    at expectAllRefused (/tests/blind/alibi-intruder.test.ts:33:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:89:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range rejects report dates that look like paths, queries or code",
+        "parent": "fail",
+        "merge": "pass",
+        "main": "pass",
+        "message": "AssertionError: expected { …(3) } to deeply equal { …(3) }\n    at expectAllRefused (/tests/blind/alibi-intruder.test.ts:33:75)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async /tests/blind/alibi-intruder.test.ts:103:5\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      },
+      {
+        "role": "intruder",
+        "name": "attacks on the sales report date range ignores client supplied totals sent along with the report date range",
+        "parent": "fail",
+        "merge": "fail",
+        "main": "fail",
+        "message": "AssertionError: expected 422 to be 200 // Object.is equality\n    at /tests/blind/alibi-intruder.test.ts:115:27\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      }
+    ],
+    "error": null
+  }
+}
