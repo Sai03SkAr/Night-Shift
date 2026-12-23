@@ -6,7 +6,7 @@ Alibi is a night crew of AI agents that checks AI-written pull requests after th
 
 Built for the [Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift) with [Tirion](https://www.tirioncode.com) and [Omega](https://github.com/future-agi/omega).
 
-> **It has worked a full night.** On 22–23 December 2026 it ran for 7.2 hours on 24 real pull requests with nobody touching it. [What happened](#the-night) is below, misses included. The [demo video](demo/alibi-demo.mp4) takes 2 minutes 24 seconds.
+> **It has worked a full night.** On 22–23 December 2026 it ran for 7.2 hours on 24 real pull requests with nobody touching it. [What happened](#the-night) is below, misses included. The [demo video](demo/alibi-demo.mp4) takes 2 minutes 30 seconds.
 
 ## See it recover from a crash
 
@@ -35,6 +35,7 @@ Alibi ran on [corner-shop](https://github.com/Sai03SkAr/corner-shop), a sample s
 | | |
 |---|---|
 | Untouched run | 7.2 hours, 23:57 to 07:11 IST |
+| Work and waiting | About 2.2 hours on cases, about 5 hours waiting |
 | Checks | 68 cases: every pull request once, then second looks at the ones without a finding |
 | Final verdicts | 12 broken, 11 proven, 1 disputed |
 | Pull requests with a planted bug | 6 of 6 flagged. 5 of the 6 bugs were pinned down by a test |
@@ -43,10 +44,11 @@ Alibi ran on [corner-shop](https://github.com/Sai03SkAr/corner-shop), a sample s
 | Blind rooms | 136 of 136 clean |
 | Cost, as Tirion estimates it | $29.09, on a Claude Pro plan |
 
-Read the [log](runs/2026-12-22-1827-night/log.md), or check it with `npm run verify-log -- runs/2026-12-22-1827-night`. The Morning Report is `runs/2026-12-22-1827-night/report/index.html`; download it and open it in a browser. The revealed bug list is [answer-key.json](runs/2026-12-22-1827-night/answer-key.json). In the morning we built the report page again to add that list and tidy the layout. Its figures come from the night's ledger, and the words at the top are the Clerk's own.
+Read the [log](runs/2026-12-22-1827-night/log.md), or check it with `npm run verify-log -- runs/2026-12-22-1827-night`. The Morning Report is `runs/2026-12-22-1827-night/report/index.html` ([preview](runs/2026-12-22-1827-night/report/)); download it and open it in a browser. The revealed bug list is [answer-key.json](runs/2026-12-22-1827-night/answer-key.json). In the morning we built the report page again to add that list and tidy the layout. Its figures come from the night's ledger, and the words at the top are the Clerk's own.
 
 **What those numbers do not show:**
 
+- **It was not busy the whole time.** It questioned all 24 pull requests in the first hour. After that it paced its second looks so the budget would last until morning, and checked for new pull requests while it waited. The longest wait was 2 hours 16 minutes.
 - **12 broken is not 12 bugs.** One planted bug, a wrong stock number in pull request 24, was still there in every later one. Six of the broken verdicts (28, 30, 32, 34, 42, 48) are that same bug seen again. Alibi says the promise is broken. It cannot yet say which pull request broke it.
 - **Pull request 24 itself was first called proven.** Only its fourth look found the bug. The first look did flag the three tests it had switched off.
 - **Pull request 26 was called broken for the wrong bug,** the same stock number. No test found its own planted bug, a wrong count in the sales report. Alibi flagged the two tests that had been switched off to hide it.
